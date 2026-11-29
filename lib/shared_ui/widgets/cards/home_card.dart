@@ -41,6 +41,10 @@ class HomeCard extends StatelessWidget {
   /// How long the 👎 fills and pops before the card leaves (the pop's length).
   static const notInterestedPause = Duration(milliseconds: 320);
 
+  /// How long a hidden card takes to shrink away (and a card put back takes
+  /// to grow in) while the cards below slide to close the gap.
+  static const notInterestedExit = AppDur.card;
+
   final String name;
 
   /// Startup sector, investor's first sector, or program type.
@@ -466,6 +470,7 @@ class _NotInterestedAction extends StatefulWidget {
 class _NotInterestedActionState extends State<_NotInterestedAction> {
   bool _on = false;
   Timer? _wait;
+  Timer? _back;
 
   void _tap() {
     if (_on) return;
@@ -474,14 +479,18 @@ class _NotInterestedActionState extends State<_NotInterestedAction> {
   }
 
   void _send() {
+    final exit = Motion.dur(context, HomeCard.notInterestedExit);
     widget.onTap();
-    // The card normally leaves in the next frame; if it stays, it is
-    // ready for another tap.
-    if (mounted) setState(() => _on = false);
+    // The card now shrinks away with its thumb still gold. A card that
+    // stays gets its thumb back for another tap once that time is over.
+    _back = Timer(exit, () {
+      if (mounted) setState(() => _on = false);
+    });
   }
 
   @override
   void dispose() {
+    _back?.cancel();
     if (_wait?.isActive ?? false) {
       _wait!.cancel();
       scheduleMicrotask(widget.onTap);
