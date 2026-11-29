@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app_constants/profile_strings.dart';
+import '../../../shared_ui/icons/app_icons.dart';
 import '../../../shared_ui/navigation/app_route.dart';
 import '../../../shared_ui/widgets/buttons/app_button.dart';
 import '../../../shared_ui/widgets/forms/app_field.dart';
@@ -10,6 +11,7 @@ import '../../../shared_ui/widgets/forms/form_page.dart';
 import '../../../shared_ui/widgets/forms/password_rules.dart';
 import '../../../shared_ui/widgets/headers/auth_headers.dart';
 import '../../../shared_ui/widgets/headers/overlap_layout.dart';
+import '../../../shared_ui/widgets/overlays/app_dialog.dart';
 import '../../../shared_ui/widgets/overlays/app_toast.dart';
 import '../view_models/change_password_view_model.dart';
 
@@ -44,8 +46,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
     if (!mounted) return;
     if (changed) {
-      AppToast.show(context, ProfileStrings.passwordUpdated);
-      AppNav.back(context);
+      await showInfoDialog(
+        context,
+        icon: AppIcons.lock,
+        title: ProfileStrings.passwordUpdatedTitle,
+        message: ProfileStrings.passwordUpdated,
+      );
+      if (mounted) AppNav.back(context);
     } else {
       AppToast.error(context, _viewModel.formError ?? ProfileStrings.fixFields);
     }

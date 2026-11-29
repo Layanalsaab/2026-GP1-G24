@@ -132,7 +132,10 @@ class AuthStrings {
       'Enter the email address linked to your account and we’ll send you a link to reset your password.';
   static const forgotPlaceholder = 'name@example.com';
   static const sendResetLink = 'Send reset link';
-  static String resetLinkSent(String email) => 'Reset link sent to $email';
+  static const resetLinkSentTitle = 'Check your email';
+  static String resetLinkSent(String email) =>
+      'We sent a password reset link to $email. Open it to choose a new password.';
+  static const checkSpam = 'Can’t find it? Check your spam or junk folder.';
 
   // Nouns for "Other" write-in errors
   static const nounSector = 'sector';
