@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../helpers/validators.dart';
 import '../../../app_constants/auth_strings.dart';
 import '../../../app_constants/validation_strings.dart';
+import '../../../shared_ui/icons/app_icons.dart';
 import '../../../shared_ui/navigation/app_route.dart';
 import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_text.dart';
@@ -11,6 +12,7 @@ import '../../../shared_ui/widgets/forms/app_field.dart';
 import '../../../shared_ui/widgets/forms/app_text_field.dart';
 import '../../../shared_ui/widgets/headers/auth_headers.dart';
 import '../../../shared_ui/widgets/headers/overlap_layout.dart';
+import '../../../shared_ui/widgets/overlays/app_dialog.dart';
 import '../../../shared_ui/widgets/overlays/app_toast.dart';
 import '../view_models/forgot_password_view_model.dart';
 import '../widgets/auth_navigation.dart';
@@ -47,9 +49,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final sentTo = await _vm.submit();
     if (!mounted) return;
     if (sentTo != null) {
-      // The toast lives in the root overlay, so it survives the pop.
-      AppToast.show(context, AuthStrings.resetLinkSent(sentTo));
-      authBack(context);
+      await showInfoDialog(
+        context,
+        icon: AppIcons.mail,
+        title: AuthStrings.resetLinkSentTitle,
+        message: AuthStrings.resetLinkSent(sentTo),
+        note: AuthStrings.checkSpam,
+      );
+      if (mounted) authBack(context);
     } else {
       AppToast.error(context, _vm.formError ?? ValidationStrings.fixFields);
     }

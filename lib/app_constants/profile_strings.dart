@@ -164,7 +164,9 @@ class ProfileStrings {
   static const confirmPassword = 'Confirm new password';
   static const confirmPasswordHint = 'Re-enter the new password';
   static const updatePassword = 'Update password';
-  static const passwordUpdated = 'Your password has been updated.';
+  static const passwordUpdatedTitle = 'Password updated';
+  static const passwordUpdated =
+      'Your password has been updated. Use your new password the next time you log in.';
 
   static const deleteTitle = 'Delete your account?';
   static const deleteConfirm = 'Yes, delete my account';
