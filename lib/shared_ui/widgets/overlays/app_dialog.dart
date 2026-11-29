@@ -221,3 +221,70 @@ Future<bool> showDiscardDialog(
   );
   return result ?? false;
 }
+
+/// A centred result message (icon, title, text and OK), in the same style as
+/// [VerifyEmailDialog]. Use it for results worth stopping on, such as a
+/// changed password or a sent reset link. Completes when the pop-up closes.
+Future<void> showInfoDialog(
+  BuildContext context, {
+  required String icon,
+  required String title,
+  required String message,
+  String? note,
+}) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await showAppDialog<void>(
+    context,
+    builder: (ctx) => AppDialog(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Pop(
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppColors.tagGoldFill,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: AppIcon.filled(
+                  icon,
+                  size: 28,
+                  color: AppColors.gold700,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppText.sans(size: 21, weight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppText.sans(size: 15, color: AppColors.grey, height: 22),
+          ),
+          if (note != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              note,
+              textAlign: TextAlign.center,
+              style: AppText.sans(size: 13, color: AppColors.hint),
+            ),
+          ],
+          const SizedBox(height: 20),
+          AppButton(label: 'OK', onPressed: () => Navigator.of(ctx).pop()),
+        ],
+      ),
+    ),
+  );
+}
