@@ -440,61 +440,80 @@ void main() {
       expect(find.text('No investors recorded'), findsOneWidget);
     });
 
-    testWidgets('Matches: the top five investors with the percent only', (
-      t,
-    ) async {
-      Map<String, dynamic> investor(int n) => {
-        'role': 'investor',
-        'fullName': 'Matched Investor $n',
-        'title': 'Angel Investor',
-        'city': 'Riyadh',
-        'preferredSectors': ['HealthTech'],
-        'preferredStages': ['Seed'],
-        'preferredCommerceModels': <String>[],
-        'ticketSize': 'SAR 100K – 500K',
-      };
-      MatchingRepository.instance = MatchingRepository(
-        firestore: _FakeFirestore({
-          'investors': [
-            for (var n = 1; n <= 7; n++) (id: 'ANG-$n', data: investor(n)),
-          ],
-        }),
-        live: false,
-      );
-      await _openRounds(t);
-      await t.tap(find.text('Round 2'));
-      await t.pumpAndSettle();
-      // Seven fit; only five are shown.
-      expect(find.textContaining('Matched Investor'), findsNWidgets(5));
-      expect(find.text('100% match'), findsNWidgets(5));
-      expect(find.text('Same sector & stage'), findsNothing);
-      // "Angel Investor · pin Riyadh" on every match card.
-      expect(find.text('Angel Investor'), findsAtLeastNWidgets(5));
-      expect(find.text('Riyadh'), findsAtLeastNWidgets(5));
-      expect(
-        find.byWidgetPredicate((w) => w is AppIcon && w.path == AppIcons.pin),
-        findsAtLeastNWidgets(5),
-      );
-      // Tapping one opens that investor.
-      await t.ensureVisible(find.text('Matched Investor 1'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('Matched Investor 1'));
-      await t.pumpAndSettle();
-      expect(find.byType(InvestorProfileScreen), findsOneWidget);
-      // The profile starts with the match and why.
-      expect(
-        find.text(
-          '100% match with your startup Rafeeq Health',
-          findRichText: true,
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Sector · HealthTech', findRichText: true),
-        findsOneWidget,
-      );
-      expect(find.text('Stage · Seed', findRichText: true), findsOneWidget);
-    });
+    testWidgets(
+      'Matches: up to 20 investors, exact ones first, with the percent only',
+      (t) async {
+        Map<String, dynamic> investor(int n) => {
+          'role': 'investor',
+          'fullName': 'Matched Investor $n',
+          'title': 'Angel Investor',
+          'city': 'Riyadh',
+          'preferredSectors': ['HealthTech'],
+          'preferredStages': ['Seed'],
+          'preferredCommerceModels': <String>[],
+          'ticketSize': 'SAR 100K – 500K',
+        };
+        MatchingRepository.instance = MatchingRepository(
+          firestore: _FakeFirestore({
+            'investors': [
+              for (var n = 1; n <= 7; n++) (id: 'ANG-$n', data: investor(n)),
+              // Misses only the stage: a close match, listed after the exact ones.
+              (
+                id: 'ANG-close',
+                data: {
+                  ...investor(0),
+                  'fullName': 'Close Investor',
+                  'preferredStages': ['Series A'],
+                },
+              ),
+            ],
+          }),
+          live: false,
+        );
+        await _openRounds(t);
+        await t.tap(find.text('Round 2'));
+        await t.pumpAndSettle();
+        // All seven exact matches show (no longer only five), then the close one.
+        expect(find.textContaining('Matched Investor'), findsNWidgets(7));
+        expect(find.text('100% match'), findsNWidgets(7));
+        expect(find.text('Close Investor'), findsOneWidget);
+        expect(
+          find.text('59% match'),
+          findsOneWidget,
+        ); // 0.41 / 0.70: the stage misses
+        expect(
+          t.getTopLeft(find.text('Close Investor')).dy,
+          greaterThan(t.getTopLeft(find.text('Matched Investor 7')).dy),
+        );
+        expect(find.text('Same sector & stage'), findsNothing);
+        // "Angel Investor · pin Riyadh" on every match card.
+        expect(find.text('Angel Investor'), findsAtLeastNWidgets(5));
+        expect(find.text('Riyadh'), findsAtLeastNWidgets(5));
+        expect(
+          find.byWidgetPredicate((w) => w is AppIcon && w.path == AppIcons.pin),
+          findsAtLeastNWidgets(5),
+        );
+        // Tapping one opens that investor.
+        await t.ensureVisible(find.text('Matched Investor 1'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Matched Investor 1'));
+        await t.pumpAndSettle();
+        expect(find.byType(InvestorProfileScreen), findsOneWidget);
+        // The profile starts with the match and why.
+        expect(
+          find.text(
+            '100% match with your startup Rafeeq Health',
+            findRichText: true,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Sector · HealthTech', findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.text('Stage · Seed', findRichText: true), findsOneWidget);
+      },
+    );
 
     testWidgets('Edit round: pre-filled, confirm, then the round is updated', (
       t,

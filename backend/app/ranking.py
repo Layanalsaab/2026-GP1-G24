@@ -18,7 +18,6 @@ CALIBRATION_ALPHA = 0.01
 CALIBRATION_TIE = 1e-9
 
 TICKET_FIT_BONUS = 0.3
-TICKET_AMOUNT_BONUS = 0.1
 DEFAULT_LIMIT = 20
 EXPLORE_SLOTS = 2
 
@@ -37,28 +36,25 @@ def _strings(raw: object) -> list[str]:
 
 
 def remaining(startup: dict) -> int:
-    """What the open round still needs (SAR); 0 when funding isn't ticked."""
+    """What the open round still needs (SAR); 0 when funding isn't ticked or the startup is closed."""
     looking = startup.get("lookingFor")
-    if not isinstance(looking, list) or "funding" not in looking:
+    if startup.get("status") == "closed" or not isinstance(looking, list) or "funding" not in looking:
         return 0
     left = (_int(startup.get("fundingRequirement")) or 0) - (_int(startup.get("raisedInRound")) or 0)
     return max(0, left)
 
 
-def sizes_fit(startup: dict, ticket_band: str | None, round_min: int | None, round_max: int | None) -> bool:
-    """The onboarding amount check: band minimum vs what's left, round range vs the full round."""
-    left = remaining(startup)
-    if left <= 0:
-        return True
-    minimum = ticket_min(ticket_band)
-    if minimum is not None and minimum > left:
-        return False
-    full = _int(startup.get("fundingRequirement")) or 0
-    if round_min is not None and full < round_min:
-        return False
-    if round_max is not None and full > round_max:
-        return False
-    return True
+def is_raising(startup: dict) -> bool:
+    """Open, funding ticked and money still needed: only these can take an investment."""
+    return remaining(startup) > 0
+
+
+def _usual_fits(startup: dict, ticket_band: str | None, round_min: int | None) -> bool:
+    """The sign-up answer "How much do you usually invest in one startup?" (or, for old accounts,
+    the band): its minimum must fit into what the round still needs. The maximum is never checked,
+    since an investor can always put in less."""
+    minimum = round_min if round_min is not None else ticket_min(ticket_band)
+    return minimum is None or minimum <= remaining(startup)
 
 
 def _sector_labels(startup: dict) -> set[str]:
@@ -74,12 +70,14 @@ def _sector_labels(startup: dict) -> set[str]:
     return labels
 
 
-def _in_range(ticket: dict, amount: int) -> bool:
-    low, high = _int(ticket.get("amountMin")), _int(ticket.get("amountMax"))
-    return low is not None and high is not None and low <= amount <= high
+def _amount_fits_ticket(ticket: dict, need: int) -> bool:
+    low = _int(ticket.get("amountMin"))
+    return low is not None and low <= need
 
 
 def ticket_fits(startup: dict, tickets: list[dict]) -> bool:
+    """Fits one open ticket on all three: its minimum fits what is left, any of the startup's sectors
+    is one of the ticket's, and the stage is one of the ticket's."""
     need = remaining(startup)
     if need <= 0:
         return False
@@ -89,7 +87,7 @@ def ticket_fits(startup: dict, tickets: list[dict]) -> bool:
         wanted_sectors = _strings(ticket.get("sectors"))
         wanted_stages = _strings(ticket.get("stages"))
         if (
-            _in_range(ticket, need)
+            _amount_fits_ticket(ticket, need)
             and (not wanted_sectors or any(s in sectors for s in wanted_sectors))
             and (not wanted_stages or stage in wanted_stages)
         ):
@@ -98,16 +96,15 @@ def ticket_fits(startup: dict, tickets: list[dict]) -> bool:
 
 
 def ticket_bonus(startup: dict, tickets: list[dict]) -> float:
-    need = remaining(startup)
-    if need <= 0 or not tickets:
-        return 0.0
-    if ticket_fits(startup, tickets):
-        return TICKET_FIT_BONUS
-    return TICKET_AMOUNT_BONUS if any(_in_range(t, need) for t in tickets) else 0.0
+    return TICKET_FIT_BONUS if ticket_fits(startup, tickets) else 0.0
 
 
-def amount_fits(startup: dict, tickets: list[dict], ticket_band: str | None, round_min: int | None, round_max: int | None) -> bool:
-    return sizes_fit(startup, ticket_band, round_min, round_max) or ticket_fits(startup, tickets)
+def amount_fits(startup: dict, tickets: list[dict], ticket_band: str | None, round_min: int | None) -> bool:
+    """Open tickets are the investor's current amounts and replace the sign-up answer."""
+    if tickets:
+        need = remaining(startup)
+        return any(_amount_fits_ticket(t, need) for t in tickets)
+    return _usual_fits(startup, ticket_band, round_min)
 
 
 def recommend_best(

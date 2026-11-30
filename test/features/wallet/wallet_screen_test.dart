@@ -329,7 +329,7 @@ void main() {
     expect(find.text('Rafeeq Health'), findsOneWidget);
     expect(find.text('HealthTech · Pre-seed'), findsWidgets);
     expect(find.text('Raising · SAR 500,000 left'), findsOneWidget);
-    expect(find.text('94% match'), findsOneWidget);
+    expect(find.text('100% match'), findsOneWidget);
     expect(find.text('Same sector and stage'), findsNothing);
 
     // Back on the list.

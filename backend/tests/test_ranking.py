@@ -2,9 +2,9 @@ import numpy as np
 
 from app.ranking import (
     amount_fits,
+    is_raising,
     recommend_best,
     remaining,
-    sizes_fit,
     ticket_bonus,
     ticket_fits,
 )
@@ -18,23 +18,34 @@ def descending(n: int) -> np.ndarray:
     return np.array([[1.0 - k / 100 for k in range(n)]])
 
 
-def test_remaining():
-    assert remaining(RAISING) == 500_000
-    assert remaining({**RAISING, "lookingFor": []}) == 0
+def test_remaining_and_raising():
+    assert remaining(RAISING) == 500_000 and is_raising(RAISING)
+    assert remaining({**RAISING, "lookingFor": []}) == 0 and not is_raising({**RAISING, "lookingFor": []})
     assert remaining({**RAISING, "raisedInRound": 3_000_000}) == 0
+    assert not is_raising({**RAISING, "raisedInRound": 2_000_000})  # the whole round is raised
+    closed = {**RAISING, "status": "closed"}
+    assert remaining(closed) == 0 and not is_raising(closed)
 
 
-def test_sizes_fit_uses_remaining_for_the_band():
-    assert sizes_fit(RAISING, "SAR 1M – 5M", None, None) is False  # 1M > 500K left
-    assert sizes_fit(RAISING, None, 1_000_000, 3_000_000) is True   # round size uses 2M
-    assert sizes_fit({**RAISING, "lookingFor": []}, "SAR 1M – 5M", None, None) is True
+def test_amount_fits_compares_the_smallest_amount_with_what_is_left():
+    # RAISING still needs 500K.
+    assert amount_fits(RAISING, [], None, 100_000) is True
+    assert amount_fits(RAISING, [], None, 1_000_000) is False
+    assert amount_fits(RAISING, [], None, 500_000) is True  # equal fits
+    assert amount_fits(RAISING, [], "SAR 1M – 5M", None) is False  # old accounts: the band's minimum
+    assert amount_fits(RAISING, [], "SAR 1M – 5M", 100_000) is True  # the sign-up minimum comes first
+    assert amount_fits(RAISING, [], None, None) is True  # nothing known: never hidden for money
+    big = {"amountMin": 1_000_000, "amountMax": 3_000_000, "sectors": ["Fintech"], "stages": ["Seed"]}
+    assert amount_fits(RAISING, [big], None, 100_000) is False  # open tickets replace the sign-up amount
+    assert amount_fits(RAISING, [big, {**big, "amountMin": 200_000}], None, 5_000_000) is True
 
 
 def test_ticket_bonus():
     fits = {"amountMin": 100_000, "amountMax": 600_000, "sectors": ["Fintech"], "stages": ["Seed"]}
     assert ticket_fits(RAISING, [fits]) and ticket_bonus(RAISING, [fits]) == 0.3
-    assert ticket_bonus(RAISING, [{**fits, "sectors": ["Energy"]}]) == 0.1
-    assert ticket_bonus(RAISING, [{**fits, "amountMax": 200_000}]) == 0.0
+    assert ticket_bonus(RAISING, [{**fits, "sectors": ["Energy"]}]) == 0.0  # amount only: no bonus any more
+    assert ticket_bonus(RAISING, [{**fits, "amountMax": 200_000}]) == 0.3  # the maximum is never checked
+    assert ticket_bonus(RAISING, [{**fits, "amountMin": 600_000}]) == 0.0  # 600K is more than the 500K left
 
 
 def test_ticket_matches_typed_other_and_other_sectors():
@@ -47,8 +58,8 @@ def test_ticket_matches_typed_other_and_other_sectors():
 
 def test_amount_fits_through_a_ticket_when_the_band_fails():
     ticket = {"amountMin": 100_000, "amountMax": 600_000, "sectors": [], "stages": []}
-    assert amount_fits(RAISING, [ticket], "SAR 1M – 5M", None, None) is True
-    assert amount_fits(RAISING, [], "SAR 1M – 5M", None, None) is False
+    assert amount_fits(RAISING, [ticket], "SAR 1M – 5M", None) is True
+    assert amount_fits(RAISING, [], "SAR 1M – 5M", None) is False
 
 
 def test_order_score_then_fits_then_name():
