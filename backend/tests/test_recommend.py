@@ -143,11 +143,45 @@ def test_founder_closed_startup_is_not_a_base():
     assert dict((p.id, p.score) for p in with_joined)["health"] == pytest.approx(1.0)
 
 
-def test_founder_with_only_closed_startups_ranks_like_one_with_none():
+HEALTH_TICKET = {"investorId": "rich", "name": "T1", "status": "open", "amountMin": 100_000, "amountMax": 900_000,
+                 "sectors": ["HealthTech"], "stages": ["Seed"], "createdAt": NOW}
+RICH_HEALTH = {"fullName": "Rich Health", "preferredSectors": ["HealthTech"], "preferredStages": ["Seed"], "roundSizeMin": 9_000_000}
+
+
+def test_founder_with_only_closed_startups_gets_investors_for_them_without_money_or_bonus():
     closed = startup("MediBook", "healthtech", "seed", "b2c", founderId="f1", status="closed")
-    picks = for_you(founder_ctx({"gone": closed}), snap(investors=ANGELS), NOW)
-    none = for_you(founder_ctx({}), snap(investors=ANGELS), NOW)
-    assert [(p.id, p.score) for p in picks] == [(p.id, p.score) for p in none]
+    picks = for_you(founder_ctx({"gone": closed}), snap(investors={**ANGELS, "rich": RICH_HEALTH}, tickets=[HEALTH_TICKET]), NOW)
+    scores = {p.id: p.score for p in picks}
+    assert picks[0].id in ("health", "rich")
+    assert scores["rich"] == pytest.approx(scores["health"]) == pytest.approx(1.0)  # no money check, no bonus
+
+
+def test_founder_open_startup_not_raising_skips_money_and_bonus():
+    support = startup("MediBook", "healthtech", "seed", "b2c", founderId="f1", lookingFor=["support"])
+    picks = for_you(founder_ctx({"m": support}), snap(investors={"rich": RICH_HEALTH}, tickets=[HEALTH_TICKET]), NOW)
+    assert [(p.id, round(p.score, 6)) for p in picks] == [("rich", 1.0)]
+
+
+def test_founder_investor_allowed_through_a_non_raising_base_keeps_that_bases_score():
+    raising = startup("Payly", "fintech", "seed", founderId="f1")  # needs 1M; Rich Health's 9M minimum doesn't fit
+    support = startup("MediBook", "healthtech", "seed", "b2c", founderId="f1", lookingFor=["support"])
+    picks = for_you(founder_ctx({"r": raising, "m": support}), snap(investors={"rich": RICH_HEALTH}), NOW)
+    assert [(p.id, round(p.score, 6)) for p in picks] == [("rich", 1.0)]
+
+
+def test_investor_sees_only_raising_startups():
+    s = snap({"fin": startup("Payly", "fintech", "seed"),
+              "helper": startup("Helpa", "fintech", "seed", lookingFor=["support"]),
+              "done": startup("Donely", "fintech", "seed", raisedInRound=1_000_000),
+              "blank": startup("Blank", "fintech", "seed", fundingRequirement=None, raisedInRound=None)})
+    assert [p.id for p in for_you(investor_ctx(FINTECH_SEED), s, NOW)] == ["fin"]
+
+
+def test_sign_up_amount_is_compared_with_what_is_left_not_the_whole_round():
+    s = snap({"big": startup("Bigly", "fintech", "seed", fundingRequirement=5_000_000)})
+    usual = {**FINTECH_SEED, "roundSizeMin": 100_000, "roundSizeMax": 500_000}  # today's sign-up answer
+    assert [p.id for p in for_you(investor_ctx(usual), s, NOW)] == ["big"]
+    assert for_you(investor_ctx({**usual, "roundSizeMin": 6_000_000, "roundSizeMax": 9_000_000}), s, NOW) == []
 
 
 def test_unparseable_startups_are_never_recommended():
@@ -171,9 +205,10 @@ def test_closed_bookmarks_do_not_shape_the_taste():
 
 
 def test_bad_numbers_and_vectors_do_not_crash():
-    fin = startup("Payly", "fintech", "seed", fundingRequirement=float("nan"), description="Payroll")
-    s = snap({"fin": fin}, vectors={"s-fin": {"v": b"broken", "model": MODEL_NAME,
-                                              "fingerprint": fingerprint(fin, "startup")}})
+    fin = startup("Payly", "fintech", "seed", description="Payroll")
+    nan = startup("Nanly", "fintech", "seed", fundingRequirement=float("nan"))  # unreadable amount: not raising
+    s = snap({"fin": fin, "nan": nan}, vectors={"s-fin": {"v": b"broken", "model": MODEL_NAME,
+                                                          "fingerprint": fingerprint(fin, "startup")}})
     assert [p.id for p in for_you(investor_ctx(FINTECH_SEED), s, NOW)] == ["fin"]
 
 

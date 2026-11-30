@@ -78,17 +78,13 @@ void main() {
 
     test('remaining is the amount minus what is raised', () {
       expect(
-        startup({
-          'fundingRequirement': 900000,
-          'raisedInRound': 400000,
-        }).remaining,
+        startup({'fundingRequirement': 900000, 'raisedInRound': 400000})
+            .remaining,
         500000,
       );
       expect(
-        startup({
-          'lookingFor': <String>[],
-          'fundingRequirement': 900000,
-        }).remaining,
+        startup({'lookingFor': <String>[], 'fundingRequirement': 900000})
+            .remaining,
         0,
       );
       expect(startup({'status': 'closed'}).isListed, isFalse);
@@ -116,7 +112,10 @@ void main() {
         'fundingRequirement': 1000000,
         'raisedInRound': 950000,
       }); // 50K left
-      expect(matchesForTicket(ticket({'amountMin': 100000}), b2b, [s]), isEmpty);
+      expect(
+        matchesForTicket(ticket({'amountMin': 100000}), b2b, [s]),
+        isEmpty,
+      );
       final r = matchesForTicket(
         ticket({'amountMin': 10000, 'amountMax': 20000}),
         b2b,
@@ -126,48 +125,52 @@ void main() {
         '${r.rows.last}',
         '+ Amount · SAR 50K left (your ticket SAR 10K–20K covers up to 40%)',
       );
-      expect(r.percent, 93); // (0.88 + 0.12 * 0.4) / 1.0
+      // Covering only 40% of what is left is normal (rounds have several
+      // investors): it does not lower the score.
+      expect(r.percent, 100);
     });
 
-    test('the score uses the profile commerce models and round fit', () {
+    test('the score uses the profile commerce models, not the round fit', () {
       final t = ticket({
         'sectors': ['Fintech', 'AI'],
       });
-      // A ticket's weights add up to 1.0; the main sector is one of the picks.
-      const expected = 0.41 + 0.29 + 0.18 + 0.12 * 0.25;
-      expect(
-        matchesForTicket(t, b2b, [startup()]).single.percent,
-        (expected * 100).round(),
-      );
-      expect(matchesForTicket(t, b2b, [startup()]).single.percent, 91);
+      // Sector, stage and model only (0.88); the ticket covers 25% of the 2M.
+      expect(matchesForTicket(t, b2b, [startup()]).single.percent, 100);
       // No commerce models in the profile: that part is skipped.
       expect(
         matchesForTicket(ticket(), const {}, [startup()]).single.percent,
-        89,
+        100,
       );
       final r = matchesForTicket(ticket(), {'b2c'}, [startup()]).single;
-      expect(r.percent, 73);
+      expect(r.percent, 80); // (0.41 + 0.29) / 0.88
       expect('${r.rows[2]}', '- Commerce model · B2B (you prefer B2C)');
     });
 
-    test('round fit breaks ties between otherwise equal startups', () {
-      final small = startup({
-        'id': 'a',
-        'name': 'Zz small',
-        'fundingRequirement': 600000,
-      }); // the ticket covers 5/6
-      final big = startup({
-        'id': 'b',
-        'name': 'Aa big',
-        'fundingRequirement': 24000000,
-      }); // the ticket covers 2%
-      expect(ids(matchesForTicket(ticket(), b2b, [big, small])), ['a', 'b']);
-      expect(roundFit(ticket(), small), 500000 / 600000);
-      expect(roundFit(ticket(), big), 500000 / 24000000);
-      expect(roundFit(ticket({'amountMax': 900000}), small), 1.0);
-      // Profile matches have no fit part.
-      expect(scoreParts(investor(), small).containsKey('fit'), isFalse);
-    });
+    test(
+      'round fit no longer changes the order: equal startups go by name',
+      () {
+        final small = startup({
+          'id': 'a',
+          'name': 'Zz small',
+          'fundingRequirement': 600000,
+        }); // the ticket covers 5/6
+        final big = startup({
+          'id': 'b',
+          'name': 'Aa big',
+          'fundingRequirement': 24000000,
+        }); // the ticket covers 2%
+        expect(ids(matchesForTicket(ticket(), b2b, [big, small])), ['b', 'a']);
+        expect(roundFit(ticket(), small), 500000 / 600000);
+        expect(roundFit(ticket(), big), 500000 / 24000000);
+        expect(roundFit(ticket({'amountMax': 900000}), small), 1.0);
+        // Neither score has a fit part; the coverage is only shown in the rows.
+        expect(scoreParts(investor(), small).containsKey('fit'), isFalse);
+        expect(
+          ticketScoreParts(ticket(), b2b, small).containsKey('fit'),
+          isFalse,
+        );
+      },
+    );
 
     test('close matches come after the exact ones', () {
       final r = matchesForTicket(ticket(), b2b, [
@@ -187,7 +190,7 @@ void main() {
       expect('${r[2].rows[0]}', '- Sector · Media (your ticket: Fintech)');
     });
 
-    test('typed Other sector, and other sectors count half', () {
+    test('typed Other sector, and other sectors count fully', () {
       final sports = startup({'sector': 'other', 'sectorOther': 'Sports Tech'});
       expect(
         matchesForTicket(
@@ -214,8 +217,10 @@ void main() {
         'otherSectors': ['Fintech'],
       });
       final r = matchesForTicket(ticket(), b2b, [multi]).single;
-      expect(r.close, isTrue); // the main sector is the filter
-      expect(r.percent, 71); // 0.41 * 0.5 + 0.29 + 0.18 + 0.12 * 0.25
+      // Any of the startup's sectors counts: the main one is only the first
+      // one the founder tapped.
+      expect(r.close, isFalse);
+      expect(r.percent, 100);
       expect('${r.rows[0]}', '+ Sector · Fintech (one of its other sectors)');
     });
 
@@ -282,34 +287,51 @@ void main() {
       final r = matchesForStartup(
         startup(),
         [investor()],
-        tickets: [ticket({'status': 'used'})],
+        tickets: [
+          ticket({'status': 'used'}),
+        ],
       );
       expect(r.single.ticketId, isNull);
     });
 
-    test('profile rows; round size uses the round, the ticket what is left',
-        () {
+    test('profile rows; the usual amount and the ticket use what is left', () {
       final s = startup({
         'fundingRequirement': 2000000,
         'raisedInRound': 1800000,
       }); // 200K left
       final r = matchesForStartup(s, [
-        investor({'roundSizeMin': 1000000, 'roundSizeMax': 5000000}),
+        investor({'roundSizeMin': 100000, 'roundSizeMax': 500000}),
       ]).single;
       expect(rows(r), [
         '+ Sector · Fintech',
         '+ Stage · Seed',
         '+ Commerce model · B2B',
-        '+ Ticket size · SAR 100K – 500K (SAR 200K left in your round)',
-        '+ Round size · SAR 1M–SAR 5M (your round is SAR 2M)',
+        '+ Usually invests · SAR 100K–SAR 500K (SAR 200K left in your round)',
       ]);
+      // The whole 2M round is bigger than the usual maximum, but only the
+      // minimum is checked against what is left.
       expect(
-        matchesForStartup(s, [investor({'roundSizeMin': 3000000})]),
+        matchesForStartup(s, [
+          investor({'roundSizeMin': 100000, 'roundSizeMax': 150000}),
+        ]),
+        hasLength(1),
+      );
+      expect(
+        matchesForStartup(s, [
+          investor({'roundSizeMin': 3000000}),
+        ]),
         isEmpty,
       );
       expect(
-        matchesForStartup(s, [investor({'ticketSize': 'SAR 500K – 1M'})]),
+        matchesForStartup(s, [
+          investor({'ticketSize': 'SAR 500K – 1M'}),
+        ]),
         isEmpty,
+      );
+      // Old accounts without a usual amount keep the band row.
+      expect(
+        rows(matchesForStartup(s, [investor()]).single).last,
+        '+ Ticket size · SAR 100K – 500K (SAR 200K left in your round)',
       );
     });
 
@@ -368,9 +390,20 @@ void main() {
       expect(m.percent, 67);
     });
 
-    test('worked example C: one pick each, ticket covers half, 94', () {
+    test('worked example C: one pick each, ticket covers half, still 100', () {
       final s = startup({'fundingRequirement': 1000000});
-      expect(matchesForTicket(ticket(), b2b, [s]).single.percent, 94);
+      expect(matchesForTicket(ticket(), b2b, [s]).single.percent, 100);
+    });
+
+    test('a profile matches through one of the startup\'s other sectors', () {
+      final s = startup({
+        'sector': 'ai',
+        'otherSectors': ['Fintech'],
+      });
+      final m = matchesForStartup(s, [investor()]).single;
+      expect(m.close, isFalse);
+      expect(m.percent, 100);
+      expect('${m.rows[0]}', '+ Sector · Fintech (one of its other sectors)');
     });
 
     test('sector outweighs stage', () {
@@ -407,7 +440,8 @@ void main() {
       final r = matchesForStartup(startup(), [close, exact]);
       expect(ids(r), ['e', 'c']);
       expect([for (final m in r) m.percent], [80, 67]);
-      // A close ticket match can even score higher than an exact one.
+      // Without the round fit, an exact ticket match always scores above a
+      // close one.
       final exactStartup = startup({
         'id': 'x',
         'name': 'Zz exact',
@@ -420,9 +454,13 @@ void main() {
         'commerceModel': 'b2c',
         'fundingRequirement': 400000,
       });
-      final t = matchesForTicket(ticket(), {'b2c'}, [closeStartup, exactStartup]);
+      final t = matchesForTicket(
+        ticket(),
+        {'b2c'},
+        [closeStartup, exactStartup],
+      );
       expect(ids(t), ['x', 'y']);
-      expect([for (final m in t) m.percent], [70, 71]);
+      expect([for (final m in t) m.percent], [80, 67]);
     });
   });
 
@@ -467,6 +505,31 @@ void main() {
       expect(ids(r), ['z', 'a']);
     });
 
+    test('equal scores: the more focused ticket beats the bigger one', () {
+      final r = matchesForStartup(
+        startup(),
+        [
+          investor({'id': 'big', 'fullName': 'Aa big'}),
+          investor({'id': 'focus', 'fullName': 'Zz focused'}),
+        ],
+        tickets: [
+          ticket({
+            'id': 'big-T1',
+            'investorId': 'big',
+            'sectors': ['Fintech', 'AI'],
+            'amountMax': 3000000, // could cover the whole 2M
+          }),
+          ticket({
+            'id': 'focus-T1',
+            'investorId': 'focus',
+            'amountMax': 300000, // covers 15%
+          }),
+        ],
+      );
+      expect(ids(r), ['focus', 'big']);
+      expect([for (final m in r) m.percent], [100, 100]);
+    });
+
     test('identical inputs fall back to name, then id', () {
       final r = matchesForStartup(startup(), [
         investor({'id': 'i2', 'fullName': 'b'}),
@@ -485,7 +548,11 @@ void main() {
         ],
         tickets: [
           covering('e-T1', 'e'),
-          ticket({'id': 'c-T1', 'investorId': 'c', 'stages': ['Series A']}),
+          ticket({
+            'id': 'c-T1',
+            'investorId': 'c',
+            'stages': ['Series A'],
+          }),
         ],
       );
       expect(ids(r), ['e', 'p', 'c']);
@@ -502,7 +569,7 @@ void main() {
       expect(r.single.ticketId, 'i1-T1');
     });
 
-    test('ticket → startups: equal score and fit go by name', () {
+    test('ticket → startups: equal scores go by name', () {
       final r = matchesForTicket(ticket({'amountMax': 3000000}), b2b, [
         startup({'id': 'a', 'name': 'Zz'}),
         startup({'id': 'b', 'name': 'Aa'}),
@@ -512,11 +579,9 @@ void main() {
   });
 
   group('same results as the Python reference (real data)', () {
-    final fixture =
-        jsonDecode(
-              File('test/recommender/matching_fixture.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final fixture = jsonDecode(
+      File('test/recommender/matching_fixture.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final startups = [
       for (final s in fixture['startups'] as List)
         MatchStartup.fromMap(s['id'] as String, s as Map<String, dynamic>),

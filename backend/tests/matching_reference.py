@@ -13,9 +13,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-WEIGHTS = {"sector": 0.41, "stage": 0.29, "model": 0.18, "fit": 0.12}
+WEIGHTS = {"sector": 0.41, "stage": 0.29, "model": 0.18}
 TOP_N = 20
-OTHER_SECTOR_FACTOR = 0.5
 
 # Copied from lib/recommender/knowledge_filter.dart (it keeps "Other", unlike backend/app/catalog.py).
 SECTOR_VALUE = {
@@ -210,7 +209,8 @@ class Ticket:
 
 
 def ticket_fits(i: Investor, s: Startup) -> bool | None:
-    if not s.is_raising:
+    """Old accounts only (no usual amount): the band's minimum against what is left."""
+    if not s.is_raising or i.round_size_min is not None:
         return None
     lo = TICKET_MIN.get(i.ticket_size or "")
     if lo is None:
@@ -218,12 +218,11 @@ def ticket_fits(i: Investor, s: Startup) -> bool | None:
     return lo <= s.remaining
 
 
-def round_size_fits(i: Investor, s: Startup) -> bool | None:
-    lo, hi = i.round_size_min, i.round_size_max
-    if not s.is_raising or (lo is None and hi is None):
+def usual_amount_fits(i: Investor, s: Startup) -> bool | None:
+    """"How much do you usually invest in one startup?": the minimum against what is left."""
+    if not s.is_raising or i.round_size_min is None:
         return None
-    size = s.funding_requirement
-    return (lo is None or size >= lo) and (hi is None or size <= hi)
+    return i.round_size_min <= s.remaining
 
 
 def shares_other_sector(i: Investor, s: Startup) -> bool:
@@ -232,14 +231,14 @@ def shares_other_sector(i: Investor, s: Startup) -> bool:
 
 def failed_filters(i: Investor, s: Startup) -> list[str]:
     failed = []
-    if s.sector not in i.sectors:
+    if s.sector not in i.sectors and not shares_other_sector(i, s):
         failed.append("sector")
     if s.stage not in i.stages:
         failed.append("stage")
     if ticket_fits(i, s) is False:
         failed.append("ticket")
-    if round_size_fits(i, s) is False:
-        failed.append("round size")
+    if usual_amount_fits(i, s) is False:
+        failed.append("usual amount")
     return failed
 
 
@@ -266,7 +265,7 @@ def ticket_amount_fits(t: Ticket, s: Startup) -> bool:
 
 def failed_ticket_filters(t: Ticket, s: Startup) -> list[str]:
     failed = []
-    if not ticket_sector_fits(t, s):
+    if not ticket_sector_fits(t, s) and not ticket_shares_other_sector(t, s):
         failed.append("sector")
     if s.stage not in t.stages:
         failed.append("stage")
@@ -290,14 +289,10 @@ def _overlap(chosen: frozenset[str], value: str | None) -> float | None:
 
 
 def _sector(picks: int, main: bool, other: bool, s: Startup) -> float | None:
-    """Met (1), partly met through another sector (0.5) or not met (0)."""
+    """Met (1) when any of the startup's sectors is picked, otherwise 0."""
     if picks == 0 or not s.sector:
         return None
-    if main:
-        return 1.0
-    if other:
-        return OTHER_SECTOR_FACTOR
-    return 0.0
+    return 1.0 if main or other else 0.0
 
 
 def score_parts(i: Investor, s: Startup) -> dict[str, float | None]:
@@ -320,7 +315,6 @@ def ticket_score_parts(t: Ticket, models: frozenset[str], s: Startup) -> dict[st
         "sector": _sector(len(t.sectors), ticket_sector_fits(t, s), ticket_shares_other_sector(t, s), s),
         "stage": _overlap(t.stages, s.stage),
         "model": _overlap(models, s.commerce_model),
-        "fit": round_fit(t, s),
     }
 
 
@@ -371,8 +365,8 @@ def _score_key(r: _Result) -> int:
 
 
 def _sort_key(r: _Result) -> tuple:
-    """Score, round fit (higher first); picks (fewer first); name; id."""
-    return (-_score_key(r), -_key(r.fit or 0.0), r.picks, r.name.lower(), r.id)
+    """Score (higher first); picks (fewer first); name; id. Round fit is not used."""
+    return (-_score_key(r), r.picks, r.name.lower(), r.id)
 
 
 def _better_ticket(m: _Result, best: _Result) -> bool:

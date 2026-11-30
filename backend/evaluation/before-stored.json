@@ -1,0 +1,104 @@
+{
+  "investors": {
+    "users": 104,
+    "p10": 0.4452,
+    "ndcg10": 0.5396,
+    "hit10": 0.9519,
+    "ckl20": 0.2728,
+    "cards": 20.0,
+    "empty": 0.0,
+    "short": 0.0,
+    "not_raising": 0.512,
+    "money_wrong": 0.0,
+    "relevant_hidden": 0.0179,
+    "ticket_fit10": 0.3531,
+    "sectors10": 2.5865,
+    "bookmark_up": 1.0,
+    "bookmark_gain": 1.2404,
+    "dislike_gone": 1.0,
+    "dislike_same_sector_change": -0.2115,
+    "coverage_of_raising": 0.9462,
+    "baselines": {
+      "random": {
+        "p10": 0.1378,
+        "ndcg10": 0.4058,
+        "hit10": 0.6635,
+        "ckl20": 2.5824
+      },
+      "filter_only": {
+        "p10": 0.0913,
+        "ndcg10": 0.3375,
+        "hit10": 0.5962,
+        "ckl20": 2.6499
+      }
+    }
+  },
+  "founders": {
+    "all": {
+      "users": 235,
+      "p10": 0.6898,
+      "ndcg10": 0.9425,
+      "hit10": 0.8894,
+      "ckl20": 1.2555,
+      "cards": 19.2468,
+      "empty": 0.034,
+      "short": 0.0426,
+      "money_wrong": 0.0,
+      "relevant_hidden": 0.0504,
+      "ticket_fit10": 0.2097,
+      "baselines": {
+        "random": {
+          "p10": 0.1199,
+          "ndcg10": 0.3866,
+          "hit10": 0.6385,
+          "ckl20": 2.7793
+        },
+        "filter_only": {
+          "p10": 0.1221,
+          "ndcg10": 0.4306,
+          "hit10": 0.6511,
+          "ckl20": 2.777
+        }
+      }
+    },
+    "raising": {
+      "users": 93,
+      "p10": 0.7366,
+      "ndcg10": 0.9758,
+      "hit10": 0.9462,
+      "ckl20": 1.2547,
+      "cards": 20.0,
+      "empty": 0.0,
+      "short": 0.0,
+      "money_wrong": 0.0,
+      "relevant_hidden": 0.0333,
+      "ticket_fit10": 0.2097
+    },
+    "open_not_raising": {
+      "users": 134,
+      "p10": 0.6985,
+      "ndcg10": 0.9756,
+      "hit10": 0.903,
+      "ckl20": 1.2561,
+      "cards": 19.8731,
+      "empty": 0.0,
+      "short": 0.0149,
+      "money_wrong": 0.0,
+      "relevant_hidden": 0.0,
+      "ticket_fit10": null
+    },
+    "closed": {
+      "users": 8,
+      "p10": 0.0,
+      "ndcg10": 0.0,
+      "hit10": 0.0,
+      "ckl20": null,
+      "cards": 0.0,
+      "empty": 1.0,
+      "short": 1.0,
+      "money_wrong": null,
+      "relevant_hidden": 1.0,
+      "ticket_fit10": null
+    }
+  }
+}
