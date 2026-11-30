@@ -13,7 +13,7 @@ const _msg = 'This option is already in the list. Select it instead.';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('the new partner and support lists, in this order', () {
+  test('the partner and support lists, in order', () {
     expect(FounderToolsStrings.partnerOptions, [
       'Co-founder',
       'Distributor',

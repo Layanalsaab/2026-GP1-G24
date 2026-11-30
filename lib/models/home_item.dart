@@ -16,9 +16,7 @@ class HomeItem {
     required this.tag,
     required this.city,
     required this.line,
-    this.stage = '',
     this.stages = const [],
-    this.ticket = '',
     this.raising,
     this.sectors = const [],
     this.lookingFor = const [],
@@ -48,12 +46,7 @@ class HomeItem {
   /// The body line: tagline, "about" or summary.
   final String line;
 
-  final String stage;
-
   final List<String> stages;
-
-  /// An investor's ticket size as stored ("SAR 100K – 500K").
-  final String ticket;
 
   /// A startup's funding ask in SAR (null when none).
   final int? raising;
@@ -95,18 +88,10 @@ class HomeItem {
     HomeItemKind.program => 'p-$id',
   };
 
-  HomeItem withMatch(int percent, String reason) =>
-      _copy(matchPercent: percent, matchReason: reason);
-
   HomeItem withHighlight(String text, {String? reason}) =>
       _copy(highlight: text, highlightReason: reason);
 
-  HomeItem _copy({
-    int? matchPercent,
-    String? matchReason,
-    String? highlight,
-    String? highlightReason,
-  }) => HomeItem(
+  HomeItem _copy({String? highlight, String? highlightReason}) => HomeItem(
     kind: kind,
     id: id,
     name: name,
@@ -114,9 +99,7 @@ class HomeItem {
     tag: tag,
     city: city,
     line: line,
-    stage: stage,
     stages: stages,
-    ticket: ticket,
     raising: raising,
     sectors: sectors,
     lookingFor: lookingFor,
@@ -126,8 +109,8 @@ class HomeItem {
     supportTypes: supportTypes,
     ticketLow: ticketLow,
     ticketHigh: ticketHigh,
-    matchPercent: matchPercent ?? this.matchPercent,
-    matchReason: matchReason ?? this.matchReason,
+    matchPercent: matchPercent,
+    matchReason: matchReason,
     highlight: highlight ?? this.highlight,
     highlightReason: highlightReason ?? this.highlightReason,
     imageData: imageData,
@@ -143,7 +126,6 @@ class HomeItem {
     tag: s.sectorLabel,
     city: s.location.label,
     line: s.summary,
-    stage: s.stageLabel,
     stages: [s.stageLabel, if (s.stage == StartupStage.other) 'Other'],
     raising: s.fundingRequirement,
     sectors: [
@@ -171,9 +153,7 @@ class HomeItem {
       tag: i.sectors.isEmpty ? '' : i.sectors.first,
       city: i.city,
       line: i.about ?? i.profileBio,
-      stage: i.stageRange,
       stages: i.stages,
-      ticket: i.ticketRange,
       sectors: i.sectors,
       models: i.commerceModels,
       ticketLow: range?.low,

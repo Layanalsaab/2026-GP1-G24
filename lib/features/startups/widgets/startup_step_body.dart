@@ -23,17 +23,10 @@ import 'runway_line.dart';
 import 'team_member_widgets.dart';
 
 class StartupStepBody extends StatelessWidget {
-  const StartupStepBody({
-    super.key,
-    required this.vm,
-    required this.step,
-    this.section,
-  });
+  const StartupStepBody({super.key, required this.vm, required this.step});
 
   final StartupStepsViewModel vm;
   final int step;
-
-  final int? section;
 
   @override
   Widget build(BuildContext context) {
@@ -79,15 +72,12 @@ Widget _money(
   required String label,
   required TextEditingController controller,
   required StartupField field,
-  bool required = true,
   String? info,
-  String? hint,
 }) => AppField(
   label: label,
-  required: required,
+  required: true,
   sentenceCase: true,
   info: info,
-  hint: hint,
   error: vm.errorOf(field),
   child: MoneyField(
     controller: controller,

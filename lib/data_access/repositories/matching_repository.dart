@@ -149,7 +149,7 @@ class MatchingRepository {
     return results;
   }
 
-  /// Forgets the loaded pools and stops the listeners (e.g.
+  /// Forgets the loaded pools and stops the listeners.
   void clear() {
     _liveStartups?.cancel();
     _liveInvestors?.cancel();

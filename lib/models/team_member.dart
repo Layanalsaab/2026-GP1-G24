@@ -12,7 +12,7 @@ class TeamMember {
     this.photoData,
   });
 
-  /// Most people on one startup's team (firestore.rules uses the same).
+  /// Longest name, role, e-mail and contribution (characters).
   static const nameMax = 50;
   static const roleMax = 40;
   static const emailMax = 100;
@@ -23,7 +23,7 @@ class TeamMember {
   /// Lower-case, trimmed.
   final String email;
 
-  /// e.g.
+  /// e.g. "CTO".
   final String role;
 
   /// What this person brings to the startup.
@@ -105,7 +105,7 @@ class TeamMember {
       name: name,
       email: ((raw['email'] as String?) ?? '').trim().toLowerCase(),
       role: role,
-      // Older startups kept a "short bio" here.
+      // Some stored entries use "shortBio" or "bio" instead.
       contribution:
           ((raw['contribution'] ?? raw['shortBio'] ?? raw['bio']) as String?) ??
           '',

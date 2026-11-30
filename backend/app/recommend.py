@@ -1,4 +1,4 @@
-"""For You: startups for investors and investors for founders (design PDF section 2)."""
+"""For You: startups for investors and investors for founders."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ Part = tuple[Values, "np.ndarray | None", datetime]
 
 
 def fresh_vector(key: str, doc: dict, kind: str, snap: Snapshot) -> np.ndarray | None:
-    """The stored text vector, only if it was made by our model from the profile's current text."""
+    """The stored text vector, only if MODEL_NAME made it from the profile's current text."""
     stored = snap.vectors.get(key)
     if not isinstance(stored, dict) or stored.get("model") != MODEL_NAME:
         return None

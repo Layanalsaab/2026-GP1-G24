@@ -22,8 +22,8 @@ class ForYouCache {
     }
   }
 
-  /// When the saved list was saved, or null when unknown (none saved, an
-  /// older app version, or storage fails).
+  /// When the list was saved, or null when unknown (none saved, saved
+  /// without a time, or storage fails).
   Future<DateTime?> savedAt(String uid) async {
     try {
       final prefs = await SharedPreferences.getInstance();

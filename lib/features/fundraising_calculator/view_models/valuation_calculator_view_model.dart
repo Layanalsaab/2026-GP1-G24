@@ -5,7 +5,7 @@ import '../../../app_constants/founder_tools_strings.dart';
 import '../../../app_constants/validation_strings.dart';
 import '../../../helpers/safe_notifier.dart';
 
-/// State and math of the Valuation calculator (docs/05 D4, docs/06 section 9).
+/// State and math of the Valuation calculator.
 class ValuationCalculatorViewModel extends ChangeNotifier with SafeNotifier {
   ValuationCalculatorViewModel({
     int? funding,
@@ -38,7 +38,7 @@ class ValuationCalculatorViewModel extends ChangeNotifier with SafeNotifier {
       equity.text != _startEquity ||
       ownership.text != _startOwnership;
 
-  // last equity text we filled in ourselves
+  // The equity text last filled in automatically.
   String _shownEquity = '';
   bool _syncing = false;
 

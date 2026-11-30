@@ -94,7 +94,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     repo.clear(); // log out
-    expect(repo.count, 0);
+    expect(repo.keys.value, isEmpty);
 
     await repo.load('u1'); // log in again
     expect(repo.keys.value, {'s-barq', 'p-taqadam'});
@@ -108,10 +108,10 @@ void main() {
 
     await repo.deleteAll('u1');
     expect(db.store[path], isEmpty);
-    expect(repo.count, 0);
+    expect(repo.keys.value, isEmpty);
   });
 
-  test('newest first, with a type filter', () async {
+  test('newest first', () async {
     db.store[path] = {
       's-old': {'createdAt': DateTime(2026, 1, 1)},
       'i-mid': {'createdAt': DateTime(2026, 5, 1)},
@@ -122,7 +122,6 @@ void main() {
 
     repo.toggle('s-today'); // saved now, so it comes first
     expect(repo.newestFirst().first, 's-today');
-    expect(repo.newestFirst(type: 'startup'), ['s-today', 's-old']);
   });
 
   test('savedItems: real cards, newest first, missing ones left out', () async {

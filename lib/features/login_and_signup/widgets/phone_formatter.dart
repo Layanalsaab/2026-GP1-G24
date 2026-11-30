@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 
 class PhoneInputFormatter extends TextInputFormatter {
-  const PhoneInputFormatter({this.maxDigits = 9});
+  const PhoneInputFormatter();
 
-  final int maxDigits;
+  static const maxDigits = 9;
 
   String digitsOf(String text) {
     var digits = text.replaceAll(RegExp(r'[^0-9]'), '');

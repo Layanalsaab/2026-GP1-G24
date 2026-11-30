@@ -66,7 +66,7 @@ class Features {
 
 /// What an "Other" answer counts as: the written text ("other:spacetech"), or an existing
 /// option when the text repeats one (as the backend does). The app always asks for a name,
-/// so nothing written gives no value (only old imported data can lack one).
+/// so nothing written gives no value (only imported data can lack one).
 String? _written(String? text, Map<String, String> options) {
   final t = (text ?? '').trim();
   final key = t.isEmpty ? '' : OtherCheck.key(t);
@@ -106,9 +106,8 @@ String? _modelOf(String label) {
   return modelValue.containsValue(value) ? value : null;
 }
 
-/// A startup: "Other" counts as what the founder wrote ("other" when nothing was written).
-/// A startup's main sector as the features write it (a typed Other answer
-/// included).
+/// A startup's main sector as the features write it: for "Other", what the
+/// founder typed (null when nothing was typed).
 String? startupMainSector(Startup s) => s.sector.value == 'other'
     ? _written(s.sectorOther, sectorValue)
     : s.sector.value;

@@ -1,6 +1,6 @@
 import 'package:flutter/animation.dart';
 
-/// Curves used by every animation (STARTSA_ANIMATIONS.md §0.1).
+/// Curves used by every animation.
 abstract final class AppCurves {
   /// Default everywhere.
   static const easeOut = Cubic(0.23, 1, 0.32, 1);
@@ -11,11 +11,11 @@ abstract final class AppCurves {
   /// Sheets and the side menu.
   static const drawer = Cubic(0.32, 0.72, 0, 1);
 
-  /// Plain CSS "ease".
+  /// The standard ease curve.
   static const ease = Curves.ease;
 }
 
-/// Durations used by every animation (§0.1).
+/// Durations used by every animation.
 abstract final class AppDur {
   static const press = Duration(milliseconds: 140);
   static const fast = Duration(milliseconds: 160);
@@ -29,7 +29,7 @@ abstract final class AppDur {
   static const reducedFade = Duration(milliseconds: 200);
 }
 
-/// The pressed scale of each kind of element (§0.4).
+/// The pressed scale of each kind of element.
 abstract final class PressScale {
   /// Buttons, pressable cards, select fields, pickers, "Add team member".
   static const button = 0.97;

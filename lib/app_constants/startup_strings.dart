@@ -1,14 +1,9 @@
 class StartupStrings {
   StartupStrings._();
 
-  static String added(String name) => '$name was added';
-  static const saved = 'Changes saved.';
-
   static const cropLogoTitle = 'Crop logo';
 
   static const sar = 'SAR';
-
-  static String deleted(String name) => '$name was deleted.';
 
   // Errors
   static const networkError =

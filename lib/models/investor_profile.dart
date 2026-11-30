@@ -1,6 +1,6 @@
 import 'investor_criteria.dart';
 
-/// An investor as shown to founders: in lists and on their profile page (Figma "V2 · 10 / 12 / 15").
+/// An investor as shown to founders: in lists and on their profile page.
 class InvestorProfile {
   const InvestorProfile({
     required this.id,
@@ -35,13 +35,13 @@ class InvestorProfile {
   final String id;
   final String name;
 
-  /// e.g.
+  /// The headline, e.g. "Angel Investor".
   final String title;
   final String city;
   final List<String> sectors;
   final List<String> stages;
 
-  /// Shown as written, e.g.
+  /// Shown as written, e.g. "SAR 100K – 500K".
   final String ticketRange;
   final List<String> locations;
 
@@ -53,7 +53,7 @@ class InvestorProfile {
 
   String get profileBio => bio ?? about ?? '';
 
-  /// Only set for the Matches tab.
+  /// The match score and its reason, when known.
   final int? matchPercent;
   final String? matchReason;
 
@@ -69,13 +69,13 @@ class InvestorProfile {
   /// When the investor joined Start.sa (orders Explore -> Latest).
   final DateTime? createdAt;
 
-  /// e.g.
+  /// One of InvestorCriteria.yearsOptions, e.g. "4–6 years".
   final String? yearsInvesting;
 
-  /// "0", "1–3", ...
+  /// One of InvestorCriteria.dealsOptions ("0", "1–3", ...).
   final String? startupsInvested;
 
-  /// Investment size per funding round, e.g.
+  /// Investment size per funding round, e.g. "SAR 100K – 900K".
   final String? roundSize;
 
   final String? email;
@@ -85,8 +85,6 @@ class InvestorProfile {
 
   /// Short names ("B2B").
   final List<String> commerceModels;
-
-  /// Profile photo (null: the default picture).
 
   final String? ticketBand;
   final int? roundMin;
@@ -171,43 +169,4 @@ class InvestorProfile {
     if (words.length == 1) return words.first[0].toUpperCase();
     return (words.first[0] + words.last[0]).toUpperCase();
   }
-
-  /// "Angel Investor · HealthTech, Fintech".
-  String get headline =>
-      sectors.isEmpty ? title : '$title · ${sectors.join(', ')}';
-
-  /// "Pre-seed – Seed", or just the one stage.
-  String get stageRange => stages.isEmpty
-      ? ''
-      : (stages.length > 1 ? '${stages.first} – ${stages.last}' : stages.first);
-
-  InvestorProfile withMatch(int percent, String reason) => InvestorProfile(
-    id: id,
-    name: name,
-    title: title,
-    city: city,
-    sectors: sectors,
-    stages: stages,
-    ticketRange: ticketRange,
-    locations: locations,
-    about: about,
-    bio: bio,
-    matchPercent: percent,
-    matchReason: reason,
-    linkedin: linkedin,
-    valueOffered: valueOffered,
-    hopeToGain: hopeToGain,
-    createdAt: createdAt,
-    email: email,
-    phone: phone,
-    emailPublic: emailPublic,
-    phonePublic: phonePublic,
-    yearsInvesting: yearsInvesting,
-    startupsInvested: startupsInvested,
-    roundSize: roundSize,
-    commerceModels: commerceModels,
-    ticketBand: ticketBand,
-    roundMin: roundMin,
-    roundMax: roundMax,
-  );
 }

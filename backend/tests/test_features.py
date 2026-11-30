@@ -79,7 +79,6 @@ def test_rows_for_many_documents_match_one_by_one():
         assert np.array_equal(irows[g], np.stack([investor_groups(d)[g] for d in investors]))
 
 
-
 def test_written_other_counts_as_what_was_written():
     v = startup_values({"sector": "other", "sectorOther": "Space tech", "otherSectors": ["AI", "Drones"],
                         "stage": "seed", "commerceModel": "other", "commerceModelOther": "Subscription"})
@@ -87,7 +86,7 @@ def test_written_other_counts_as_what_was_written():
 
 
 def test_other_with_nothing_written_is_left_out():
-    # The app requires a name; only imported data lacks one, and that data will be corrected.
+    # The app requires a name; only imported data can lack one.
     assert startup_values({"sector": "other", "stage": "seed", "commerceModel": "b2b"})["sector"] == []
 
 

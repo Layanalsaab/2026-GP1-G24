@@ -6,14 +6,12 @@ import 'package:flutter/rendering.dart';
 import '../../icons/app_icons.dart';
 import '../../theme/app_colors.dart';
 
-/// The gold Saudi-doorway arches drawn at the bottom of every green header (docs/02 §4).
+/// The gold Saudi-doorway arches drawn at the bottom of every green header.
 class ArchBackground extends StatelessWidget {
-  const ArchBackground({
-    super.key,
-    this.height = 130,
-    this.opacity = 0.22,
-    this.inner = true,
-  });
+  const ArchBackground({super.key})
+    : height = 130,
+      opacity = 0.22,
+      inner = true;
 
   /// Outer path only, opacity .13, fills the whole height of the stack.
   const ArchBackground.home({super.key})
@@ -165,7 +163,6 @@ class ArchHeaderShell extends StatelessWidget {
     this.bottomRadius = 28,
     this.overlap = 0,
     this.arches = const ArchBackground(),
-    this.safeTop = true,
   });
 
   final Widget child;
@@ -176,15 +173,14 @@ class ArchHeaderShell extends StatelessWidget {
   /// Bottom corner radius: 28 auth / steps / role, 30 home, 0 tabbed.
   final double bottomRadius;
 
+  /// How far the content below slides up under the header.
   final double overlap;
   final ArchBackground arches;
 
-  /// Adds the system status-bar height to the top padding.
-  final bool safeTop;
-
   @override
   Widget build(BuildContext context) {
-    final inset = safeTop ? MediaQuery.paddingOf(context).top : 0.0;
+    final inset = MediaQuery.paddingOf(context).top;
+
     Widget block = ClipRRect(
       borderRadius: BorderRadius.vertical(
         bottom: Radius.circular(bottomRadius),

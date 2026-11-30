@@ -14,7 +14,7 @@ import '../view_models/signup_flow.dart';
 import '../widgets/investor_fields.dart';
 import '../widgets/auth_navigation.dart';
 
-/// /// Investor step 4 of 4, "Investment Interests".
+/// Investor sign-up step 4 of 4, "Investment Interests".
 class InvestorInterestsScreen extends StatelessWidget {
   const InvestorInterestsScreen({super.key, required this.viewModel});
 

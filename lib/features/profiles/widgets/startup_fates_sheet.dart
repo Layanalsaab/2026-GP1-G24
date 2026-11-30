@@ -406,7 +406,7 @@ class _Choice extends StatelessWidget {
   }
 }
 
-/// "Next founder: Sara Mouhamed ▾" and why it matters; tapping picks another person who joined.
+/// The chosen next founder and why it matters; tapping picks another member.
 class _NextFounderRow extends StatelessWidget {
   const _NextFounderRow({required this.name, required this.onTap});
 

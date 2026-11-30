@@ -80,9 +80,9 @@ class MatchResult {
   /// Ticket matches: what the startup's round still needs (SAR).
   final int remaining;
 
-  /// Tie-breakers for equal scores (PDF 1.7): how much of the round the
-  /// ticket covers (null for profile matches), then the sector + stage picks
-  /// (fewer first). How many investments an investor made is not used.
+  /// Tie-breakers for equal scores: how much of the round the ticket covers
+  /// (null for profile matches), then the sector + stage picks (fewer first).
+  /// How many investments an investor made is not used.
   final double? fit;
   final int picks;
 
@@ -337,7 +337,8 @@ List<MatchRow> profileRows(MatchInvestor i, MatchStartup s) {
 }
 
 /// Higher first, ignoring differences below 1e-9.
-int _higher(double a, double b) => (b * 1e9).round().compareTo((a * 1e9).round());
+int _higher(double a, double b) =>
+    (b * 1e9).round().compareTo((a * 1e9).round());
 
 int _byScore(MatchResult a, MatchResult b) => _higher(a.score, b.score);
 
@@ -366,8 +367,14 @@ bool _betterTicket(MatchResult m, MatchResult best) {
 
 /// Exact matches first, then close ones, each sorted.
 List<MatchResult> _ordered(List<MatchResult> all) {
-  final exact = [for (final m in all) if (!m.close) m]..sort(_compare);
-  final close = [for (final m in all) if (m.close) m]..sort(_compare);
+  final exact = [
+    for (final m in all)
+      if (!m.close) m,
+  ]..sort(_compare);
+  final close = [
+    for (final m in all)
+      if (m.close) m,
+  ]..sort(_compare);
   return [...exact, ...close];
 }
 
@@ -396,9 +403,7 @@ List<MatchResult> matchesForTicket(
   List<MatchStartup> startups, {
   int? limit,
 }) {
-  final all = [
-    for (final s in startups) ?matchTicket(ticket, models, s),
-  ];
+  final all = [for (final s in startups) ?matchTicket(ticket, models, s)];
   final out = _ordered(all);
   return limit == null ? out : out.take(limit).toList();
 }
@@ -457,13 +462,17 @@ List<MatchResult> matchesForStartup(
     );
   }
   // Exact matches first (open tickets, then profiles), then the close ones in
-  // the same order: a close match is listed after every exact one (PDF 1.4).
+  // the same order: a close match is listed after every exact one.
   final byTicket = _ordered(viaTicket);
   final byProfile = _ordered(viaProfile);
   return [
-    for (final m in byTicket) if (!m.close) m,
-    for (final m in byProfile) if (!m.close) m,
-    for (final m in byTicket) if (m.close) m,
-    for (final m in byProfile) if (m.close) m,
+    for (final m in byTicket)
+      if (!m.close) m,
+    for (final m in byProfile)
+      if (!m.close) m,
+    for (final m in byTicket)
+      if (m.close) m,
+    for (final m in byProfile)
+      if (m.close) m,
   ].take(limit).toList();
 }

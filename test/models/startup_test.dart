@@ -147,7 +147,7 @@ void main() {
     expect(loaded.toMap()[StartupFields.isArchived], isTrue);
   });
 
-  test('stores the new enum values, in a stable order', () {
+  test('stores the enum values in a stable order', () {
     final map = startup.toMap();
     expect(map[StartupFields.sector], 'fintech');
     expect(map[StartupFields.stage], 'pre_seed');
@@ -177,15 +177,15 @@ void main() {
     expect(Startup.fromMap('s1', map), isNull);
   });
 
-  test("initials are the first letters of the first two words (Figma RH)", () {
-    expect(startup.initials, "NP"); // Nakhla Pay
+  test("initials are the first letters of the first two words", () {
+    expect(startup.initials, "NP");
     expect(Startup.initialsOf("rafeeq health app"), "RH");
     expect(Startup.initialsOf("  Naql "), "N");
     expect(Startup.initialsOf(""), "?");
   });
 
-  group('Figma lists', () {
-    test('sectors are the Figma list', () {
+  group('option lists', () {
+    test('sector labels', () {
       expect(Sector.values.map((s) => s.label), [
         'HealthTech',
         'Fintech',
@@ -358,7 +358,7 @@ void main() {
     });
   });
 
-  group('redesign fields', () {
+  group('detail fields', () {
     test('round-trip through the map', () {
       final full = startup.copyWith(
         problem: 'p',

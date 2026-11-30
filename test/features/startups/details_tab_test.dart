@@ -89,7 +89,6 @@ void main() {
       lastX = x;
     }
     expect(t.getTopLeft(_tab('Settings')).dx, greaterThan(lastX));
-    // No Details tab any more.
     expect(_tab('Details'), findsNothing);
   });
 

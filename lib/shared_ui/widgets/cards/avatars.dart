@@ -69,7 +69,6 @@ class HueAvatar extends StatelessWidget {
     required this.name,
     this.kind = HueAvatarKind.startup,
     this.size = 58,
-    this.fontSize,
     this.imageUrl,
     this.imageData,
   });
@@ -83,9 +82,6 @@ class HueAvatar extends StatelessWidget {
 
   /// The saved copy of the picture (base64): shown first when there is one.
   final String? imageData;
-
-  /// Overrides the size-based default font size.
-  final double? fontSize;
 
   static double _defaultFont(double size) {
     if (size >= 58) return 18;
@@ -104,7 +100,7 @@ class HueAvatar extends StatelessWidget {
       appInitials(name),
       maxLines: 1,
       style: AppText.sans(
-        size: fontSize ?? _defaultFont(size),
+        size: _defaultFont(size),
         color: AppColors.avatarInk(hue),
         weight: FontWeight.w700,
         letterSpacing: 0.3,
@@ -137,14 +133,14 @@ class HueAvatar extends StatelessWidget {
 
 /// Colour family of a TileAvatar.
 enum TileTone {
-  /// Gradient #EEF4EF -> #DFEAE1, moss600 text.
+  /// Pale moss gradient, moss text.
   moss,
 
-  /// Gradient #FAF3E3 -> #F2E6C9, #7A5A12 text.
+  /// Pale gold gradient, gold text.
   gold,
 }
 
-/// The tile avatar (prototype .avatar-tile): a gradient tile with initials.
+/// A gradient tile with initials, or the picture when there is one.
 class TileAvatar extends StatelessWidget {
   const TileAvatar({
     super.key,
@@ -170,7 +166,7 @@ class TileAvatar extends StatelessWidget {
   /// Defaults to 15 at 46 px, scaled with size.
   final double? fontSize;
 
-  /// t-round: a circle.
+  /// A circle instead of a rounded square.
   final bool round;
   final List<BoxShadow>? shadows;
 
@@ -203,7 +199,7 @@ class TileAvatar extends StatelessWidget {
           shape: round ? BoxShape.circle : BoxShape.rectangle,
           borderRadius: round ? null : BorderRadius.circular(radius ?? 14),
           boxShadow: shadows,
-          // CSS 145deg.
+          // A 145° gradient, top-left to bottom-right.
           gradient: LinearGradient(
             begin: const Alignment(-0.574, -0.819),
             end: const Alignment(0.574, 0.819),

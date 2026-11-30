@@ -228,7 +228,6 @@ class _MainScreenState extends State<MainScreen> with RouteAware {
           icon: AppIcons.menuBookmark,
           // No number badge on this item.
           onTap: () async {
-            // The user's saved bookmarks (Firestore).
             final items = await BookmarkRepository.instance.savedItems();
             if (!mounted) return;
             BookmarksScreen.open(

@@ -109,7 +109,7 @@ void main() {
       expect(vm.nextNumber, 1);
     });
 
-    test('the bar stops at 100 % but the percentage can go past it', () {
+    test('the percentage can go past 100', () {
       final r = FundingRound(
         number: 1,
         type: StartupStage.seed,
@@ -141,7 +141,7 @@ void main() {
         vm.amount.text = '1,000';
         expect(vm.amountError, isNull);
         vm.amount.text = '1,000,000';
-        expect(vm.amountError, isNull, reason: 'no Series A range any more');
+        expect(vm.amountError, isNull, reason: 'no range per round type');
         vm.amount.text = '10,000,000';
         vm.raised.text = '12,000,000';
         expect(
@@ -212,7 +212,7 @@ void main() {
     testWidgets('Add round: types, errors, then the new round is open', (
       t,
     ) async {
-      // A tall screen: the form is longer now (two amounts).
+      // A tall screen so the whole form fits.
       t.view.physicalSize = const Size(800, 2400);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
@@ -243,7 +243,7 @@ void main() {
       await t.tap(find.text('Series B').last);
       await t.pump(const Duration(milliseconds: 100));
       await t.pump(const Duration(milliseconds: 600));
-      // Empty: both errors show.
+      // Empty: the errors show.
       await t.ensureVisible(find.text('Add round').last);
       await t.pumpAndSettle();
       await t.tap(find.text('Add round').last);
@@ -252,7 +252,7 @@ void main() {
         find.text('Please enter the amount you’re raising.'),
         findsOneWidget,
       );
-      // No lead-investor question any more.
+      // No lead-investor question.
       expect(find.text('Please choose one.'), findsNothing);
       await t.pump(const Duration(seconds: 4));
       final fields = find.byType(TextField);
@@ -266,7 +266,6 @@ void main() {
       await t.enterText(fields.last, '0');
       await t.pump();
       await t.pumpAndSettle();
-      // (There is no lead-investor Yes / No to answer any more.)
       expect(find.text('Yes'), findsNothing);
       await t.ensureVisible(find.text('Add round').last);
       await t.pumpAndSettle();
@@ -401,7 +400,6 @@ void main() {
     testWidgets('a round with no investors says so (open and closed)', (
       t,
     ) async {
-      FundingRoundRepository.instance = FundingRoundRepository.sample();
       final vm = RoundsViewModel(
         rounds: [
           FundingRound(
@@ -593,13 +591,10 @@ void main() {
       await t.tap(dashboard);
       await t.pumpAndSettle();
       expect(find.text('All rounds'), findsNothing);
-      final rounds = find.descendant(
-        of: tabs,
-        matching: find.text('Startup Ask'),
-      );
-      await t.ensureVisible(rounds);
+      final ask = find.descendant(of: tabs, matching: find.text('Startup Ask'));
+      await t.ensureVisible(ask);
       await t.pumpAndSettle();
-      await t.tap(rounds);
+      await t.tap(ask);
       await t.pumpAndSettle();
       expect(find.text('All rounds'), findsNothing);
       expect(find.text('Funding rounds'), findsOneWidget);
@@ -609,7 +604,7 @@ void main() {
       t,
     ) async {
       await _openRounds(t);
-      // Not a tab of Manage startup any more.
+      // Requests is not a tab of Manage startup.
       expect(
         find.descendant(
           of: find.byType(ScrollableHeaderTabBar),

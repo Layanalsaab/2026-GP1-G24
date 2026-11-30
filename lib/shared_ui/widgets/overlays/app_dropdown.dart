@@ -18,21 +18,19 @@ enum AppDropdownOrigin {
   topCenter,
 }
 
-/// Anchored popover menu (prototype .rddm / .mfm).
+/// Anchored popover menu.
 class AppDropdown extends StatefulWidget {
   const AppDropdown({
     super.key,
     required this.anchorBuilder,
     required this.menuBuilder,
     this.origin = AppDropdownOrigin.topRight,
-    this.minMenuWidth = 160,
     this.semanticLabel,
   });
 
   final Widget Function(BuildContext context, bool open) anchorBuilder;
   final Widget Function(BuildContext context, VoidCallback close) menuBuilder;
   final AppDropdownOrigin origin;
-  final double minMenuWidth;
   final String? semanticLabel;
 
   @override
@@ -52,7 +50,7 @@ class _AppDropdownState extends State<AppDropdown> {
       _DropdownRoute(
         anchor: anchor,
         origin: widget.origin,
-        minWidth: widget.minMenuWidth,
+        minWidth: 160,
         reduced: Motion.reduced(context),
         builder: widget.menuBuilder,
         onClosing: () {
@@ -266,21 +264,15 @@ class _HoverableState extends State<_Hoverable> {
   }
 }
 
-/// Row hover fill of the dropdown menus (#F6F4EF).
+/// Row hover fill of the dropdown menus.
 Color get _rowHover => AppColors.profileBg;
 
-/// The dropdown caret (M7 10l5 5 5-5z, filled) that rotates 180 degrees in 200 ms when open.
+/// The dropdown caret; it turns upside down while the menu is open.
 class DropdownCaret extends StatelessWidget {
-  const DropdownCaret({
-    super.key,
-    required this.open,
-    this.color,
-    this.size = 20,
-  });
+  const DropdownCaret({super.key, required this.open, this.color});
 
   final bool open;
   final Color? color;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +282,7 @@ class DropdownCaret extends StatelessWidget {
       curve: Curves.ease,
       child: AppIcon.filled(
         'M7 10l5 5 5-5z',
-        size: size,
+        size: 20,
         color: color ?? AppColors.ink,
       ),
     );
@@ -408,7 +400,6 @@ class MatchesForOption {
   /// Startup name.
   final String name;
 
-  /// e.g.
   final String subtitle;
 }
 
@@ -418,20 +409,18 @@ class MatchesForDropdown extends StatelessWidget {
     required this.options,
     required this.selectedIndex,
     required this.onSelected,
-    this.kicker = 'Matches for',
   });
 
   final List<MatchesForOption> options;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-  final String kicker;
 
   @override
   Widget build(BuildContext context) {
     final current = options[selectedIndex].name;
     return AppDropdown(
       origin: AppDropdownOrigin.topCenter,
-      semanticLabel: '$kicker $current',
+      semanticLabel: 'Matches for $current',
       anchorBuilder: (context, open) => _Hoverable(
         builder: (context, hover) => AnimatedContainer(
           duration: Motion.dur(context, const Duration(milliseconds: 150)),
@@ -460,7 +449,7 @@ class MatchesForDropdown extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      kicker,
+                      'Matches for',
                       style: AppText.sans(
                         size: 11.5,
                         color: AppColors.metaText,

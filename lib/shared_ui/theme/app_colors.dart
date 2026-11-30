@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Every color in the Start.sa prototype (docs/02_design_system.md §1).
+/// Every color in the app. Getters switch between the light and dark palette.
 class AppColors {
   AppColors._();
 
@@ -32,9 +32,6 @@ class AppColors {
   /// Muted text on green (sublines, drawer role line, calculator labels).
   static const onGreenMuted = Color(0xFFCFE0D3);
 
-  /// Pitch text on green.
-  static const onGreenPitch = Color(0xFFE4EEE6);
-
   /// Unselected header tab text on green.
   static const onGreenTab = Color(0xFFA9C0AE);
 
@@ -64,7 +61,7 @@ class AppColors {
   static const white = Color(0xFFFFFFFF);
   static const onDark = white;
 
-  /// Avatar hue palette (HUES in the prototype).
+  /// Avatar hue palette.
   static const hues = <Color>[
     Color(0xFF2F5D3A),
     Color(0xFF2B6A6E),
@@ -91,7 +88,6 @@ class AppColors {
   /// The button green as TEXT, an accent icon or a border on a surface.
   static Color get mossText => _p(0xFF2F5D3A, 0xFF86BB92);
 
-  static Color get warning => _p(0xFF9A5B00, 0xFFE8B04A);
   static Color get moss400 => _p(0xFF5E8A68, 0xFF7FAE8B);
   static Color get moss100 => _p(0xFFE6EFE7, 0xFF223228);
   static Color get moss50 => _p(0xFFF2F7F3, 0xFF18211B);
@@ -156,10 +152,10 @@ class AppColors {
   static Color get introGrey => _p(0xFFE3E1DB, 0xFF2E3831);
   static Color get introSageBar => _p(0xFFC5CCC5, 0xFF4A5A4E);
 
-  /// Focus ring of inputs (#2F5D3A26).
+  /// Focus ring of inputs.
   static Color get focusRing => _p(0x262F5D3A, 0x4086BB92);
 
-  /// Error ring of inputs (#B3261E1F).
+  /// Error ring of inputs.
   static Color get errorRing => _p(0x1FB3261E, 0x40F2A8A3);
 
   /// The toast: dark on a light page, light on a dark one.
@@ -169,7 +165,7 @@ class AppColors {
   /// A warm box inside a card (Manage boxes), hover fills.
   static Color get boxFill => _p(0xFFF7F4EC, 0xFF232A25);
 
-  /// Row and card hover / press tints (light values are the prototype's).
+  /// Row and card hover / press tints.
   static Color get pressFill => _p(0xFFF7F5F0, 0xFF202823);
   static Color get hoverFill => _p(0xFFF3F1EC, 0xFF232A25);
   static Color get menuHover => _p(0xFFEFECE5, 0xFF232A25);
@@ -206,7 +202,8 @@ class AppColors {
       ? Color.lerp(const Color(0xFF1C2D22), hue, 0.22)!
       : Color.lerp(white, hue, 0.10)!;
 
-  /// 35 % of hue mixed with white: avatar inner ring.
+  /// Avatar inner ring: 35 % of hue mixed with white; on dark, 55 % of hue
+  /// mixed with dark green.
   static Color avatarRing(Color hue) => _dark
       ? Color.lerp(const Color(0xFF1C2D22), hue, 0.55)!
       : Color.lerp(white, hue, 0.35)!;
@@ -214,7 +211,7 @@ class AppColors {
   static Color avatarInk(Color hue) =>
       _dark ? Color.lerp(hue, white, 0.62)! : hue;
 
-  /// The hue for name (prototype rule).
+  /// A stable hue for [name]: the sum of its code units picks from [hues].
   static Color hueFor(String name) {
     var sum = 0;
     for (final unit in name.codeUnits) {

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:startsa/shared_ui/navigation/app_route.dart';
 import 'package:startsa/shared_ui/theme/app_colors.dart';
 
-/// STARTSA_ANIMATIONS.md §1: the screen transitions.
 const _oldKey = Key('old');
 const _newKey = Key('new');
 

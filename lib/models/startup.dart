@@ -190,7 +190,7 @@ class Startup {
     return fallback;
   }
 
-  /// Longest text in the Problem / solution / growth fields and team bios.
+  /// Longest "What makes your startup unique?" answer.
   static const longTextMax = 1000;
 
   /// Longest "Who are your target customers?" answer.
@@ -214,7 +214,7 @@ class Startup {
 
   String get summary => briefDescription.replaceAll(RegExp(r'\s+'), ' ');
 
-  /// Initials for the logo placeholder (Figma: "Rafeeq Health" -> "RH").
+  /// Initials for the logo placeholder ("Rafeeq Health" -> "RH").
   String get initials => initialsOf(name);
 
   static String initialsOf(String name) {

@@ -44,7 +44,7 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
 
   void _openWebsite() => openExternalLink(_vm.website);
 
-  /// A circle as an SVG path (the prototype's {circle}).
+  /// A circle as an SVG path.
   static String _circle(double cx, double cy, double r) =>
       'M${cx + r} $cy a$r $r 0 1 0 ${-2 * r} 0 a$r $r 0 1 0 ${2 * r} 0';
 

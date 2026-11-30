@@ -209,7 +209,7 @@ class _LockedValue extends StatelessWidget {
   }
 }
 
-/// One of the editor's two buttons: 44 high, radius 12, 14 px semibold.
+/// One of the editor's two buttons.
 class _EditorButton extends StatelessWidget {
   const _EditorButton({
     required this.label,
@@ -337,7 +337,7 @@ class _AccessOption extends StatelessWidget {
   }
 }
 
-/// The inline editor card: moss 50, 1 px moss 100 border, radius 16, padding 14.
+/// The inline card that adds or edits a team member.
 class TeamMemberEditor extends StatelessWidget {
   const TeamMemberEditor({
     super.key,
@@ -425,7 +425,6 @@ class TeamMemberEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The editor card rises in (320 ms) when it opens.
     return Rise(
       duration: const Duration(milliseconds: 320),
       child: _card(context),

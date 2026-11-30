@@ -37,7 +37,4 @@ class InvestorProfileViewModel extends ChangeNotifier {
       ProfileStrings.associationCount(associations.length);
 
   String get linkedin => (investor.linkedin ?? '').trim();
-  String get bring => (investor.valueOffered ?? '').trim();
-  String get gain => (investor.hopeToGain ?? '').trim();
-  String get about => investor.profileBio.trim();
 }

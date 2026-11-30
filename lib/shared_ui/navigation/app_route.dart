@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../motion/motion.dart';
 import '../theme/app_colors.dart';
 
-/// The prototype's screen transitions (docs/03_motion.md §Screen transitions).
+/// How a pushed screen enters.
 enum RouteKind {
   /// Opening a screen from a list or button: fade in, slide from x +28.
   forward,
@@ -11,20 +11,21 @@ enum RouteKind {
   /// Back button / closing a preview: fade in, slide from x -28.
   back,
 
+  /// Replacing the stack: fade in, slide up from y +24.
   up,
 
   /// Splash -> Intro: opacity only.
   fade,
 }
 
-/// A page route with the Start.sa transitions.
+/// A page route with the app's transitions. Screens with a green header
+/// slide a shorter distance and don't fade, so the header stays solid.
 class AppRoute<T> extends PageRouteBuilder<T> {
   AppRoute({
     required WidgetBuilder builder,
     this.kind = RouteKind.forward,
     this.greenHeader = false,
     bool instant = false,
-    super.settings,
   }) : super(
          opaque: true,
          transitionDuration: instant
@@ -37,6 +38,7 @@ class AppRoute<T> extends PageRouteBuilder<T> {
   final RouteKind kind;
   final bool greenHeader;
 
+  /// Bumps when the route above this one pops, to replay the back entrance.
   final ValueNotifier<int> _backTick = ValueNotifier<int>(0);
 
   @override
@@ -205,25 +207,19 @@ class _BackEnterState extends State<_BackEnter>
 class AppNav {
   AppNav._();
 
-  /// go: pushes screen with the forward transition.
+  /// Pushes [screen] with the forward transition.
   static Future<T?> push<T>(
     BuildContext context,
     Widget screen, {
     bool greenHeader = false,
-    RouteSettings? settings,
-  }) => Navigator.of(context).push<T>(
-    AppRoute<T>(
-      builder: (_) => screen,
-      greenHeader: greenHeader,
-      settings: settings,
-    ),
-  );
+  }) => Navigator.of(context)
+      .push<T>(AppRoute<T>(builder: (_) => screen, greenHeader: greenHeader));
 
-  /// back: pops the current screen.
+  /// Pops the current screen.
   static void back<T extends Object?>(BuildContext context, [T? result]) =>
       Navigator.of(context).maybePop<T>(result);
 
-  /// reset: replaces the whole stack with screen.
+  /// Replaces the whole stack with [screen].
   static Future<T?> reset<T>(
     BuildContext context,
     Widget screen, {
@@ -234,13 +230,9 @@ class AppNav {
     (route) => false,
   );
 
-  /// reset to a stack of several screens (e.g.
-  static Future<T?> resetStack<T>(
-    BuildContext context,
-    List<Widget> screens, {
-    RouteKind kind = RouteKind.back,
-    bool greenHeader = false,
-  }) {
+  /// Replaces the whole stack with [screens]. Only the last one animates in,
+  /// with the back transition.
+  static Future<T?> resetStack<T>(BuildContext context, List<Widget> screens) {
     assert(screens.isNotEmpty);
     final navigator = Navigator.of(context);
     final routes = <Route<dynamic>>[
@@ -249,9 +241,9 @@ class AppNav {
     ];
     final last = AppRoute<T>(
       builder: (_) => screens.last,
-      kind: kind,
-      greenHeader: greenHeader,
+      kind: RouteKind.back,
     );
+
     if (routes.isEmpty) {
       return navigator.pushAndRemoveUntil<T>(last, (route) => false);
     }

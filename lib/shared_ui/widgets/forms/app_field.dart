@@ -6,7 +6,7 @@ import '../../motion/motion.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 
-/// Inline round "i" button after a field label (28 x 28, moss600 icon 18, press 0.92).
+/// Round "i" button after a field label. The light one sits on green.
 class InfoButton extends StatelessWidget {
   const InfoButton({
     super.key,
@@ -15,12 +15,9 @@ class InfoButton extends StatelessWidget {
     this.semanticLabel = 'Show examples',
   }) : light = false;
 
-  const InfoButton.light({
-    super.key,
-    required this.onTap,
-    this.open = false,
-    this.semanticLabel = 'More info',
-  }) : light = true;
+  const InfoButton.light({super.key, required this.onTap, this.open = false})
+    : light = true,
+      semanticLabel = 'More info';
 
   final VoidCallback? onTap;
 
@@ -111,23 +108,32 @@ class InfoTip extends StatelessWidget {
   }
 }
 
-/// Field label (14/20/500 ink).
+/// Field label. Short labels are shown in Title Case.
 class FieldLabel extends StatelessWidget {
   /// Words kept lower-case inside a title (unless they come first).
   static const _small = {
-    'a', 'an', 'the', 'and', 'or', 'but', 'nor', 'of', 'in', 'on', 'at',
-    'to', 'for', 'by', 'with', 'as', 'per', 'vs',
+    'a',
+    'an',
+    'the',
+    'and',
+    'or',
+    'but',
+    'nor',
+    'of',
+    'in',
+    'on',
+    'at',
+    'to',
+    'for',
+    'by',
+    'with',
+    'as',
+    'per',
+    'vs',
   };
 
-  /// Questions shown as written ("Which city are you in?"), not title case.
-  static const _sentenceCase = {
-    'which city are you in?',
-    'which sectors are you interested in?',
-  };
-
-  /// "Which city are you in?" -> "Which City Are You in?".
+  /// Title-cases labels of one or two words; longer ones are left as written.
   static String titleCase(String text) {
-    if (_sentenceCase.contains(text.trim().toLowerCase())) return text;
     if (text.trim().split(RegExp(r'\s+')).length > 2) return text;
     String cap(String w) {
       final i = w.indexOf(RegExp(r'[A-Za-zÀ-ɏ]'));
@@ -190,7 +196,7 @@ class FieldLabel extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: Padding(
                 padding: const EdgeInsets.only(left: 2),
-                // 28 px button in a 20 px row (the prototype's -4 px margins).
+                // A 28 px button inside the 20 px label line.
                 child: SizedBox(
                   width: 28,
                   height: 20,
@@ -218,20 +224,11 @@ class FieldHelperRow extends StatelessWidget {
     super.key,
     this.error,
     this.hint,
-    this.counter,
     this.linkLabel,
     this.onLink,
-    this.warning,
-    this.onErrorTap,
   });
 
-  /// Soft amber note shown in place of the hint when there is no error.
-  final String? warning;
-
-  /// Makes the error text tappable ("Did you mean name@gmail.com?").
-  final VoidCallback? onErrorTap;
-
-  /// Height of the helper line (excluding the 4 px above it).
+  /// Height of the helper line (excluding the 8 px above it).
   static const double lineHeight = 18;
 
   /// Gap between the helper line and the next field's label.
@@ -239,7 +236,6 @@ class FieldHelperRow extends StatelessWidget {
 
   final String? error;
   final String? hint;
-  final String? counter;
   final String? linkLabel;
   final VoidCallback? onLink;
 
@@ -247,48 +243,17 @@ class FieldHelperRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasError = error != null && error!.isNotEmpty;
     final hasHint = hint != null && hint!.isNotEmpty;
-    final hasCounter = counter != null && counter!.isNotEmpty;
     final hasLink = linkLabel != null;
-    final hasWarning = !hasError && warning != null && warning!.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: hasLink ? 28 : lineHeight),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            var showCounter = hasCounter && !hasLink;
-            if (hasError && showCounter) {
-              final scaler = MediaQuery.textScalerOf(context);
-              double width(String t, TextStyle st) {
-                final tp = TextPainter(
-                  text: TextSpan(text: t, style: st),
-                  textDirection: TextDirection.ltr,
-                  textScaler: scaler,
-                )..layout();
-                return tp.width;
-              }
-
-              final errorW = 18 + width(error!, AppText.error);
-              final counterW = 8 + width(counter!, AppText.helper);
-              final fitsAlone = errorW <= box.maxWidth;
-              if (fitsAlone && errorW + counterW > box.maxWidth) {
-                showCounter = false;
-              }
-            }
-            return _row(hasError, hasHint, showCounter, hasLink, hasWarning);
-          },
-        ),
+        child: _row(hasError, hasHint, hasLink),
       ),
     );
   }
 
-  Widget _row(
-    bool hasError,
-    bool hasHint,
-    bool hasCounter,
-    bool hasLink,
-    bool hasWarning,
-  ) {
+  Widget _row(bool hasError, bool hasHint, bool hasLink) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -296,53 +261,15 @@ class FieldHelperRow extends StatelessWidget {
           child: hasError
               ? Semantics(
                   liveRegion: true,
-                  button: onErrorTap != null,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onErrorTap,
-                    child: Row(
-                      children: [
-                        AppIcon.filled(
-                          AppIcons.error,
-                          size: 14,
-                          color: AppColors.error,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            error!,
-                            style: onErrorTap == null
-                                ? AppText.error
-                                : AppText.error.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: AppColors.error,
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : hasWarning
-              ? Semantics(
-                  liveRegion: true,
                   child: Row(
                     children: [
                       AppIcon.filled(
-                        AppIcons.warn,
+                        AppIcons.error,
                         size: 14,
-                        color: AppColors.warning,
+                        color: AppColors.error,
                       ),
                       const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          warning!,
-                          style: AppText.helper.copyWith(
-                            color: AppColors.warning,
-                          ),
-                        ),
-                      ),
+                      Flexible(child: Text(error!, style: AppText.error)),
                     ],
                   ),
                 )
@@ -369,9 +296,6 @@ class FieldHelperRow extends StatelessWidget {
               ),
             ),
           ),
-        ] else if (hasCounter) ...[
-          const SizedBox(width: 8),
-          Text(counter!, style: AppText.helper),
         ],
       ],
     );
@@ -390,29 +314,20 @@ class AppField extends StatefulWidget {
     this.subLabel,
     this.error,
     this.hint,
-    this.counter,
     this.below,
     this.linkLabel,
     this.onLink,
     this.labelTrailing,
-    this.warning,
-    this.onErrorTap,
     this.sentenceCase = false,
   });
 
   /// Label as written, not Title Case (see FieldLabel.sentenceCase).
   final bool sentenceCase;
 
-  /// Soft amber note (not an error), shown when there is no error.
-  final String? warning;
-
-  /// Makes the error line tappable.
-  final VoidCallback? onErrorTap;
-
   final Widget child;
   final String? label;
 
-  /// Shown at the right end of the label row (e.g.
+  /// Shown at the right end of the label row.
   final Widget? labelTrailing;
   final bool required;
 
@@ -425,9 +340,6 @@ class AppField extends StatefulWidget {
   /// Error copy; non-null puts the label and helper in the error style.
   final String? error;
   final String? hint;
-
-  /// e.g.
-  final String? counter;
   final Widget? below;
   final String? linkLabel;
   final VoidCallback? onLink;
@@ -437,6 +349,7 @@ class AppField extends StatefulWidget {
 }
 
 class _AppFieldState extends State<AppField> {
+  /// The field whose own tip is open; opening another tip closes it.
   static _AppFieldState? _current;
 
   bool _localOpen = false;
@@ -524,11 +437,8 @@ class _AppFieldState extends State<AppField> {
         FieldHelperRow(
           error: widget.error,
           hint: widget.hint,
-          counter: widget.counter,
           linkLabel: widget.linkLabel,
           onLink: widget.onLink,
-          warning: widget.warning,
-          onErrorTap: widget.onErrorTap,
         ),
       ],
     );
@@ -538,6 +448,7 @@ class _AppFieldState extends State<AppField> {
   }
 }
 
+/// Extends its child's hit area by [top] and [bottom] pixels.
 class HitSlop extends SingleChildRenderObjectWidget {
   const HitSlop({
     super.key,
@@ -589,12 +500,10 @@ class FormFieldColumn extends StatelessWidget {
     super.key,
     required this.children,
     this.padding = const EdgeInsets.fromLTRB(16, 28, 16, 16),
-    this.gap = FieldHelperRow.gapAfter,
   });
 
   final List<Widget> children;
   final EdgeInsetsGeometry padding;
-  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -604,7 +513,7 @@ class FormFieldColumn extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SizedBox(height: gap),
+            if (i > 0) const SizedBox(height: FieldHelperRow.gapAfter),
             children[i],
           ],
         ],

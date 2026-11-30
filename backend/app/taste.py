@@ -1,4 +1,4 @@
-"""The user's taste: onboarding answers moved toward bookmarks and away from dislikes (design PDF 2.4)."""
+"""The user's taste: onboarding answers moved toward bookmarks and away from dislikes."""
 
 from __future__ import annotations
 

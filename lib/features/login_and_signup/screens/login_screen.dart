@@ -25,7 +25,6 @@ class LoginScreen extends StatefulWidget {
   /// An e-mail to start with (the one an invitation was sent to).
   final String? email;
 
-  /// Pushes Log in (Welcome, Choose role and the sign-up footers).
   static void open(BuildContext context, {String? email}) =>
       AppNav.push(context, LoginScreen(email: email), greenHeader: true);
 

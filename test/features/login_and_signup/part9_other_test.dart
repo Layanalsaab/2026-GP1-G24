@@ -7,10 +7,9 @@ import 'package:startsa/features/profiles/view_models/edit_account_view_model.da
 import 'package:startsa/models/app_user.dart';
 import 'package:startsa/models/investor_criteria.dart';
 import 'package:startsa/models/startup_enums.dart';
+import 'package:startsa/shared_ui/widgets/overlays/multi_picker_sheet.dart';
 
 import '../../support/fakes.dart';
-
-import 'package:startsa/shared_ui/widgets/overlays/multi_picker_sheet.dart';
 
 const _investor = AppUser(
   uid: 'u1',
@@ -62,9 +61,7 @@ void main() {
     });
   });
 
-  testWidgets('the multi sheet picks "b2b" for you (commerce models)', (
-    t,
-  ) async {
+  testWidgets('typing "b2b" in the commerce models sheet ticks B2B', (t) async {
     final toggled = <String>[];
     await t.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => t.binding.setSurfaceSize(null));
@@ -163,7 +160,7 @@ void main() {
     });
   });
 
-  testWidgets('the sectors sheet picks FINTECH / fin tech for you', (t) async {
+  testWidgets('typing "FINTECH" in the sectors sheet ticks Fintech', (t) async {
     final toggled = <String>[];
     await t.binding.setSurfaceSize(const Size(412, 3000));
     addTearDown(() => t.binding.setSurfaceSize(null));

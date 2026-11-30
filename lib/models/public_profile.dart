@@ -68,11 +68,9 @@ class PublicProfile {
   final bool emailPublic;
   final bool phonePublic;
 
-  /// The startups stored on the profile (sample profiles).
+  /// The startups listed on the profile.
   final List<ProfileStartupRef> startups;
   final bool isSample;
-
-  bool get isFounder => role != 'investor';
 
   /// Two letters for the avatar.
   String get initials {

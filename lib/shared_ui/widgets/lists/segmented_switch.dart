@@ -13,8 +13,8 @@ class SegmentedSwitch extends StatefulWidget {
     required this.onChanged,
   });
 
-  /// The segment labels, e.g.
   final List<String> labels;
+
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 

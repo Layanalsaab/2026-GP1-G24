@@ -42,7 +42,7 @@ class FundingRound {
   /// The document id ('' for a round that is not saved yet).
   final String id;
 
-  /// 1, 2, 3...
+  /// Starts at 1.
   final int number;
 
   /// "Pre-seed", "Seed", "Series A"...
@@ -98,7 +98,7 @@ class FundingRound {
 
   FundingRound withRaised(int value) => copyWith(raised: value);
 
-  /// The round closed on when.
+  /// A copy of the round, closed on when.
   FundingRound closed(DateTime when) => copyWith(end: when);
 
   /// The document to save under startups/startupId/fundingRounds.

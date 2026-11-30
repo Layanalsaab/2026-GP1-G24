@@ -58,19 +58,18 @@ class FlexPage extends StatelessWidget {
   }
 }
 
-/// A 4-point gold sparkle (the prototype's twinkle star) of size px.
+/// A 4-point gold sparkle, size px square.
 class Sparkle extends StatelessWidget {
-  const Sparkle({super.key, required this.size, this.color = AppColors.gold});
+  const Sparkle({super.key, required this.size});
 
   final double size;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: CustomPaint(
         size: Size.square(size),
-        painter: _SparklePainter(color),
+        painter: _SparklePainter(AppColors.gold),
       ),
     );
   }
@@ -242,17 +241,12 @@ class WelcomeBackdrop extends StatelessWidget {
 
 /// Paints static stroked SVG paths authored in viewBox, scaled to fit.
 class PathsPainter extends CustomPainter {
-  PathsPainter({
-    required this.viewBox,
-    required this.strokes,
-    this.strokeWidth = 1.5,
-  });
+  PathsPainter({required this.viewBox, required this.strokes});
 
   final Size viewBox;
 
   /// (svg path data, color) pairs.
   final List<(String, Color)> strokes;
-  final double strokeWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -263,7 +257,7 @@ class PathsPainter extends CustomPainter {
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
+          ..strokeWidth = 1.5
           ..strokeJoin = StrokeJoin.miter,
       );
     }

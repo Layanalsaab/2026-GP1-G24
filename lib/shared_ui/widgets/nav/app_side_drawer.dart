@@ -12,21 +12,17 @@ import '../cards/pin_city.dart';
 import '../lists/press_surface.dart';
 import '../overlays/app_overlay_route.dart';
 
-/// Menu row hover background (#EFECE5).
+/// Menu row hover background.
 Color get _menuHover => AppColors.menuHover;
 
-/// One row of the side drawer: a stroke icon path (e.g.
+/// One row of the side drawer.
 class AppDrawerItem {
-  const AppDrawerItem({
-    required this.label,
-    required this.icon,
-    this.onTap,
-    this.badge,
-  });
+  const AppDrawerItem({required this.label, required this.icon, this.onTap});
 
   final String label;
+
+  /// Stroke icon path from AppIcons.
   final String icon;
-  final int? badge;
 
   /// Runs after the drawer has been closed.
   final VoidCallback? onTap;
@@ -41,7 +37,6 @@ Future<void> openAppDrawer(
   required List<AppDrawerItem> items,
   required VoidCallback onViewProfile,
   required VoidCallback onLogOut,
-  String logOutLabel = 'Log out',
 }) {
   return showAppOverlay<void>(
     context,
@@ -55,7 +50,6 @@ Future<void> openAppDrawer(
         items: items,
         onViewProfile: onViewProfile,
         onLogOut: onLogOut,
-        logOutLabel: logOutLabel,
       ),
     ),
     dim: const Color(0x800C160F),
@@ -77,7 +71,6 @@ class AppSideDrawer extends StatelessWidget {
     required this.items,
     required this.onViewProfile,
     required this.onLogOut,
-    this.logOutLabel = 'Log out',
   });
 
   final String name;
@@ -89,7 +82,6 @@ class AppSideDrawer extends StatelessWidget {
   final List<AppDrawerItem> items;
   final VoidCallback onViewProfile;
   final VoidCallback onLogOut;
-  final String logOutLabel;
 
   void _then(BuildContext context, VoidCallback cb) {
     Navigator.of(context).pop();
@@ -149,7 +141,7 @@ class AppSideDrawer extends StatelessWidget {
                 onTap: () => _then(context, onLogOut),
                 pressedColor: AppColors.rangeFill,
                 hoverColor: _menuHover,
-                semanticLabel: logOutLabel,
+                semanticLabel: 'Log out',
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 50),
                   child: Padding(
@@ -163,7 +155,7 @@ class AppSideDrawer extends StatelessWidget {
                         ),
                         const SizedBox(width: 14),
                         Text(
-                          logOutLabel,
+                          'Log out',
                           style: AppText.sans(
                             size: 15.5,
                             color: AppColors.logOut,
@@ -352,13 +344,12 @@ class _DrawerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badge = item.badge ?? 0;
     return PressSurface(
       onTap: onTap,
       pressedColor: AppColors.rangeFill,
       hoverColor: _menuHover,
       borderRadius: BorderRadius.circular(12),
-      semanticLabel: badge > 0 ? '${item.label}, $badge' : item.label,
+      semanticLabel: item.label,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
@@ -375,25 +366,6 @@ class _DrawerRow extends StatelessWidget {
                   style: AppText.sans(size: 15.5, weight: FontWeight.w500),
                 ),
               ),
-              if (badge > 0)
-                Container(
-                  constraints: const BoxConstraints(minWidth: 22),
-                  height: 22,
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    '$badge',
-                    style: AppText.sans(
-                      size: 12,
-                      color: AppColors.green,
-                      weight: FontWeight.w700,
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
@@ -402,7 +374,8 @@ class _DrawerRow extends StatelessWidget {
   }
 }
 
-/// Row entrance (diIn): fade + slide from x -10, 320 ms easeOut, delayed by 90 ms + 30 ms x index.
+/// Row entrance: fades in and slides from x -10 over 320 ms, after
+/// 90 ms + 30 ms per row.
 class _EntranceX extends StatefulWidget {
   const _EntranceX({required this.index, required this.child});
 

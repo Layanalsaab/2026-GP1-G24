@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../icons/app_icons.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 
 /// Colour family of an AppPill.
 enum AppPillTone { moss, gold, grey }
 
-/// The prototype's .pill: height 28, padding 0 12, radius 999, 13/500.
+/// A rounded label: 28 high, 13/500 by default.
 class AppPill extends StatelessWidget {
   const AppPill({
     super.key,
     required this.label,
     this.tone = AppPillTone.moss,
-    this.icon,
     this.height = 28,
     this.fontSize = 13,
     this.weight = FontWeight.w500,
@@ -21,7 +19,6 @@ class AppPill extends StatelessWidget {
 
   final String label;
   final AppPillTone tone;
-  final String? icon;
   final double height;
   final double fontSize;
   final FontWeight weight;
@@ -43,10 +40,6 @@ class AppPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            AppIcon.filled(icon!, size: 14, color: color),
-            const SizedBox(width: 6),
-          ],
           Text(
             label,
             maxLines: 1,
@@ -58,7 +51,7 @@ class AppPill extends StatelessWidget {
   }
 }
 
-/// The card tag chip (.c2tag): 12/600 moss600 on #EEF4EF, padding 4 9.
+/// The small tag chip on a card.
 class TagChip extends StatelessWidget {
   const TagChip(this.label, {super.key});
 

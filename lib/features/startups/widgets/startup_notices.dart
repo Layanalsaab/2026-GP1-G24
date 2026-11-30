@@ -112,10 +112,9 @@ class StartupNotices {
     StartupNotice n, {
     required bool closed,
   }) async {
-    // A startup I left for good is not mine to open any more.
+    // A founder who handed over and left can't open the startup.
     final canView =
-        n.canView &&
-        !(n.type == StartupNotice.handedOver && n.stay == null);
+        n.canView && !(n.type == StartupNotice.handedOver && n.stay == null);
     final result = await showAppDialog<bool>(
       context,
       builder: (ctx) => AppDialog(

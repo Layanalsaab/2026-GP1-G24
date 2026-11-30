@@ -6,7 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text.dart';
 
-/// Button looks (docs/02_design_system.md §8.1).
+/// Button looks.
 enum AppButtonVariant {
   /// Moss fill, white text, primary shadow.
   primary,

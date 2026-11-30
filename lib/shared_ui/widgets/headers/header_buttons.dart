@@ -6,7 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 import '../../theme/app_text.dart';
 
-/// The small Start.sa logo of the headers (assets/images/logo_small.png), fading in once (500 ms).
+/// The small Start.sa logo of the headers, fading in once.
 class HeaderLogo extends StatelessWidget {
   const HeaderLogo({
     super.key,
@@ -20,7 +20,7 @@ class HeaderLogo extends StatelessWidget {
   /// Space to the right of the logo (6 on the auth-style headers).
   final double rightMargin;
 
-  /// Fade in on mount (the documented fade-in).
+  /// Fade in on mount.
   final bool animate;
 
   @override
@@ -39,7 +39,7 @@ class HeaderLogo extends StatelessWidget {
   }
 }
 
-/// Plain 44 x 44 circular icon button (.iconbtn): transparent, press scale 0.92.
+/// Plain 44 x 44 circular icon button.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,
@@ -51,7 +51,6 @@ class AppIconButton extends StatelessWidget {
     this.size = AppSize.iconButton,
     this.stroke,
     this.child,
-    this.hoverColor,
     this.pressScale = PressScale.icon,
   });
 
@@ -62,8 +61,6 @@ class AppIconButton extends StatelessWidget {
   /// The icon color (the main text color when null).
   final Color? color;
 
-  final Color? hoverColor;
-
   /// Pressed scale (icon buttons .92; the profile back button .95).
   final double pressScale;
   final double iconSize;
@@ -72,7 +69,7 @@ class AppIconButton extends StatelessWidget {
   /// Stroke width for outline icons (null = filled icon).
   final double? stroke;
 
-  /// Replaces the icon (e.g.
+  /// Replaces the icon.
   final Widget? child;
 
   @override
@@ -94,11 +91,9 @@ class AppIconButton extends StatelessWidget {
       excludeSemantics: true,
       child: Pressable(
         scale: pressScale,
-        hoverColor:
-            hoverColor ??
-            (color.computeLuminance() > 0.6
-                ? const Color(0x1FFFFFFF)
-                : const Color(0x0F1F3F27)),
+        hoverColor: color.computeLuminance() > 0.6
+            ? const Color(0x1FFFFFFF)
+            : const Color(0x0F1F3F27),
         hoverDuration: AppDur.fast,
         borderRadius: BorderRadius.circular(size / 2),
         onTap: onTap,
@@ -112,28 +107,23 @@ class AppIconButton extends StatelessWidget {
   }
 }
 
-/// White back chevron on a green header (44 x 44, filled chevLeft, 24).
+/// White back chevron on a green header.
 class HeaderBackButton extends StatelessWidget {
   const HeaderBackButton({
     super.key,
     required this.onTap,
     this.semanticLabel = 'Back',
-    this.color = AppColors.onDark,
     this.close = false,
   }) : profile = false;
 
-  /// Profile banner back button (m15 18-6-6 6-6, stroke 2, radius 12).
-  const HeaderBackButton.profile({
-    super.key,
-    required this.onTap,
-    this.semanticLabel = 'Back',
-    this.color = AppColors.onDark,
-  }) : profile = true,
-       close = false;
+  /// Profile banner back button: an outline chevron.
+  const HeaderBackButton.profile({super.key, required this.onTap})
+    : semanticLabel = 'Back',
+      profile = true,
+      close = false;
 
   final VoidCallback? onTap;
   final String semanticLabel;
-  final Color color;
 
   /// Show a close (x) instead of a chevron (startup preview mode).
   final bool close;
@@ -146,7 +136,7 @@ class HeaderBackButton extends StatelessWidget {
         icon: AppIcons.profileBack,
         stroke: 2,
         iconSize: 24,
-        color: color,
+        color: AppColors.onDark,
         onTap: onTap,
         semanticLabel: semanticLabel,
         pressScale: PressScale.pill,
@@ -154,7 +144,7 @@ class HeaderBackButton extends StatelessWidget {
     }
     return AppIconButton(
       icon: close ? AppIcons.close : AppIcons.chevLeft,
-      color: color,
+      color: AppColors.onDark,
       onTap: onTap,
       semanticLabel: semanticLabel,
     );
@@ -167,8 +157,6 @@ class GlassIconButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     required this.semanticLabel,
-    this.iconSize = 20,
-    this.stroke,
     this.child,
     this.selected,
   });
@@ -177,16 +165,12 @@ class GlassIconButton extends StatelessWidget {
   const GlassIconButton.share({super.key, required this.onTap})
     : icon = AppIcons.share,
       semanticLabel = 'Share',
-      iconSize = 20,
-      stroke = null,
       child = null,
       selected = null;
 
   final String icon;
   final VoidCallback? onTap;
   final String semanticLabel;
-  final double iconSize;
-  final double? stroke;
   final Widget? child;
 
   /// Reports a pressed/selected state to screen readers (bookmark).
@@ -195,15 +179,7 @@ class GlassIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glyph =
-        child ??
-        (stroke == null
-            ? AppIcon.filled(icon, size: iconSize, color: AppColors.onDark)
-            : AppIcon.outline(
-                icon,
-                size: iconSize,
-                color: AppColors.onDark,
-                stroke: stroke,
-              ));
+        child ?? AppIcon.filled(icon, size: 20, color: AppColors.onDark);
     return Semantics(
       button: true,
       selected: selected,
@@ -277,34 +253,20 @@ class HeaderBookmarkButton extends StatelessWidget {
 }
 
 /// Size of a GoldPillButton.
-enum GoldPillSize {
-  compact,
-
-  regular,
-}
+enum GoldPillSize { compact, regular }
 
 class GoldPillButton extends StatefulWidget {
-  const GoldPillButton({
-    super.key,
-    required this.label,
-    required this.onTap,
-    this.icon,
-    this.size = GoldPillSize.compact,
-    this.semanticLabel,
-  });
-
   /// Guest "Sign up" pill.
   const GoldPillButton.signUp({super.key, required this.onTap})
     : label = 'Sign up',
       icon = null,
-      size = GoldPillSize.compact,
-      semanticLabel = null;
+      size = GoldPillSize.compact;
 
   /// My Startups "Add" pill (plus icon).
-  const GoldPillButton.add({super.key, required this.onTap, this.label = 'Add'})
-    : icon = AppIcons.plus,
-      size = GoldPillSize.regular,
-      semanticLabel = null;
+  const GoldPillButton.add({super.key, required this.onTap})
+    : label = 'Add',
+      icon = AppIcons.plus,
+      size = GoldPillSize.regular;
 
   final String label;
   final VoidCallback? onTap;
@@ -312,7 +274,6 @@ class GoldPillButton extends StatefulWidget {
   /// Optional filled icon path shown before the label.
   final String? icon;
   final GoldPillSize size;
-  final String? semanticLabel;
 
   @override
   State<GoldPillButton> createState() => _GoldPillButtonState();
@@ -371,7 +332,7 @@ class _GoldPillButtonState extends State<GoldPillButton> {
     );
     return Semantics(
       button: true,
-      label: widget.semanticLabel ?? widget.label,
+      label: widget.label,
       excludeSemantics: true,
       child: Padding(
         padding: EdgeInsets.only(right: compact ? 0 : 6),
@@ -389,20 +350,15 @@ class _GoldPillButtonState extends State<GoldPillButton> {
 }
 
 class ProfileEditPill extends StatelessWidget {
-  const ProfileEditPill({
-    super.key,
-    required this.onTap,
-    this.label = 'Edit profile',
-  });
+  const ProfileEditPill({super.key, required this.onTap});
 
   final VoidCallback? onTap;
-  final String label;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: label,
+      label: 'Edit profile',
       excludeSemantics: true,
       child: Pressable(
         scale: 0.95,
@@ -425,7 +381,7 @@ class ProfileEditPill extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                label,
+                'Edit profile',
                 style: AppText.sans(
                   size: 13.5,
                   weight: FontWeight.w600,

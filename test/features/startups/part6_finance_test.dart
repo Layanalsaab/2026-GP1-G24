@@ -52,7 +52,7 @@ void main() {
   ) async {
     final vm = await open(t);
     final boxes = find.byType(TextField);
-    // revenue this year is the first amount box
+    // Box 0 is this year's revenue, box 1 is the available capital.
     await t.tap(boxes.at(0));
     await t.pump();
     await t.tap(boxes.at(1));

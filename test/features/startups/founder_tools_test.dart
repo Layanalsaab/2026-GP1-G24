@@ -44,7 +44,7 @@ void _bigScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-/// The Finance and Growth / Startup Ask answers older sample startups lack.
+/// Adds the Finance and Growth and Startup Ask answers the samples lack.
 Startup _withNewAnswers(Startup s) => s.copyWith(
   revenueThisYear: 0,
   monthlyBurn: 0,
@@ -52,7 +52,7 @@ Startup _withNewAnswers(Startup s) => s.copyWith(
   raisedInRound: 0,
 );
 
-/// Fills every required answer of all four steps.
+/// Fills every required answer of the form.
 void _fillAll(StartupStepsViewModel vm) {
   vm.name.text = 'Nakhla Pay';
   vm.description.text = 'We help small shops accept card payments.';
@@ -120,7 +120,6 @@ void main() {
 
     test('Startup Team comes before the Startup Ask (the last step)', () {
       expect(StartupStepsViewModel.stepCount, 6);
-      expect(StartupStepsViewModel.sectionSteps, [0, 1, 2, 3, 4, 5]);
       expect(FounderToolsStrings.stepTitles, [
         'Startup Overview',
         'Startup Description',
@@ -131,7 +130,7 @@ void main() {
       ]);
       expect(StartupStepsViewModel.teamStep, 4);
       expect(StartupStepsViewModel.askStep, 5);
-      // Each Details section still opens its own step.
+      // Each section opens its own step.
       final team = StartupStepsViewModel(onlySection: 4);
       addTearDown(team.dispose);
       expect(team.step, 4);
@@ -307,7 +306,7 @@ void main() {
       expect(vm.preText, 'SAR 8,000,000');
       expect(vm.postText, 'SAR 11,000,000');
       expect(vm.equityError, isNull);
-      // typed equity stays even if funding changes
+      // A typed equity stays when the funding changes.
       vm.equity.text = '25';
       expect(vm.preText, 'SAR 9,000,000');
       vm.funds.text = '2,000,000';
@@ -332,7 +331,7 @@ void main() {
         valuation: 9000000,
       );
       addTearDown(vm.dispose);
-      // just opened: same as the valuation, no note
+      // Just opened: same as the valuation, no note.
       expect(vm.valuationNote, isNull);
       vm.funds.text = '4,000,000';
       expect(vm.valuationNote, isNull, reason: 'equity followed the funding');
@@ -387,7 +386,7 @@ void main() {
       expect(vm.ownershipError, 'Enter a percentage above 0 and up to 100.');
       vm.ownership.text = '100';
       expect(vm.ownershipError, isNull);
-      // the percent boxes take one dot and 2 decimals at most
+      // The percent boxes take one dot and 2 decimals at most.
       String type(String old, String next) => ValuationCalculatorViewModel
           .percentInput
           .formatEditUpdate(
@@ -399,7 +398,7 @@ void main() {
       expect(type('25.75', '25.755'), '25.75');
       expect(type('2.5', '2.5.'), '2.5');
       expect(type('', 'a'), '');
-      // nothing above 100, no extra zeros in front
+      // Nothing above 100, no extra zeros in front.
       expect(type('100', '1000'), '100');
       expect(type('10', '101'), '10');
       expect(type('100', '100.5'), '100');
@@ -479,7 +478,7 @@ void main() {
       expect(ValuationCalculatorViewModel.parse('12.5'), 12.5);
     });
 
-    test('math matches the prototype example', () {
+    test('SAR 500,000 for 10% with 80% ownership', () {
       final vm = ValuationCalculatorViewModel(
         funding: 500000,
         equityPercent: 10,
@@ -516,7 +515,7 @@ void main() {
       expect(vm.shareText, 'SAR 3,000,000');
     });
 
-    test('empty start shows no errors; they appear once you type', () {
+    test('empty start shows no errors; they appear after typing', () {
       var vm = ValuationCalculatorViewModel();
       expect(vm.fundingError, isNull, reason: 'just opened: nothing is red');
       expect(vm.equityError, isNull);
@@ -560,7 +559,7 @@ void main() {
       ]);
       await tester.pumpWidget(_app(const MyStartupsScreen(teamStartups: [])));
       await tester.pumpAndSettle();
-      // No count line under the title any more.
+      // No count line under the title.
       expect(find.text('2 startups'), findsNothing);
       expect(find.text('Rafeeq Health'), findsOneWidget);
       expect(find.text('Raising SAR 500,000'), findsNothing);
@@ -659,7 +658,7 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
     });
 
-    testWidgets('Add startup step 1 at 360 px: off button shows errors', (
+    testWidgets('Add startup step 1 at 360 px: Next shows the errors', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1080, 2400);
@@ -678,7 +677,7 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
     });
 
-    testWidgets('Basics has one Brief description and ends with Visibility', (
+    testWidgets('Overview has one Brief description and ends with Visibility', (
       tester,
     ) async {
       _bigScreen(tester);
@@ -700,9 +699,7 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
     });
 
-    testWidgets('Visibility is gone from the Funding & goals step', (
-      tester,
-    ) async {
+    testWidgets('Finance and Growth has no Visibility field', (tester) async {
       _bigScreen(tester);
       final vm = StartupStepsViewModel();
       addTearDown(vm.dispose);
@@ -907,7 +904,7 @@ void main() {
         expect(find.text('You (founder)'), findsOneWidget);
         expect(find.text('Other existing owners'), findsNothing);
 
-        // the (i) opens an inline tip, like the other forms
+        // The (i) opens an inline tip.
         await tester.tap(find.byType(InfoButton).first);
         await tester.pumpAndSettle();
         expect(find.byType(InfoTip), findsOneWidget);

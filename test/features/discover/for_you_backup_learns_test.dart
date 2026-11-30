@@ -14,9 +14,6 @@ import 'package:startsa/models/startup.dart';
 
 import '../../support/recording_firestore.dart';
 
-/// When the server has not answered yet (here: no server address), For You
-/// uses the app's own ranking. That ranking must learn from "Not interested"
-/// too, so every list the user sees adapts to their taste.
 Startup _startup(
   String id,
   String name,
@@ -47,6 +44,8 @@ InvestorProfile _investor(String id, String name, List<String> sectors) =>
       locations: const [],
     );
 
+// With no server address, For You uses the app's own ranking, which must
+// also learn from "Not interested".
 void main() {
   late NotInterestedRepository hidden;
 

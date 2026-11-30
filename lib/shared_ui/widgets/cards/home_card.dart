@@ -34,7 +34,6 @@ class HomeCard extends StatelessWidget {
     this.bodyMaxLines = 3,
     this.badges = const [],
     this.actionLabel,
-    this.imageUrl,
     this.imageData,
   });
 
@@ -64,17 +63,18 @@ class HomeCard extends StatelessWidget {
   final VoidCallback? onNotInterested;
   final bool bookmarked;
 
-  /// e.g.
+  /// Shown as "N% match", with [matchReason] beside it.
   final int? matchPercent;
   final String? matchReason;
 
+  /// Replaces the match pill text; [highlightReason] replaces the reason.
   final String? highlight;
   final String? highlightReason;
 
   /// Position in the list, for the entrance stagger.
   final int index;
 
-  /// Set false to skip the cardIn entrance.
+  /// Set false to skip the entrance animation.
   final bool animate;
 
   final int bodyMaxLines;
@@ -84,10 +84,7 @@ class HomeCard extends StatelessWidget {
 
   final String? actionLabel;
 
-  /// The startup's logo or the person's photo (the initials when none).
-  final String? imageUrl;
-
-  /// The saved copy of the picture (base64): shown first when there is one.
+  /// The saved picture (base64); the initials show when there is none.
   final String? imageData;
 
   @override
@@ -125,7 +122,6 @@ class HomeCard extends StatelessWidget {
                           name: name,
                           kind: kind,
                           size: 58,
-                          imageUrl: imageUrl,
                           imageData: imageData,
                         ),
                         const SizedBox(width: 14),
@@ -312,7 +308,7 @@ class _NameBlock extends StatelessWidget {
   }
 }
 
-/// The card name on ONE line.
+/// The card name on one line: shrinks to 72 % before it ellipsizes.
 class _FitName extends StatelessWidget {
   const _FitName(this.name);
 
@@ -454,7 +450,6 @@ class _HoverCardState extends State<_HoverCard> {
   }
 }
 
-/// 36 x 38 icon button on a home card (share / bookmark).
 /// The 👎: on tap it fills and pops, like the bookmark, and the card leaves
 /// once the pop is over. The tap is never lost: a card taken away during the
 /// pop still passes it on.
@@ -523,6 +518,7 @@ class _NotInterestedActionState extends State<_NotInterestedAction> {
   }
 }
 
+/// 36 x 38 icon button on a home card.
 class _CardAction extends StatelessWidget {
   const _CardAction({
     required this.child,

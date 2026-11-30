@@ -7,7 +7,6 @@ import '../../../data_access/repositories/startup_repository.dart';
 import '../../../data_access/repositories/user_repository.dart';
 import '../../../helpers/app_session.dart';
 import '../../../helpers/safe_notifier.dart';
-import '../../../data_access/mock_data/prototype_seed.dart';
 import '../../../models/app_user.dart';
 import '../../../models/list_entries.dart';
 import '../../../models/startup.dart';
@@ -92,19 +91,11 @@ class AccountViewModel extends ChangeNotifier with SafeNotifier {
 
   String get linkedin => (_user.linkedin ?? '').trim();
 
-  List<ContactRow> contactRows({bool isOwner = true}) {
-    final rows = [
-      ContactRow(ContactKind.email, _user.email, _user.emailPublic),
-      if (phoneLabel.isNotEmpty)
-        ContactRow(ContactKind.phone, phoneLabel, _user.phonePublic),
-    ];
-    return isOwner
-        ? rows
-        : [
-            for (final r in rows)
-              if (r.isPublic) r,
-          ];
-  }
+  List<ContactRow> contactRows() => [
+    ContactRow(ContactKind.email, _user.email, _user.emailPublic),
+    if (phoneLabel.isNotEmpty)
+      ContactRow(ContactKind.phone, phoneLabel, _user.phonePublic),
+  ];
 
   List<Startup> get associations => _user.isInvestor
       ? _discovery.associationsOfInvestor(_user.uid)
@@ -120,7 +111,7 @@ class AccountViewModel extends ChangeNotifier with SafeNotifier {
       _session.updateUser(latest);
       notifyListeners();
     } catch (_) {
-      // Keep the details we already have.
+      // Keeps the details already shown.
     }
   }
 
@@ -149,16 +140,14 @@ class AccountViewModel extends ChangeNotifier with SafeNotifier {
           ),
         );
       }
-    } catch (_) {
-    }
+    } catch (_) {}
     return entries;
   }
 
-  Future<void> leave(String startupId, {bool alreadyLeft = false}) async {
-    final entry = memberEntries
-        .where((e) => e.startup.id == startupId)
-        .firstOrNull;
-    if (entry == null) return;
+  /// Drops a startup from the list once Manage has left, handed over or
+  /// deleted it.
+  void leave(String startupId) {
+    if (!memberEntries.any((e) => e.startup.id == startupId)) return;
     memberEntries = [
       for (final e in memberEntries)
         if (e.startup.id != startupId) e,
@@ -168,15 +157,6 @@ class AccountViewModel extends ChangeNotifier with SafeNotifier {
       ...session.memberStartupIds.where((id) => id != startupId),
     });
     notifyListeners();
-    // Manage already left it (alreadyLeft): only the list changes.
-    if (!alreadyLeft && !PrototypeSeed.isSampleStartup(startupId)) {
-      try {
-        await _startups.leave(entry.startup);
-      } catch (_) {
-        memberEntries = [...memberEntries, entry];
-        notifyListeners();
-      }
-    }
   }
 
   /// Re-reads the startups list (after Manage or Edit profile closed).

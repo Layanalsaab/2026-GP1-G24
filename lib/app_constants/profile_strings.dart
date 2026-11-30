@@ -8,11 +8,6 @@ class ProfileStrings {
   static const team = 'Team';
   static const noTeamDetails = 'This startup hasn’t added team details yet.';
   static const associatedInvestors = 'Associated investors';
-  static const raising = 'Raising';
-  static const kvRaising = 'Raising';
-  static const kvValuation = 'Valuation';
-  static const kvCapital = 'Current capital';
-  static const kvModel = 'Commerce model';
   static const sendRequest = 'Send investment request';
   static const expressInterest = 'Express interest';
 
@@ -61,7 +56,7 @@ class ProfileStrings {
       'Only the details marked Public are shown to others.';
   static const contactShown = 'Shown on your profile';
 
-  /// "Private.
+  /// The note under a private contact detail.
   static String contactPrivateNote(String noun) =>
       'Private. Only you can see your $noun';
 
@@ -73,7 +68,6 @@ class ProfileStrings {
 
   static const save = 'Save';
   static const bio = 'Bio';
-  static const city = 'City';
   static const linkedinLabel = 'LinkedIn profile';
   static const selectCityTitle = 'Select your city';
   static const searchCities = 'Search cities';
@@ -117,11 +111,11 @@ class ProfileStrings {
       : 'Look what I found on Start.sa: ${name!.trim()}';
   static const shareEmailGreeting = 'Hi,';
 
-  /// THE message a startup is shared with.
+  /// The message a startup is shared with.
   static const startupShareTemplate =
       'Check out {name} on Start.sa, a {sector} startup from {city}! {link}';
 
-  /// THE message an investor profile is shared with.
+  /// The message an investor profile is shared with.
   static const investorShareTemplate =
       'Check out {name} on Start.sa, an investor from {city}! {link}';
 

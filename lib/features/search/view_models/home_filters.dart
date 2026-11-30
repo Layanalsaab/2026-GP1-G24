@@ -5,7 +5,7 @@ import '../../../models/home_item.dart';
 import '../../../models/startup_enums.dart';
 import '../../../shared_ui/widgets/overlays/advanced_search_sheet.dart';
 
-/// Which list the search bar and the advanced search sheet act on (prototype homeCtx).
+/// Which list the search bar and the advanced search sheet act on.
 enum HomeContext { support, explore, investors, startups }
 
 /// One advanced-search group plus how it filters a HomeItem.
@@ -14,7 +14,6 @@ class HomeFilterGroup {
     this.title,
     this.options, {
     this.field,
-    this.single = false,
     this.drop = false,
     this.otherHint,
   });
@@ -23,7 +22,6 @@ class HomeFilterGroup {
   final List<String> options;
 
   final HomeFilterField? field;
-  final bool single;
 
   /// Shown as a dropdown (a long list) instead of chips.
   final bool drop;
@@ -181,7 +179,6 @@ class HomeFilters {
       AdvancedSearchGroup(
         title: g.title,
         options: g.options,
-        single: g.single,
         drop: g.drop,
         otherHint: g.otherHint,
       ),
@@ -196,7 +193,7 @@ class HomeFilters {
   ) {
     for (final g in groups) {
       final picked = sel[g.title] ?? const <String>{};
-      if (picked.isEmpty || g.field == null || g.single) continue;
+      if (picked.isEmpty || g.field == null) continue;
       final typed =
           (sel[advancedOtherKey(g.title)] ?? const <String>{}).firstOrNull ??
           '';

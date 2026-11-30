@@ -427,9 +427,6 @@ class PrototypeSeed {
     String? linkedin,
     String? give,
     String? gain,
-    String? years,
-    String? deals,
-    List<String>? models,
   }) {
     final seed = id.codeUnits.fold<int>(0, (a, b) => a + b);
     const yearsList = ['1–3 years', '4–6 years', '7–9 years', '10+ years'];
@@ -440,8 +437,7 @@ class PrototypeSeed {
       ['B2B', 'B2C'],
       ['B2B', 'B2G'],
     ];
-    final m = models ?? modelSets[seed % modelSets.length];
-    final d = deals ?? dealsList[seed % dealsList.length];
+    final m = modelSets[seed % modelSets.length];
     return InvestorProfile(
       id: id,
       name: name,
@@ -458,9 +454,9 @@ class PrototypeSeed {
       linkedin: linkedin,
       valueOffered: give,
       hopeToGain: gain,
-      yearsInvesting: years ?? yearsList[seed % yearsList.length],
-      startupsInvested: d,
-      roundSize: d == '0' ? null : ticket,
+      yearsInvesting: yearsList[seed % yearsList.length],
+      startupsInvested: dealsList[seed % dealsList.length],
+      roundSize: ticket,
       commerceModels: m,
     );
   }
@@ -617,7 +613,6 @@ class PrototypeSeed {
       about: "TAQADAM is KAUST's flagship startup accelerator, supporting early-stage tech startups with mentorship, funding, and workspace.",
       focusSectors: ['HealthTech', 'DeepTech', 'CleanTech', 'AI'],
       summary: 'University startup accelerator run by KAUST.',
-      focus: 'University and deep-tech startups',
       logoText: 'T',
       websiteUrl: 'taqadam.kaust.edu.sa',
     ),
@@ -631,7 +626,6 @@ class PrototypeSeed {
       about: 'Badir supports technology startups with incubation, workspace and access to a network of partners.',
       focusSectors: ['Fintech', 'EdTech', 'Logistics'],
       summary: 'Technology incubator supporting early-stage startups.',
-      focus: 'Early-stage tech',
       logoText: 'B',
       websiteUrl: 'badir.com.sa',
     ),
@@ -645,7 +639,6 @@ class PrototypeSeed {
       about: 'BIM Ventures is a startup studio that builds companies together with founders.',
       focusSectors: ['E-commerce', 'SaaS'],
       summary: 'Startup studio that co-builds new companies with founders.',
-      focus: 'Co-building startups',
       logoText: 'BV',
       websiteUrl: 'bimventures.com',
     ),

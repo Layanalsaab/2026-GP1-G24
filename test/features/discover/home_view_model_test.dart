@@ -159,7 +159,7 @@ void main() {
   });
 
   group('groups', () {
-    test('every context has the prototype groups', () {
+    test('every context has its filter groups', () {
       expect(HomeFilters.groups(HomeContext.startups).map((g) => g.title), [
         'Sector',
         'Stage',
@@ -375,7 +375,7 @@ void main() {
   });
 }
 
-/// Startups served as documents (the isPublic == true query).
+/// Startups (the isPublic == true query) and investors served as documents.
 class _Docs extends FirestoreService {
   _Docs(this.startups, {this.investors = const {}});
 

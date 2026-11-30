@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../helpers/app_session.dart';
 import '../../../models/program.dart';
 
-/// What the program details page shows for one Program (docs/05 C3).
+/// What the program details page shows for one Program.
 class ProgramDetailsViewModel extends ChangeNotifier {
   ProgramDetailsViewModel({required this.program, AppSession? session})
     : _session = session ?? AppSession.instance;

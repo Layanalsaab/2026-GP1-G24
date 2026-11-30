@@ -94,13 +94,7 @@ class EditAccountViewModel extends ChangeNotifier with SafeNotifier {
 
   static const _saveLimit = Duration(seconds: 20);
 
-  /// True once anything was changed (the discard dialog asks only then).
-  bool dirty = false;
-
-  void _onCriteriaChanged() {
-    dirty = true;
-    notifyListeners();
-  }
+  void _onCriteriaChanged() => notifyListeners();
 
   /// The profile as it was when the screen opened.
   final AppUser user;
@@ -227,7 +221,6 @@ class EditAccountViewModel extends ChangeNotifier with SafeNotifier {
   void _set(VoidCallback change) {
     if (isLoading) return;
     change();
-    dirty = true;
     formError = null;
     notifyListeners();
   }
@@ -271,7 +264,7 @@ class EditAccountViewModel extends ChangeNotifier with SafeNotifier {
           )
           .timeout(_saveLimit);
       if (user.isFounder && name != user.fullName.trim()) {
-        // My name carries over to every team card of mine.
+        // The new name carries over to the user's team cards.
         try {
           await _startups.syncMemberName(
             uid: user.uid,
@@ -307,8 +300,6 @@ class EditAccountViewModel extends ChangeNotifier with SafeNotifier {
           return null;
         }
       }
-      // Saved: nothing is left to discard.
-      dirty = false;
       final updated = user.copyWith(
         fullName: name,
         bio: about,

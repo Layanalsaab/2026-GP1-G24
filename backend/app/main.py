@@ -153,7 +153,7 @@ def create_app(
     return app
 
 
-# --- the production app: Firestore and Firebase Auth are set up on the first request ---
+# The production app, backed by Firestore and Firebase Auth.
 
 _store = Once(lambda: DataStore(FirestoreSource.from_env()))
 

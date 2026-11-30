@@ -12,7 +12,6 @@ class PressSurface extends StatefulWidget {
     this.hoverColor,
     this.borderRadius,
     this.semanticLabel,
-    this.selected,
   });
 
   final Widget child;
@@ -26,7 +25,6 @@ class PressSurface extends StatefulWidget {
   final BorderRadius? borderRadius;
 
   final String? semanticLabel;
-  final bool? selected;
 
   @override
   State<PressSurface> createState() => _PressSurfaceState();
@@ -45,7 +43,6 @@ class _PressSurfaceState extends State<PressSurface> {
     final enabled = widget.onTap != null;
     return Semantics(
       button: enabled,
-      selected: widget.selected,
       label: widget.semanticLabel,
       container: true,
       onTap: widget.onTap,

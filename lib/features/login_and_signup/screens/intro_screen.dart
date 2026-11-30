@@ -9,7 +9,7 @@ import '../../../shared_ui/widgets/buttons/app_button.dart';
 import '../widgets/auth_decor.dart';
 import '../widgets/intro_widgets.dart';
 
-/// The three intro pages (docs/05 A2-A4) in one screen.
+/// The three intro pages in one screen.
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
 

@@ -283,7 +283,8 @@ class StartupProfilePane extends StatelessWidget {
     );
   }
 
-  /// Opens a person's profile: mine opens my own profile.
+  /// Opens a person's profile; the signed-in user's own row opens their own
+  /// profile screen.
   void _openPerson(BuildContext context, TeamMember m, String? me) {
     if (me != null && m.uid == me) {
       OwnProfileScreen.open(context);

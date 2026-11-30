@@ -1,6 +1,6 @@
-"""Writes tests/fixtures/for_you_parity.json: a For You scenario and the Python ranking of it.
+"""Writes the For You parity fixtures in tests/fixtures/: each scenario and the Python ranking of it.
 
-The Dart test test/recommender/for_you_parity_test.dart ranks the same scenario with
+The Dart test test/recommender/for_you_parity_test.dart ranks the same scenarios with
 lib/recommender/for_you.dart and must get the same ids and scores.
 Run: .venv/bin/python -m tests.make_parity_fixture
 """

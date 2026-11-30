@@ -23,7 +23,6 @@ class ForgotPasswordScreen extends StatefulWidget {
   /// Pre-filled email (from Log in or the Verify step).
   final String email;
 
-  /// Pushes Forgot password with email pre-filled.
   static void open(BuildContext context, {String email = ''}) => AppNav.push(
     context,
     ForgotPasswordScreen(email: email),

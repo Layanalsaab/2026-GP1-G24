@@ -140,7 +140,7 @@ class DetailBackLink extends StatelessWidget {
   }
 }
 
-/// A section heading (19 bold) with an optional grey 13 line under it; also used by the Investment Wallet.
+/// A section heading with an optional grey line under it.
 class SectionTitle extends StatelessWidget {
   const SectionTitle({super.key, required this.title, this.subtitle});
 
@@ -162,10 +162,7 @@ class SectionTitle extends StatelessWidget {
           ),
         ),
         if (subtitle != null)
-          Text(
-            subtitle!,
-            style: AppText.sans(size: 13, color: AppColors.hint),
-          ),
+          Text(subtitle!, style: AppText.sans(size: 13, color: AppColors.hint)),
       ],
     );
   }
@@ -255,7 +252,7 @@ class _RoundCard extends StatelessWidget {
   }
 }
 
-/// A small green box with a grey label and a bold value (Amount / Raised, Minimum / Maximum).
+/// A small green box with a grey label and a bold value.
 class InfoBox extends StatelessWidget {
   const InfoBox({super.key, required this.label, required this.value});
 
@@ -287,7 +284,7 @@ class InfoBox extends StatelessWidget {
   }
 }
 
-/// A 8 px full-width bar; it stops at 100 % (the text under it can go past).
+/// A full-width progress bar; it stops at 100% though the text under it can go past.
 class DetailProgress extends StatelessWidget {
   const DetailProgress({super.key, required this.percent});
 

@@ -75,19 +75,19 @@ class AppUser {
   /// The photo itself, a small compressed square as base64 text.
   final String? photoData;
 
-  /// Optional LinkedIn profile link (sign-up, Edit profile).
+  /// Optional LinkedIn profile link.
   final String? linkedin;
 
-  /// Investors: "What I hope to gain from startups" (at most 1000).
+  /// Investors: "What I hope to gain from startups" (at most 1000 characters).
   final String gain;
 
-  /// Investors: "What I can bring to startups" (at most 1000).
+  /// Investors: "What I can bring to startups" (at most 1000 characters).
   final String valueOffered;
 
   /// What the user typed for "Other" in their sectors of interest.
   final String? sectorsOther;
 
-  /// Investors: the answers to the sign-up questions (steps 3 and 4).
+  /// Investors: the answers to the investment questions of sign-up.
   final InvestorCriteria? investorCriteria;
 
   /// Whether the profile shows the email / phone.

@@ -104,7 +104,6 @@ class AppFilterChip extends StatelessWidget {
     required this.onTap,
   });
 
-  /// e.g.
   final String label;
   final bool selected;
   final VoidCallback? onTap;
@@ -147,69 +146,6 @@ class AppFilterChip extends StatelessWidget {
                 ),
                 child: Text(label),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class RemovableChip extends StatelessWidget {
-  const RemovableChip({super.key, required this.label, required this.onRemove});
-
-  final String label;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final reduced = Motion.reduced(context);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: reduced
-          ? Motion.reducedFade
-          : const Duration(milliseconds: 220),
-      curve: Motion.easeOut,
-      builder: (context, t, child) => Opacity(
-        opacity: t,
-        child: reduced
-            ? child
-            : Transform.scale(scale: 0.94 + 0.06 * t, child: child),
-      ),
-      child: Semantics(
-        button: true,
-        label: 'Remove $label',
-        excludeSemantics: true,
-        child: Pressable(
-          scale: 0.96,
-          onTap: onRemove,
-          child: Container(
-            height: 30,
-            padding: const EdgeInsets.only(left: 12, right: 7),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(color: AppColors.chipBorderSoft),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: AppText.sans(
-                    size: 12.5,
-                    weight: FontWeight.w600,
-                    color: AppColors.greenText,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                AppIcon.outline(
-                  AppIcons.closeStroke,
-                  size: 14,
-                  stroke: 2.4,
-                  color: AppColors.greenText,
-                ),
-              ],
             ),
           ),
         ),

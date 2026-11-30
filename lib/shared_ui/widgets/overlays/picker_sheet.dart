@@ -34,9 +34,6 @@ Future<PickerResult?> showPickerSheet(
   String? searchHint,
   String noResultsText = 'No results found',
   String? otherNoun,
-  String otherLabel = 'Other',
-  int otherMax = 40,
-  VoidCallback? onUndoOther,
   bool tall = false,
   Map<String, String> alsoCountsAs = const {},
 }) {
@@ -50,9 +47,6 @@ Future<PickerResult?> showPickerSheet(
       searchHint: searchHint,
       noResultsText: noResultsText,
       otherNoun: otherNoun,
-      otherLabel: otherLabel,
-      otherMax: otherMax,
-      onUndoOther: onUndoOther,
       alsoCountsAs: alsoCountsAs,
       tall: tall,
     ),
@@ -69,9 +63,6 @@ class PickerSheet extends StatefulWidget {
     this.searchHint,
     this.noResultsText = 'No results found',
     this.otherNoun,
-    this.otherLabel = 'Other',
-    this.otherMax = 40,
-    this.onUndoOther,
     this.tall = false,
     this.alsoCountsAs = const {},
   });
@@ -82,13 +73,13 @@ class PickerSheet extends StatefulWidget {
   final String? otherText;
   final String? searchHint;
   final String noResultsText;
+
+  /// What the "Other" write-in describes ("sector"); null makes "Other"
+  /// a plain option.
   final String? otherNoun;
-  final String otherLabel;
-  final int otherMax;
-  final VoidCallback? onUndoOther;
   final bool tall;
 
-  /// Other texts that mean a listed option (e.g.
+  /// Typed "Other" texts that mean a listed option: text -> option.
   final Map<String, String> alsoCountsAs;
 
   @override
@@ -105,7 +96,7 @@ class _PickerSheetState extends State<PickerSheet> {
   bool _committed = false;
 
   bool get _hasOther => widget.otherNoun != null;
-  bool get _otherOpen => _hasOther && _selected == widget.otherLabel;
+  bool get _otherOpen => _hasOther && _selected == 'Other';
 
   Timer? _pause;
   static const _pauseAfterTyping = Duration(milliseconds: 500);
@@ -118,7 +109,7 @@ class _PickerSheetState extends State<PickerSheet> {
       widget.options,
       alsoCountsAs: widget.alsoCountsAs,
     );
-    return m == widget.otherLabel ? null : m;
+    return m == 'Other' ? null : m;
   }
 
   void _autoPick() {
@@ -138,7 +129,7 @@ class _PickerSheetState extends State<PickerSheet> {
   }
 
   void _pick(String option) {
-    if (_hasOther && option == widget.otherLabel) {
+    if (_hasOther && option == 'Other') {
       setState(() => _selected = option);
       return;
     }
@@ -159,7 +150,7 @@ class _PickerSheetState extends State<PickerSheet> {
     }
     _committed = true;
     Navigator.of(context)
-        .pop(PickerResult(widget.otherLabel, otherText: _other.text.trim()));
+        .pop(PickerResult('Other', otherText: _other.text.trim()));
   }
 
   @override
@@ -167,81 +158,74 @@ class _PickerSheetState extends State<PickerSheet> {
     final q = _query.text.trim().toLowerCase();
     final shown = [
       for (final o in widget.options)
-        if (!(_hasOther && o == widget.otherLabel) &&
+        if (!(_hasOther && o == 'Other') &&
             (q.isEmpty || o.toLowerCase().contains(q)))
           o,
     ];
-    final all = [...shown, if (_hasOther) widget.otherLabel];
+    final all = [...shown, if (_hasOther) 'Other'];
     final tall = widget.tall || widget.searchHint != null;
-    return PopScope(
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop && !_committed && _otherOpen && _other.text.trim().isEmpty) {
-          widget.onUndoOther?.call();
-        }
-      },
-      child: AppSheetScaffold(
-        title: widget.title,
-        tall: tall,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.searchHint != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-                child: PickerSearchField(
-                  controller: _query,
-                  hint: widget.searchHint!,
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                children: [
-                  for (final o in all)
-                    PickerOptionRow(
-                      label: o,
-                      selected: o == _selected,
-                      onTap: () => _pick(o),
-                    ),
-                  if (shown.isEmpty && !_hasOther)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Text(
-                        widget.noResultsText,
-                        textAlign: TextAlign.center,
-                        style: AppText.sans(size: 14, color: AppColors.grey),
-                      ),
-                    ),
-                  if (_otherOpen)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: PickerOtherField(
-                        controller: _other,
-                        placeholder: 'Describe your other ${widget.otherNoun}',
-                        max: widget.otherMax,
-                        error: _showError && _other.text.trim().isEmpty
-                            ? 'Please type your ${widget.otherNoun} — it can’t be blank.'
-                            : null,
-                        onChanged: (_) {
-                          setState(() {});
-                          _pause?.cancel();
-                          _pause = Timer(_pauseAfterTyping, _autoPick);
-                        },
-                      ),
-                    ),
-                ],
+    return AppSheetScaffold(
+      title: widget.title,
+      tall: tall,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.searchHint != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: PickerSearchField(
+                controller: _query,
+                hint: widget.searchHint!,
+                onChanged: (_) => setState(() {}),
               ),
             ),
-            if (_otherOpen)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                child: AppButton(label: 'Done', onPressed: _done),
-              ),
-          ],
-        ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              children: [
+                for (final o in all)
+                  PickerOptionRow(
+                    label: o,
+                    selected: o == _selected,
+                    onTap: () => _pick(o),
+                  ),
+                if (shown.isEmpty && !_hasOther)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      widget.noResultsText,
+                      textAlign: TextAlign.center,
+                      style: AppText.sans(size: 14, color: AppColors.grey),
+                    ),
+                  ),
+                if (_otherOpen)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: PickerOtherField(
+                      controller: _other,
+                      placeholder: 'Describe your other ${widget.otherNoun}',
+                      max: 40,
+                      error: _showError && _other.text.trim().isEmpty
+                          ? 'Please type your ${widget.otherNoun} — it can’t be blank.'
+                          : null,
+                      onChanged: (_) {
+                        setState(() {});
+                        _pause?.cancel();
+                        _pause = Timer(_pauseAfterTyping, _autoPick);
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (_otherOpen)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+              child: AppButton(label: 'Done', onPressed: _done),
+            ),
+        ],
       ),
     );
   }

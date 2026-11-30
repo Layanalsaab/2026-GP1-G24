@@ -114,10 +114,9 @@ class MatchStartup {
   /// What the open round has raised so far (SAR).
   final int? raisedInRound;
 
-  /// isPublic == true.
   final bool isPublic;
 
-  /// status == 'closed' (older startups have no status: active).
+  /// status == 'closed' (no status counts as active).
   final bool isClosed;
 
   /// Shown to investors at all: public and not closed.

@@ -24,7 +24,7 @@ StartupStepsViewModel _vm({StartupStage stage = StartupStage.preSeed}) {
   return vm;
 }
 
-/// A test lookup with one registered account (the real one searches users).
+/// Knows one founder account and one investor account.
 class _OneAccount extends TeamLookup {
   const _OneAccount();
 
@@ -49,7 +49,7 @@ void main() {
 
   tearDown(() => TeamLookup.instance = const TeamLookup());
 
-  group('Part 3: Overview, description and market', () {
+  group('Overview, description and market', () {
     test('website message shows from the first character', () {
       final vm = _vm();
       addTearDown(vm.dispose);
@@ -81,7 +81,7 @@ void main() {
     });
   });
 
-  group('Part 4: Finance and Growth', () {
+  group('Finance and Growth', () {
     test('runway line', () {
       expect(Runway.label(100000, null), isNull);
       expect(Runway.label(100000, 0), 'Cash-flow positive');
@@ -144,7 +144,7 @@ void main() {
     });
   });
 
-  group('Part 5: Startup Ask', () {
+  group('Startup Ask', () {
     test('a round amount only needs to be at least SAR 1,000', () {
       expect(RoundLimits.min, 1000);
       // Any round type, any amount from SAR 1,000 up; no maximum.
@@ -252,7 +252,7 @@ void main() {
     });
   });
 
-  group('Part 6: Startup Team', () {
+  group('Startup Team', () {
     setUp(() => AppSession.instance.signIn(_founder));
 
     test('the founder is first, locked, and must add role + contribution', () {

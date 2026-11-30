@@ -12,7 +12,7 @@ import '../view_models/wallet_view_model.dart';
 import 'ticket_detail.dart';
 import 'ticket_form.dart';
 
-/// Investment Wallet -> Tickets: built like Manage -> Rounds.
+/// The Tickets tab of the wallet: the list, the new ticket form and a ticket's page.
 class WalletTicketsTab extends StatefulWidget {
   const WalletTicketsTab({super.key, required this.vm});
 
@@ -124,7 +124,7 @@ class _WalletTicketsTabState extends State<WalletTicketsTab> {
   }
 }
 
-/// Column widths: Ticket · Amount, gap 10.
+/// Flex of the Ticket and Amount columns.
 const _flex = [170, 110];
 const _gap = 10.0;
 

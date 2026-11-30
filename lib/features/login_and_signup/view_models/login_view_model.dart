@@ -12,7 +12,6 @@ import '../../../models/app_user.dart';
 import '../../../models/auth_failure.dart';
 import 'verify_email_view_model.dart' show ResendOutcome;
 
-/// Log in (docs/05 A12, docs/06 section 5).
 class LoginViewModel extends ChangeNotifier with SafeNotifier {
   LoginViewModel({AuthRepository? authRepository})
     : _auth = authRepository ?? AuthRepository.instance {
@@ -105,7 +104,7 @@ class LoginViewModel extends ChangeNotifier with SafeNotifier {
       return null;
     }
 
-    // Another email: its own cooldown.
+    // A different email gets its own resend cooldown.
     if (email.text.trim().toLowerCase() != _sentEmail.toLowerCase()) {
       _nextResendAt = null;
       resendError = null;
@@ -142,7 +141,7 @@ class LoginViewModel extends ChangeNotifier with SafeNotifier {
     return null;
   }
 
-  /// "Resend email" in the verify pop-up (same rules as the Verify step).
+  /// "Resend email" in the verify pop-up, with the same cooldown as the Verify step.
   Future<ResendOutcome> resend() async {
     if (isResending) return ResendOutcome.failed;
     if (resendSeconds > 0) return ResendOutcome.failed;

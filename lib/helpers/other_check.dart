@@ -11,7 +11,7 @@ class OtherCheck {
     return k;
   }
 
-  /// The comparison key of a written-in answer (also used by the For You backend).
+  /// The comparison key of a written-in answer.
   static String key(String text) => _key(text.trim());
 
   static bool same(String? a, String? b) {
@@ -20,7 +20,7 @@ class OtherCheck {
     return _key(x) == _key(y);
   }
 
-  /// True when typed is one of options (see above).
+  /// True when typed repeats one of options.
   static bool repeats(String? typed, Iterable<String> options) {
     final t = (typed ?? '').trim();
     if (t.isEmpty) return false;

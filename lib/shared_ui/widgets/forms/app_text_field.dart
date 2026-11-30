@@ -24,7 +24,6 @@ class AppTextField extends StatefulWidget {
     this.multiline = false,
     this.rows = 4,
     this.prefix,
-    this.prefixStyle,
     this.suffix,
     this.password = false,
     this.valid = false,
@@ -34,9 +33,6 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.dense = false,
-    this.autofocus = false,
-    this.tabularFigures = false,
-    this.fontSize = 16,
     this.counterOf,
     this.counterMax,
     this.showCounter = true,
@@ -52,7 +48,7 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  /// Placeholder text (#4F5751).
+  /// Placeholder text.
   final String? hint;
 
   /// Screen-reader label (the visible label lives outside the box).
@@ -66,7 +62,6 @@ class AppTextField extends StatefulWidget {
   final bool multiline;
   final int rows;
   final String? prefix;
-  final TextStyle? prefixStyle;
   final String? suffix;
   final bool password;
 
@@ -79,9 +74,6 @@ class AppTextField extends StatefulWidget {
 
   /// 46 px high box with 10 px padding (trio money rows).
   final bool dense;
-  final bool autofocus;
-  final bool tabularFigures;
-  final double fontSize;
 
   /// Counts something other than the characters (the phone: digits only).
   final int Function(String text)? counterOf;
@@ -193,11 +185,7 @@ class _AppTextFieldState extends State<AppTextField> {
 
     final vPad = w.dense ? 10.0 : 12.0;
     final hPad = w.dense ? 10.0 : 14.0;
-    var textStyle = AppText.sans(
-      size: w.fontSize,
-      height: w.fontSize == 16 ? 24 : null,
-      tabular: w.tabularFigures || w.dense,
-    );
+    var textStyle = AppText.sans(size: 16, height: 24, tabular: w.dense);
     if (!w.enabled) textStyle = textStyle.copyWith(color: AppColors.grey);
 
     final formatters = <TextInputFormatter>[
@@ -213,7 +201,6 @@ class _AppTextFieldState extends State<AppTextField> {
         controller: _controller,
         focusNode: _focus,
         enabled: w.enabled,
-        autofocus: w.autofocus,
         onChanged: w.onChanged,
         onSubmitted: w.onSubmitted,
         keyboardType: w.multiline ? TextInputType.multiline : w.keyboardType,
@@ -257,10 +244,7 @@ class _AppTextFieldState extends State<AppTextField> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                w.prefix!,
-                style: w.prefixStyle ?? AppText.sans(size: 16, height: 24),
-              ),
+              Text(w.prefix!, style: AppText.sans(size: 16, height: 24)),
               const SizedBox(width: 10),
               Container(width: 1, height: 24, color: AppColors.border),
             ],
@@ -458,7 +442,6 @@ class LabeledTextField extends StatelessWidget {
     this.hint,
     this.showCounter = true,
     this.showOverflowMessage = true,
-    this.counterFrom,
     this.below,
     this.linkLabel,
     this.onLink,
@@ -474,7 +457,6 @@ class LabeledTextField extends StatelessWidget {
     this.multiline = false,
     this.rows = 4,
     this.prefix,
-    this.suffix,
     this.password = false,
     this.valid = false,
     this.focusNode,
@@ -482,8 +464,6 @@ class LabeledTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.enabled = true,
     this.labelTrailing,
-    this.warning,
-    this.onWarningTap,
     this.sentenceCase = false,
   });
 
@@ -495,11 +475,6 @@ class LabeledTextField extends StatelessWidget {
 
   /// At the right end of the label row (the Private / Public switch).
   final Widget? labelTrailing;
-
-  final String? warning;
-
-  /// Makes the error tappable (e.g.
-  final VoidCallback? onWarningTap;
   final String? info;
   final bool? infoOpen;
   final VoidCallback? onInfoToggle;
@@ -509,10 +484,9 @@ class LabeledTextField extends StatelessWidget {
   final String? hint;
   final bool showCounter;
 
+  /// Shows the "Maximum N characters allowed." error when input goes past
+  /// maxLength.
   final bool showOverflowMessage;
-
-  /// Computes the counted length from the text (default: its length).
-  final int Function(String text)? counterFrom;
   final Widget? below;
   final String? linkLabel;
   final VoidCallback? onLink;
@@ -529,7 +503,6 @@ class LabeledTextField extends StatelessWidget {
   final bool multiline;
   final int rows;
   final String? prefix;
-  final String? suffix;
   final bool password;
   final bool valid;
   final FocusNode? focusNode;
@@ -548,7 +521,7 @@ class LabeledTextField extends StatelessWidget {
         : (over && maxLength != null && showOverflowMessage
               ? maxLengthMessage(maxLength!)
               : null);
-    Widget inner(String text) => AppField(
+    Widget inner() => AppField(
       label: label,
       required: required,
       info: info,
@@ -556,8 +529,6 @@ class LabeledTextField extends StatelessWidget {
       onInfoToggle: onInfoToggle,
       error: shownError,
       hint: hint,
-      warning: warning,
-      onErrorTap: onWarningTap,
       labelTrailing: labelTrailing,
       sentenceCase: sentenceCase,
       below: below,
@@ -577,12 +548,10 @@ class LabeledTextField extends StatelessWidget {
         multiline: multiline,
         rows: rows,
         prefix: prefix,
-        suffix: suffix,
         password: password,
         valid: valid,
         hasError: shownError != null && shownError.isNotEmpty,
         onOverflow: set,
-        counterOf: counterFrom,
         showCounter: showCounter,
         focusNode: focusNode,
         autofillHints: autofillHints,
@@ -594,9 +563,9 @@ class LabeledTextField extends StatelessWidget {
     if (controller != null) {
       return ListenableBuilder(
         listenable: controller!,
-        builder: (context, _) => inner(controller!.text),
+        builder: (context, _) => inner(),
       );
     }
-    return inner(value ?? '');
+    return inner();
   }
 }

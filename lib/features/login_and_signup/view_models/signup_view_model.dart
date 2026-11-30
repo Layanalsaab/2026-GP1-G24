@@ -17,7 +17,7 @@ import '../../../models/auth_failure.dart';
 import '../../../models/startup_enums.dart';
 import 'signup_flow.dart';
 
-/// Sign-up step 1, "Create your account" (docs/05 A7, docs/06 section 1).
+/// Sign-up step 1, "Create your account".
 class SignupViewModel extends ChangeNotifier with SafeNotifier {
   SignupViewModel({
     required this.role,
@@ -52,7 +52,7 @@ class SignupViewModel extends ChangeNotifier with SafeNotifier {
       ..form = this;
   }
 
-  /// All 25 sector chips, "Other" last.
+  /// Every sector label, "Other" last.
   static final List<String> sectorOptions = [
     for (final s in Sector.values) s.label,
   ];
@@ -243,14 +243,13 @@ class SignupViewModel extends ChangeNotifier with SafeNotifier {
         : null;
   }
 
-  /// The bio is required.
   String? get bioError => _requiredShown(bio) && bio.text.trim().isEmpty
       ? ValidationStrings.bioRequired
       : null;
 
   int get bioMax => Validators.maxFounderBio;
 
-  /// "What value can you bring to startups?" (investors): required.
+  /// Required for investors only, like gainError.
   String? get valueError => attempted && !isFounder
       ? Validators.requiredText(value.text, ValidationStrings.bringRequired)
       : null;
@@ -321,16 +320,14 @@ class SignupViewModel extends ChangeNotifier with SafeNotifier {
 
   String? _confirmedInvestorEmail;
 
-  Future<List<String>> invitedTeams({InvitationRepository? repository}) async {
+  Future<List<String>> invitedTeams() async {
     final mail = email.text.trim().toLowerCase();
     if (isFounder || flow.accountCreated || mail == _confirmedInvestorEmail) {
       return const [];
     }
     if (!Validators.isEmail(mail)) return const [];
     try {
-      return await (repository ?? InvitationRepository.instance).invitedBy(
-        mail,
-      );
+      return await InvitationRepository.instance.invitedBy(mail);
     } catch (_) {
       return const [];
     }

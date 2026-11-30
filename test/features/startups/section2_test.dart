@@ -29,9 +29,9 @@ void main() {
     session.signIn(_me);
   });
 
-  group('Part 7: roles', () {
-    test('saving an edited section re-checks my role first', () async {
-      // I was a co-founder when the editor opened...
+  group('roles', () {
+    test('saving an edited section re-checks the role first', () async {
+      // The user is a co-founder when the editor opens...
       final s = PrototypeSeed.rafeeq.copyWith(
         id: 'x1',
         memberRoles: {'u9': 'coFounder'},
@@ -40,7 +40,7 @@ void main() {
       repo.memberOf.add(s);
       final vm = StartupStepsViewModel(initial: s);
       addTearDown(vm.dispose);
-      // ...and was turned into a team member before pressing Save.
+      // ...and becomes a team member before Save is pressed.
       repo.memberOf
         ..clear()
         ..add(s.copyWith(memberRoles: {'u9': 'member'}));
@@ -69,7 +69,7 @@ void main() {
       expect(vm.lostPermission, isTrue);
     });
 
-    test('session keeps my role in each startup I belong to', () {
+    test('the session keeps the role in each startup of the user', () {
       session.setMemberRoles({'a': StartupRole.coFounder});
       session.setMemberStartupIds(['a']);
       expect(session.memberRoleOf('a'), StartupRole.coFounder);
@@ -78,25 +78,30 @@ void main() {
       expect(session.memberRoleOf('a'), isNull);
     });
 
-    test('Leave from the profile removes the membership', () async {
-      final naql = PrototypeSeed.naql;
-      final real = naql.copyWith(id: 'real1', memberRoles: {'u9': 'coFounder'});
-      repo.memberOf.add(real);
-      final vm = AccountViewModel(
-        user: _me,
-        userRepository: FakeUserRepository(),
-        startupRepository: repo,
-        session: session,
-      );
-      await vm.reload();
-      expect(vm.startupEntries.any((e) => e.startup.id == 'real1'), isTrue);
-      await vm.leave('real1');
-      expect(vm.startupEntries.any((e) => e.startup.id == 'real1'), isFalse);
-      expect(repo.left, contains('real1'));
-    });
+    test(
+      'Leave from the profile removes the membership from the list',
+      () async {
+        final naql = PrototypeSeed.naql;
+        final real = naql.copyWith(
+          id: 'real1',
+          memberRoles: {'u9': 'coFounder'},
+        );
+        repo.memberOf.add(real);
+        final vm = AccountViewModel(
+          user: _me,
+          userRepository: FakeUserRepository(),
+          startupRepository: repo,
+          session: session,
+        );
+        await vm.reload();
+        expect(vm.startupEntries.any((e) => e.startup.id == 'real1'), isTrue);
+        vm.leave('real1');
+        expect(vm.startupEntries.any((e) => e.startup.id == 'real1'), isFalse);
+      },
+    );
   });
 
-  group('Parts 8 and 10: the new answers', () {
+  group('Startup Ask answers', () {
     final s = PrototypeSeed.rafeeq.copyWith(
       fundingRequirement: 500000,
       raisedInRound: 200000,

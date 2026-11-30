@@ -62,10 +62,8 @@ class MoneyField extends StatelessWidget {
   const MoneyField({
     super.key,
     this.controller,
-    this.value,
     this.onChanged,
     this.prefix = 'SAR',
-    this.hint = '0',
     this.maxDigits = 13,
     this.hasError = false,
     this.semanticLabel,
@@ -74,7 +72,6 @@ class MoneyField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
-  final String? value;
   final ValueChanged<String>? onChanged;
 
   /// Lets the form know when the person leaves the box.
@@ -82,7 +79,6 @@ class MoneyField extends StatelessWidget {
 
   /// Null removes the prefix (trio boxes).
   final String? prefix;
-  final String hint;
   final int maxDigits;
   final bool hasError;
   final String? semanticLabel;
@@ -95,9 +91,8 @@ class MoneyField extends StatelessWidget {
     return AppTextField(
       controller: controller,
       focusNode: focusNode,
-      value: value,
       onChanged: onChanged,
-      hint: hint,
+      hint: '0',
       prefix: prefix,
       semanticLabel: semanticLabel,
       hasError: hasError,
@@ -113,65 +108,25 @@ class TrioEntry {
   const TrioEntry({
     required this.label,
     this.controller,
-    this.value,
-    this.onChanged,
     this.hasError = false,
   });
 
   /// "Year 1", "TAM", "Minimum"...
   final String label;
   final TextEditingController? controller;
-  final String? value;
-  final ValueChanged<String>? onChanged;
   final bool hasError;
 }
 
-/// How a TrioField arranges its cells.
-enum TrioLayout {
-  row,
-
-  /// One row per cell with the label inline on the left (TAM / SAM / SOM).
-  stack,
-}
-
 class TrioField extends StatelessWidget {
-  const TrioField({
-    super.key,
-    required this.entries,
-    this.layout = TrioLayout.row,
-    this.dense = true,
-  });
+  const TrioField({super.key, required this.entries, this.dense = true});
 
   final List<TrioEntry> entries;
-  final TrioLayout layout;
 
   /// 46 px boxes (default); false gives full 50 px boxes.
   final bool dense;
 
   @override
   Widget build(BuildContext context) {
-    if (layout == TrioLayout.stack) {
-      return Column(
-        children: [
-          for (var i = 0; i < entries.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            Row(
-              children: [
-                SizedBox(
-                  width: 40,
-                  child: Text(
-                    entries[i].label,
-                    style: AppText.sans(size: 13, color: AppColors.ink),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: _box(entries[i], prefix: 'SAR')),
-              ],
-            ),
-          ],
-        ],
-      );
-    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -199,11 +154,9 @@ class TrioField extends StatelessWidget {
     );
   }
 
-  Widget _box(TrioEntry e, {String? prefix}) => MoneyField(
+  Widget _box(TrioEntry e) => MoneyField(
     controller: e.controller,
-    value: e.value,
-    onChanged: e.onChanged,
-    prefix: prefix,
+    prefix: null,
     dense: dense,
     hasError: e.hasError,
     semanticLabel: e.label,

@@ -7,7 +7,7 @@ class SignupFlow {
 
   static SignupFlow? current;
 
-  /// The role being signed up (follows Choose role).
+  /// The role being signed up.
   AccountRole role;
 
   /// The role the Auth account was created with, once accountCreated.

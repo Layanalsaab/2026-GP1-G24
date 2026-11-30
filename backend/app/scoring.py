@@ -1,4 +1,4 @@
-"""Weighted cosine between the taste and each candidate (design PDF 2.5)."""
+"""Weighted cosine between the taste and each candidate."""
 
 from __future__ import annotations
 

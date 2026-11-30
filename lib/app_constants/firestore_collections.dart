@@ -9,7 +9,7 @@ class FirestoreCollections {
   static const tickets = 'tickets';
   static const publicProfiles = 'publicProfiles';
 
-  /// Investors (imported dataset and, later, public investor profiles).
+  /// Investors: the imported dataset and the published investor profiles.
   static const investors = 'investors';
 
   /// Team invitations (id = startupId~email): see InvitationFields.
@@ -37,14 +37,8 @@ class UserFields {
   static const fullName = 'fullName';
   static const email = 'email';
   static const createdAt = 'createdAt';
-
-  // Added when a founder finishes onboarding.
   static const onboardingCompleted = 'onboardingCompleted';
-  static const sector = 'sector';
-  static const stage = 'stage';
   static const city = 'city';
-
-  // Added when a user edits their account.
   static const bio = 'bio';
   static const phone = 'phone';
 
@@ -58,8 +52,6 @@ class UserFields {
   static const preferredSectors = 'preferredSectors';
   static const preferredStages = 'preferredStages';
   static const ticketSize = 'ticketSize';
-
-  // Added by the redesigned sign-up (docs/07).
   static const linkedin = 'linkedinUrl';
 
   static const valueOffered = 'offer';
@@ -79,7 +71,7 @@ class UserFields {
   /// "What do you look for in a startup?" (a string).
   static const lookingFor = 'lookingFor';
 
-  /// Investor headline, e.g.
+  /// Investor headline, e.g. "Angel Investor".
   static const title = 'title';
 }
 
@@ -107,8 +99,6 @@ class StartupFields {
   static const logoData = 'logoData';
   static const createdAt = 'createdAt';
   static const updatedAt = 'updatedAt';
-
-  // Added by the redesigned Add / Edit startup (docs/07).
   static const problem = 'problem';
   static const solution = 'solution';
   static const customers = 'targetCustomers';
@@ -173,11 +163,6 @@ class FundingRoundFields {
   /// status values.
   static const active = 'active';
   static const completed = 'completed';
-}
-
-/// Firebase Storage folders.
-class StoragePaths {
-  StoragePaths._();
 }
 
 class TicketFields {

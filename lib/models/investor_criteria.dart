@@ -1,6 +1,6 @@
 import '../app_constants/firestore_collections.dart';
 
-/// An investor's answers to the sign-up questions (steps 3 and 4, docs/06 §3-4).
+/// An investor's answers to the investment questions of sign-up.
 class InvestorCriteria {
   const InvestorCriteria({
     this.yearsInvesting,
@@ -24,14 +24,6 @@ class InvestorCriteria {
     '10+ years',
   ];
   static const dealsOptions = ['0', '1–3', '4–6', '7–9', '10+'];
-  static const ticketOptions = [
-    'Under SAR 100K',
-    'SAR 100K – 500K',
-    'SAR 500K – 1M',
-    'SAR 1M – 5M',
-    'Over SAR 5M',
-    'Other',
-  ];
   static const stageOptions = [
     'Pre-seed',
     'Seed',
@@ -40,10 +32,10 @@ class InvestorCriteria {
     'Series C',
   ];
 
-  /// "0", "1–5", "6–15" or "16+": how many startups they invested in.
+  /// One of dealsOptions: how many startups they invested in.
   final String? dealsCount;
 
-  /// "Less than 1 year" ...
+  /// One of yearsOptions.
   final String? yearsInvesting;
 
   String get roundSizeLabel {
@@ -59,7 +51,8 @@ class InvestorCriteria {
     return 'SAR ${short(roundMin!)} – ${short(roundMax!)}';
   }
 
-  /// One of ticketOptions.
+  /// A ticket size band such as "SAR 100K – 500K" or "Other". The form does
+  /// not ask for it, but a stored one is kept.
   final String? ticketBand;
 
   /// Round sizes they like to join, in SAR.
@@ -70,7 +63,7 @@ class InvestorCriteria {
   final String? sectorsOther;
   final List<String> stages;
 
-  /// Full commerce-model labels, e.g.
+  /// Full commerce-model labels, e.g. "Business-to-Business (B2B)".
   final List<String> commerceModels;
   final String? commerceModelsOther;
   final String lookFor;
@@ -85,14 +78,6 @@ class InvestorCriteria {
           RegExp(r'\(([^)]+)\)$').firstMatch(m)?.group(1) ?? m,
     ];
     return shown.join(', ');
-  }
-
-  /// "Pre-seed – Seed" or one stage.
-  String get stageRange {
-    if (stages.isEmpty) return '';
-    return stages.length > 1
-        ? '${stages.first} – ${stages.last}'
-        : stages.first;
   }
 
   Map<String, Object?> toFields() => {
@@ -174,30 +159,4 @@ class InvestorCriteria {
       lookFor: (raw['lookFor'] as String?) ?? '',
     );
   }
-
-  InvestorCriteria copyWith({
-    String? yearsInvesting,
-    String? dealsCount,
-    String? ticketBand,
-    int? roundMin,
-    int? roundMax,
-    List<String>? sectors,
-    String? sectorsOther,
-    List<String>? stages,
-    List<String>? commerceModels,
-    String? commerceModelsOther,
-    String? lookFor,
-  }) => InvestorCriteria(
-    yearsInvesting: yearsInvesting ?? this.yearsInvesting,
-    dealsCount: dealsCount ?? this.dealsCount,
-    ticketBand: ticketBand ?? this.ticketBand,
-    roundMin: roundMin ?? this.roundMin,
-    roundMax: roundMax ?? this.roundMax,
-    sectors: sectors ?? this.sectors,
-    sectorsOther: sectorsOther ?? this.sectorsOther,
-    stages: stages ?? this.stages,
-    commerceModels: commerceModels ?? this.commerceModels,
-    commerceModelsOther: commerceModelsOther ?? this.commerceModelsOther,
-    lookFor: lookFor ?? this.lookFor,
-  );
 }

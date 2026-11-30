@@ -5,7 +5,6 @@ import '../../../app_constants/profile_strings.dart';
 import '../../../data_access/repositories/discovery_repository.dart';
 import '../../../data_access/repositories/funding_round_repository.dart';
 import '../../../helpers/app_session.dart';
-import '../../../helpers/formatters.dart';
 import '../../../helpers/safe_notifier.dart';
 import '../../../models/funding_round.dart';
 import '../../../models/investor_profile.dart';
@@ -140,19 +139,6 @@ class StartupProfileViewModel extends ChangeNotifier with SafeNotifier {
       ? ProfileStrings.previewBar
       : ProfileStrings.previewBarPrivate;
 
-  String get website => (startup.websiteUrl ?? '').trim();
-
-  String? get raising {
-    final v = startup.fundingRequirement;
-    return v == null || v <= 0 ? null : Formatters.sarShort(v);
-  }
-
-  List<String> get lookingFor => [
-    for (final l in startup.lookingFor) startup.lookingForLabelOf(l),
-  ];
-
-  String? get marketSize => _money(startup.marketSize);
-
   String? get founderName {
     final sample = _discovery.founderNameOf(startup);
     if (sample != null) return sample;
@@ -163,25 +149,6 @@ class StartupProfileViewModel extends ChangeNotifier with SafeNotifier {
 
   List<InvestorProfile> get associated =>
       _discovery.associatedInvestors(startup.id);
-
-  /// The non-empty cells of "Funding and financials", in prototype order.
-  List<(String, String)> get financials {
-    return [
-      (ProfileStrings.kvRaising, _money(startup.fundingRequirement) ?? ''),
-      (ProfileStrings.kvValuation, _money(startup.valuation) ?? ''),
-      (ProfileStrings.kvCapital, _money(startup.capital) ?? ''),
-      (ProfileStrings.kvModel, startup.commerceModelLabel),
-    ].where((r) => r.$2.isNotEmpty).toList();
-  }
-
-  List<double> get revenueValues => [
-    for (final v in startup.expectedRevenue) (v ?? 0).toDouble(),
-  ];
-
-  bool get hasRevenue => revenueValues.any((v) => v > 0);
-
-  static String? _money(int? v) =>
-      v == null || v <= 0 ? null : Formatters.sarShort(v);
 }
 
 /// What the "Current round" card shows.

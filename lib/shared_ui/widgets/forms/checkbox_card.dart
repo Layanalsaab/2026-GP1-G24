@@ -4,21 +4,16 @@ import '../../icons/app_icons.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 
-/// A tappable card with a checkbox on the left and a title (and an optional description) next to it.
+/// A tappable card with a checkbox on the left and a title next to it.
 class CheckboxCard extends StatelessWidget {
   const CheckboxCard({
     super.key,
     required this.title,
     required this.checked,
     required this.onChanged,
-    this.description,
-    this.compact = false,
   });
 
-  final bool compact;
-
   final String title;
-  final String? description;
   final bool checked;
   final ValueChanged<bool> onChanged;
 
@@ -26,7 +21,7 @@ class CheckboxCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       checked: checked,
-      label: description == null ? title : '$title. $description',
+      label: title,
       excludeSemantics: true,
       onTap: () => onChanged(!checked),
       child: GestureDetector(
@@ -34,21 +29,17 @@ class CheckboxCard extends StatelessWidget {
         onTap: () => onChanged(!checked),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: compact
-              ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
-              : const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: checked ? AppColors.moss50 : AppColors.surface,
-            borderRadius: BorderRadius.circular(compact ? 14 : 16),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: checked ? AppColors.mossText : AppColors.cardBorder,
               width: 1.5,
             ),
           ),
           child: Row(
-            crossAxisAlignment: description == null
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
@@ -80,22 +71,8 @@ class CheckboxCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppText.sans(
-                        size: compact ? 16 : 15,
-                        weight: FontWeight.w600,
-                      ),
+                      style: AppText.sans(size: 15, weight: FontWeight.w600),
                     ),
-                    if (description != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        description!,
-                        style: AppText.sans(
-                          size: 13,
-                          color: AppColors.grey,
-                          height: 18,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

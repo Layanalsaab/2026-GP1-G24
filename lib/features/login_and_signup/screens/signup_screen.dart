@@ -30,7 +30,7 @@ import '../widgets/auth_navigation.dart';
 import '../widgets/phone_formatter.dart';
 import 'verify_email_screen.dart';
 
-/// Sign-up step 1, "Create your account" (docs/05 A7), for role.
+/// Sign-up step 1, "Create your account", for role.
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key, required this.role, this.flow, this.email});
 
@@ -41,7 +41,6 @@ class SignupScreen extends StatefulWidget {
 
   final SignupFlow? flow;
 
-  /// Pushes the step-1 form for role (Choose role -> Continue).
   static void open(BuildContext context, AccountRole role, {String? email}) {
     final flow = SignupFlow.current ?? SignupFlow(role: role);
     // A sign-up that starts from an invitation has two steps only.
@@ -135,7 +134,6 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  /// Back arrow / system back.
   Future<void> _back() async {
     if (_vm.hasInput) {
       final discard = await showDiscardDialog(
@@ -232,7 +230,6 @@ class _SignupScreenState extends State<SignupScreen> {
                 onPressed: _submit,
                 loading: vm.isLoading,
               ),
-              // The sign-up has no "Already have an account?" line.
             ),
             children: [
               AuthCard(

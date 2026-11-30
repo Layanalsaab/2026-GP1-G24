@@ -179,13 +179,6 @@ void main() {
       expect(passes(startupItem(), c, 'Headquarters', 'Riyadh'), isTrue);
       expect(passes(startupItem(), c, 'Headquarters', 'Jeddah'), isFalse);
     });
-
-    test('there is no Sort by group: the sort has its own button', () {
-      expect(
-        HomeFilters.groups(c).map((g) => g.title),
-        isNot(contains('Sort by')),
-      );
-    });
   });
 
   group('Hub investor filters', () {
@@ -255,7 +248,7 @@ void main() {
 
     tearDown(() => vm.dispose());
 
-    test('no filter sheet has a "Sort by" group any more', () {
+    test('no filter sheet has a "Sort by" group', () {
       for (final c in HomeContext.values) {
         expect(
           HomeFilters.groups(c).map((g) => g.title),
@@ -337,7 +330,7 @@ void main() {
       expect(find.text('Start.sa Hub'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Start.sa Hub')), findsWidgets);
       expect(find.text('Hub'), findsNothing);
-      // The posts feed is not built: the cards of the directory.
+      // The directory cards, not a posts feed.
       expect(find.text('Startups'), findsOneWidget);
       expect(find.text('Investors'), findsOneWidget);
     });

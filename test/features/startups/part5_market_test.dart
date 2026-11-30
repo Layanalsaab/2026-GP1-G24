@@ -35,7 +35,6 @@ void main() {
     await t.tap(find.byType(InfoButton));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text(_sam), findsOneWidget);
-    // The old explanation is gone.
     expect(
       find.textContaining(
         'The total amount customers in your target market spend',
@@ -51,7 +50,7 @@ void main() {
     expect(vm.errorOf(StartupField.customers), isNull);
     expect(vm.errorOf(StartupField.marketSize), isNull);
 
-    // Market size: a zero says so from the first keystroke.
+    // A zero market size shows its error right away.
     vm.marketSize.text = '0';
     expect(
       vm.errorOf(StartupField.marketSize),

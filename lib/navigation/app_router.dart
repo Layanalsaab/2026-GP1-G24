@@ -94,7 +94,7 @@ class AppRouter {
       InvestorInvestmentsScreen.open(context, user, resume: true);
       return;
     }
-    // A handed-over startup whose new founder has not added his details yet.
+    // A handed-over startup whose new founder has not added their details yet.
     for (final s in mine) {
       final me = s.team.where((m) => m.isFounder).firstOrNull;
       if (s.isClosed || me == null || me.hasDetails) continue;

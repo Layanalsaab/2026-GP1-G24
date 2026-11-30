@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from google.cloud.firestore_v1.base_query import FieldFilter
 
 
@@ -43,12 +41,6 @@ class FakeSource:
         self.docs_read += 1
         data = self.docs.get(path)
         return dict(data) if data is not None else None
-
-    def set(self, path: str, data: dict) -> None:
-        self.docs[path] = {**data, "updatedAt": datetime.now(timezone.utc)}
-
-    def delete(self, path: str) -> None:
-        self.docs.pop(path, None)
 
     def merge(self, path: str, data: dict) -> None:
         self.docs.setdefault(path, {}).update(data)

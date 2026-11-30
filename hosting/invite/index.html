@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Join a team on Start.sa</title>
   <style>
-    :root { --green:#1f3f27; --moss:#2f5d3a; --cream:#faf8f4; --ink:#1c1f1d; --grey:#5b625d; }
+    :root { --cream:#faf8f4; --ink:#1c1f1d; --grey:#5b625d; }
     * { box-sizing: border-box; }
     body { margin:0; background:var(--cream); color:var(--ink);
            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -16,7 +16,7 @@
             display:flex; align-items:center; justify-content:center; color:#7a5a12; font-weight:700; font-size:20px; }
     h1 { font-size:21px; margin:0 0 14px; }
     p { font-size:15px; line-height:22px; color:var(--grey); margin:0 0 12px; }
-    /* Shown on Android only (see the script below). */
+    /* Android only: the script adds the .android class. */
     .open { display:none; align-items:center; justify-content:center; width:100%; min-height:56px;
             margin:6px 0 18px; padding:14px 18px; border-radius:14px; background:#1e7a3c; color:#fff;
             font-size:17px; font-weight:700; text-decoration:none; }
@@ -29,11 +29,9 @@
     <div class="logo">S</div>
     <h1 id="title">You’re invited to join a team on Start.sa</h1>
 
-    <!-- Android only: opens THIS invite link in the Start.sa app, addressed to
-         the app by its package name. That works even when Android has not
-         verified the App Link (verification only decides who opens a plain
-         https link, not an intent sent straight to the app). The script below
-         adds the invitation id and a way back to this page. -->
+    <!-- An intent addressed to the app's package opens this link in the app
+         even when Android has not verified the App Link. The script adds the
+         invitation id and the fallback back to this page. -->
     <a id="open" class="open"
        href="intent://startsa-ea49e.web.app/invite#Intent;scheme=https;package=com.example.startsa;end">Open the Start.sa app</a>
 
@@ -41,21 +39,17 @@
   </main>
   <script>
     (function () {
-      // The button is for Android phones. On an iPhone or a computer only the
-      // text shows.
       if (/Android/i.test(navigator.userAgent)) {
         document.documentElement.className += ' android';
       }
       var id = new URLSearchParams(location.search).get('i');
-      // The button opens this same invite link in the app (package
-      // com.example.startsa). If the app is not installed, Chrome comes back
-      // to this page instead of going to the Play Store.
+      // Without the app installed, Chrome comes back to this page instead of
+      // opening the Play Store.
       document.getElementById('open').href =
         'intent://startsa-ea49e.web.app/invite' +
         (id ? '?i=' + encodeURIComponent(id) : '') +
         '#Intent;scheme=https;package=com.example.startsa;' +
         'S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
-      // Somebody with no Start.sa account yet is only told to sign up.
       if (!id) return;
       fetch('https://firestore.googleapis.com/v1/projects/startsa-ea49e/databases/(default)/documents/invitations/' + encodeURIComponent(id))
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -63,8 +57,8 @@
           var f = d && d.fields;
           if (!f) return;
           var newUser = !!(f.newUser && f.newUser.booleanValue);
-          // Invited to take a startup over as its owner: nothing happens
-          // until they accept it in the app.
+          // An owner invitation: taking the startup over waits until they
+          // accept it in the app.
           if (f.role && f.role.stringValue === 'owner') {
             document.title = 'Become the founder of a startup on Start.sa';
             document.getElementById('title').textContent =

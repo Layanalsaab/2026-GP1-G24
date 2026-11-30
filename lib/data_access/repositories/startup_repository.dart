@@ -20,7 +20,7 @@ import 'invitation_repository.dart';
 import 'notice_repository.dart';
 import 'public_profile_repository.dart';
 
-/// Reads and writes the startups collection and the startups' logos in Storage.
+/// Reads and writes the startups collection (logos are stored in the document).
 class StartupRepository {
   StartupRepository({
     AuthService? auth,
@@ -141,7 +141,8 @@ class StartupRepository {
     _refreshMyProfile();
   }
 
-  /// Drops my membership of startup (active or closed): my uid and my card.
+  /// Removes the signed-in user from startup (active or closed): their uid and
+  /// their team card.
   Future<void> _removeMe(Startup startup) async {
     final uid = _founderId;
     final stored = await _stored(startup);
@@ -366,24 +367,20 @@ class StartupRepository {
       founderId: founderId,
       logoData: logoData,
     );
-    try {
-      // Funding ticked: Round 1 opens in the same write.
-      final roundWrites = await _rounds.writesFor(id, toSave, isNew: true);
-      final startupData = {
-        ...toSave.toMap(),
-        StartupFields.createdAt: _firestore.serverTimestamp(),
-        StartupFields.updatedAt: _firestore.serverTimestamp(),
-      };
-      if (roundWrites.isEmpty) {
-        await _firestore.setDocument(_collection, id, startupData);
-      } else {
-        await _firestore.commit([
-          FirestoreWrite.set(_collection, id, startupData),
-          ...roundWrites,
-        ]);
-      }
-    } catch (_) {
-      rethrow;
+    // Funding ticked: Round 1 opens in the same write.
+    final roundWrites = await _rounds.writesFor(id, toSave, isNew: true);
+    final startupData = {
+      ...toSave.toMap(),
+      StartupFields.createdAt: _firestore.serverTimestamp(),
+      StartupFields.updatedAt: _firestore.serverTimestamp(),
+    };
+    if (roundWrites.isEmpty) {
+      await _firestore.setDocument(_collection, id, startupData);
+    } else {
+      await _firestore.commit([
+        FirestoreWrite.set(_collection, id, startupData),
+        ...roundWrites,
+      ]);
     }
     _forYou.refreshProfileText(HomeItemKind.startup, id);
     changes.value++;

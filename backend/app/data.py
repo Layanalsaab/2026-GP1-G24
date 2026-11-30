@@ -21,10 +21,6 @@ class Source(Protocol):
 
     def get(self, path: str) -> dict | None: ...
 
-    def set(self, path: str, data: dict) -> None: ...
-
-    def delete(self, path: str) -> None: ...
-
     def merge(self, path: str, data: dict) -> None: ...
 
     def delete_field(self, path: str, field: str) -> None: ...
@@ -58,14 +54,6 @@ class FirestoreSource:
         snap = self._db.document(path).get()
         return snap.to_dict() if snap.exists else None
 
-    def set(self, path: str, data: dict) -> None:
-        from firebase_admin import firestore
-
-        self._db.document(path).set({**data, "updatedAt": firestore.SERVER_TIMESTAMP})
-
-    def delete(self, path: str) -> None:
-        self._db.document(path).delete()
-
     def merge(self, path: str, data: dict) -> None:
         """Writes only the given fields; field names are taken literally (no dotted paths)."""
         self._db.document(path).set(data, merge=True)
@@ -93,9 +81,8 @@ class UserContext:
     bookmarks: dict[str, datetime]
     dislikes: dict[str, datetime]
     own_startups: dict[str, dict]
-    # An investor's own open tickets, read fresh on every request so a ticket
-    # opened or closed a moment ago counts at once (the shared snapshot keeps
-    # tickets for up to 30 minutes). None: use the snapshot's.
+    # An investor's own open tickets, read on every request because the shared
+    # snapshot can be 30 minutes old. None: use the snapshot's tickets.
     own_tickets: list[dict] | None = None
 
 

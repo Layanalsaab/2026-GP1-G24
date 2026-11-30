@@ -14,7 +14,7 @@ enum AuthFailure {
 
   permissionDenied,
 
-  /// The document or file no longer exists (e.g.
+  /// The document no longer exists.
   notFound,
   unknown,
 }

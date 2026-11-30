@@ -10,7 +10,6 @@ class ManageSettingsTab extends StatelessWidget {
   const ManageSettingsTab({
     super.key,
     required this.role,
-    required this.startupName,
     required this.isPublic,
     required this.onVisibilityChanged,
     this.isClosed = false,
@@ -20,7 +19,6 @@ class ManageSettingsTab extends StatelessWidget {
 
   /// What the user may do here (StartupRole.founder: everything).
   final StartupRole role;
-  final String startupName;
   final bool isPublic;
   final ValueChanged<bool> onVisibilityChanged;
   final bool isClosed;
@@ -77,7 +75,7 @@ class ManageSettingsTab extends StatelessWidget {
         ),
     ];
     if (cards.isEmpty) {
-      // A team member of a closed startup: nothing to change.
+      // Only the owner has settings here.
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
@@ -208,7 +206,7 @@ class ManageLeaveSection extends StatelessWidget {
     if (isClosed) return const SizedBox.shrink();
     final owner = role == StartupRole.founder;
     final cards = <Widget>[
-      if (owner && !isClosed && pendingOwnerEmail != null) ...[
+      if (owner && pendingOwnerEmail != null) ...[
         _SettingCard(
           icon: AppIcons.mail,
           fill: AppColors.moss50,
@@ -228,7 +226,7 @@ class ManageLeaveSection extends StatelessWidget {
           ),
           onTap: onCancelOwnerInvite ?? () {},
         ),
-      ] else if (!isClosed) ...[
+      ] else ...[
         if (owner && expiredOwnerEmail != null)
           ViewOnlyBanner.notice(
             title: FounderToolsStrings.ownerInviteExpiredTitle,

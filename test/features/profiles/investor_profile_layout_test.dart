@@ -140,7 +140,6 @@ void main() {
         expect(find.text('Investment Background'), findsOneWidget);
         expect(find.text('Years of investing'), findsOneWidget);
         expect(find.text('Round Size'), findsNothing);
-        // "Led a round" is no longer shown, even for an old answer.
         expect(find.text('Led a round'), findsNothing);
         expect(find.text('Yes'), findsNothing);
         expect(find.text('Investment Interests'), findsOneWidget);

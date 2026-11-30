@@ -119,9 +119,6 @@ class DiscoveryRepository {
     if (_startups.length != before) changes.value++;
   }
 
-  /// Every loaded public startup / investor (for matching and ranking).
-  List<Startup> get allStartups => List.unmodifiable(_startups);
-
   List<HomeItem> startups({
     Set<String> excludeIds = const {},
     bool includeClosed = false,

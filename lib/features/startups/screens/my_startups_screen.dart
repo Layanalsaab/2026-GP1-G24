@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../../app_constants/founder_tools_strings.dart';
@@ -61,7 +59,7 @@ class _MyStartupsScreenState extends State<MyStartupsScreen> {
       context,
       s,
       role: role,
-      onLeave: () => unawaited(_vm.leave(s.id, alreadyLeft: true)),
+      onLeave: () => _vm.leave(s.id),
     );
     if (mounted) _vm.load();
   }

@@ -9,19 +9,15 @@ import 'arch_background.dart';
 import 'auth_headers.dart';
 
 class HeaderTab {
-  const HeaderTab(this.label, {this.badge});
+  const HeaderTab(this.label);
 
   final String label;
-  final int? badge;
 }
 
 class HeaderAvatarTile extends StatelessWidget {
   const HeaderAvatarTile({
     super.key,
     required this.initials,
-    this.size = 60,
-    this.radius = 17,
-    this.fontSize = 20,
     this.imageUrl,
     this.imageData,
   });
@@ -33,16 +29,13 @@ class HeaderAvatarTile extends StatelessWidget {
   final String? imageData;
 
   final String initials;
-  final double size;
-  final double radius;
-  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
     final initialsText = Text(
       initials,
       style: AppText.sans(
-        size: fontSize,
+        size: 20,
         weight: FontWeight.w700,
         color: AppColors.tagGoldText,
         letterSpacing: 0.2,
@@ -51,14 +44,14 @@ class HeaderAvatarTile extends StatelessWidget {
     final bytes = PictureData.bytes(imageData);
     final hasPicture = bytes != null || (imageUrl ?? '').isNotEmpty;
     return Container(
-      width: size,
-      height: size,
+      width: 60,
+      height: 60,
       alignment: Alignment.center,
       clipBehavior: hasPicture ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(17),
         gradient: LinearGradient(
-          begin: const Alignment(-0.57, -0.82), // 145 degrees
+          begin: const Alignment(-0.57, -0.82), // 145°
           end: const Alignment(0.57, 0.82),
           colors: [AppColors.tileGoldTop, AppColors.tileGoldBottom],
         ),
@@ -66,8 +59,8 @@ class HeaderAvatarTile extends StatelessWidget {
       child: bytes != null
           ? Image.memory(
               bytes,
-              width: size,
-              height: size,
+              width: 60,
+              height: 60,
               fit: BoxFit.cover,
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => initialsText,
@@ -75,8 +68,8 @@ class HeaderAvatarTile extends StatelessWidget {
           : hasPicture
           ? Image.network(
               imageUrl!,
-              width: size,
-              height: size,
+              width: 60,
+              height: 60,
               fit: BoxFit.cover,
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => initialsText,
@@ -176,13 +169,10 @@ class _HeaderTabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badge = tab.badge;
     return Semantics(
       button: true,
       selected: selected,
-      label: badge != null && badge > 0
-          ? '${tab.label}, $badge, tab $position of $count'
-          : '${tab.label}, tab $position of $count',
+      label: '${tab.label}, tab $position of $count',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -209,27 +199,6 @@ class _HeaderTabItem extends StatelessWidget {
                   ),
                 ),
               ),
-              if (badge != null && badge > 0) ...[
-                const SizedBox(width: 5),
-                Container(
-                  constraints: const BoxConstraints(minWidth: 18),
-                  height: 18,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '$badge',
-                    style: AppText.sans(
-                      size: 11,
-                      weight: FontWeight.w700,
-                      color: AppColors.green,
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -360,14 +329,11 @@ class _ScrollTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badge = tab.badge;
     final dur = Motion.dur(context, const Duration(milliseconds: 250));
     return Semantics(
       button: true,
       selected: selected,
-      label: badge != null && badge > 0
-          ? '${tab.label}, $badge, tab $position of $count'
-          : '${tab.label}, tab $position of $count',
+      label: '${tab.label}, tab $position of $count',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -415,27 +381,6 @@ class _ScrollTab extends StatelessWidget {
                       ),
                       child: Text(tab.label, maxLines: 1),
                     ),
-                  if (badge != null && badge > 0) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 18),
-                      height: 18,
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.gold,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '$badge',
-                        style: AppText.sans(
-                          size: 11,
-                          weight: FontWeight.w700,
-                          color: AppColors.green,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -472,11 +417,7 @@ class TabbedHeader extends StatelessWidget {
     required this.onBack,
     this.actions,
     this.avatar,
-    this.pitch,
     this.subline,
-    this.infoLine,
-    this.metaLeft,
-    this.metaRight,
     this.closeIcon = false,
     this.scrollableTabs = false,
     this.equalTabs = false,
@@ -504,16 +445,8 @@ class TabbedHeader extends StatelessWidget {
   /// Leading tile, normally a HeaderAvatarTile.
   final Widget? avatar;
 
-  /// One-liner under the title (14/20 #E4EEE6, profile).
-  final String? pitch;
-
   /// Widget under the title (Manage: live dot + sub-line).
   final Widget? subline;
-
-  /// Sub-line below the block (13 #CFE0D3, margin 12 16 0).
-  final String? infoLine;
-  final Widget? metaLeft;
-  final Widget? metaRight;
 
   /// Show a close icon instead of the back chevron (startup preview).
   final bool closeIcon;
@@ -535,7 +468,6 @@ class TabbedHeader extends StatelessWidget {
         ),
       );
     }
-    final metaStyle = AppText.onGreenMeta;
     return ArchHeaderShell(
       bottomRadius: 0,
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
@@ -546,9 +478,7 @@ class TabbedHeader extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Row(
-              crossAxisAlignment: pitch != null
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 if (avatar != null) ...[avatar!, const SizedBox(width: 14)],
                 Expanded(
@@ -568,9 +498,7 @@ class TabbedHeader extends StatelessWidget {
                         const SizedBox(height: 2),
                       ],
                       HeaderTitle(title, style: AppText.profileHeaderName),
-                      SizedBox(height: pitch != null ? 4 : 6),
-                      if (pitch != null)
-                        Text(pitch!, style: AppText.headerPitch),
+                      const SizedBox(height: 6),
                       ?subline,
                     ],
                   ),
@@ -578,26 +506,6 @@ class TabbedHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (infoLine != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Text(infoLine!, style: metaStyle),
-            ),
-          if (metaLeft != null || metaRight != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: DefaultTextStyle.merge(
-                style: metaStyle,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(child: metaLeft ?? const SizedBox.shrink()),
-                    const SizedBox(width: 8),
-                    ?metaRight,
-                  ],
-                ),
-              ),
-            ),
           const SizedBox(height: 18),
           if (scrollableTabs || equalTabs)
             ScrollableHeaderTabBar(

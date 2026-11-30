@@ -64,7 +64,7 @@ void main() {
     });
 
     test('a person who is no longer on the team is not listed', () async {
-      startups.startups.add(_startup('a')); // stale id: not a member any more
+      startups.startups.add(_startup('a')); // On the profile, not on the team.
       expect(await repo.startupsOf(_person(['a'])), isEmpty);
     });
 

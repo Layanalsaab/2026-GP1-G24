@@ -12,7 +12,6 @@ class NextOwnerPick {
   const NextOwnerPick.invite() : uid = null;
 
   final String? uid;
-  bool get invite => uid == null;
 }
 
 Future<NextOwnerPick?> showNextOwnerSheet(

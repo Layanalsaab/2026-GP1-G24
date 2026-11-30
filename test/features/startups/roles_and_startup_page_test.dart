@@ -76,7 +76,7 @@ void main() {
     AppSession.instance = AppSession();
   });
 
-  group('Part 6 · roles', () {
+  group('roles', () {
     test('the role is read from the startup itself', () {
       final s = PrototypeSeed.rafeeq.copyWith(
         founderId: 'f',
@@ -157,7 +157,6 @@ void main() {
     testWidgets('a member with no associated investors reads the member text', (
       t,
     ) async {
-      DiscoveryRepository.instance = DiscoveryRepository.sample();
       final lonely = PrototypeSeed.rafeeq.copyWith(id: 'no-investors');
       await _pump(
         t,
@@ -166,7 +165,7 @@ void main() {
       expect(find.text('No associated investors yet.'), findsOneWidget);
     });
 
-    testWidgets('the Valuation tile opens Details with Finance open (member)', (
+    testWidgets('the Valuation tile opens Finance and Growth (member)', (
       t,
     ) async {
       await _pump(
@@ -182,12 +181,12 @@ void main() {
     });
   });
 
-  group('Part 7 · startup page', () {
+  group('startup page', () {
     testWidgets('header: one sub-line, six tabs, no description', (t) async {
       AppSession.instance.signIn(_investor);
       await _pump(t, StartupProfileScreen(startup: PrototypeSeed.rafeeq));
       expect(find.text('Rafeeq Health'), findsWidgets);
-      // The one sub-line, with the location pin before the city.
+      // One sub-line, with the location pin before the city.
       expect(
         find.bySemanticsLabel('HealthTech · Pre-seed · Riyadh'),
         findsOneWidget,
@@ -234,7 +233,7 @@ void main() {
       ]) {
         expect(find.text(q), findsOneWidget, reason: q);
       }
-      // (The header's one sub-line has the pin before the city.)
+      // The header sub-line has the pin before the city.
       expect(
         find.bySemanticsLabel('HealthTech · Pre-seed · Riyadh'),
         findsOneWidget,
@@ -332,8 +331,8 @@ void main() {
     });
   });
 
-  group('Part 7 · who sees which startup', () {
-    test('the startups I belong to are in my Hub but not in For You', () {
+  group('who sees which startup', () {
+    test('the user\'s own startups are in the Hub but not in For You', () {
       final naql = PrototypeSeed.naql.id;
       final m = HomeViewModel(role: SessionRole.founder, ownStartupIds: {naql})
         ..setHubSwitch(0);

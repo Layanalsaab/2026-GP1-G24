@@ -5,12 +5,9 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_metrics.dart';
 
 class AuthCard extends StatelessWidget {
-  const AuthCard({super.key, required this.child, this.animate = true});
+  const AuthCard({super.key, required this.child});
 
   final Widget child;
-
-  /// Play the rise on mount (turn off for cards that are re-created often).
-  final bool animate;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +22,6 @@ class AuthCard extends StatelessWidget {
         child: child,
       ),
     );
-    if (!animate) return card;
     return Rise(
       delay: const Duration(milliseconds: 60),
       duration: const Duration(milliseconds: 460),
@@ -35,18 +31,12 @@ class AuthCard extends StatelessWidget {
 }
 
 class OverlapList extends StatelessWidget {
-  const OverlapList({
-    super.key,
-    required this.children,
-    this.gap = 12,
-    this.animate = true,
-  });
+  const OverlapList({super.key, required this.children, this.gap = 12});
 
   static const double overlap = 48;
 
   final List<Widget> children;
   final double gap;
-  final bool animate;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +52,6 @@ class OverlapList extends StatelessWidget {
         ],
       ),
     );
-    if (!animate) return list;
     return Rise(
       delay: const Duration(milliseconds: 60),
       duration: const Duration(milliseconds: 460),

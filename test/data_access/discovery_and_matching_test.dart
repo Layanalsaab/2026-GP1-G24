@@ -34,7 +34,7 @@ void main() {
     test('bookmark keys follow the s-/i-/p- rule', () {
       expect(repo.startups().first.bookmarkKey, 's-mock-rafeeq');
       expect(repo.investors().first.bookmarkKey, 'i-ahmad');
-      // There are no support channels yet.
+      // The Hub lists no support programs.
       expect(repo.programs(), isEmpty);
     });
   });
@@ -42,11 +42,11 @@ void main() {
   test('bookmarks toggle and clear', () {
     final repo = BookmarkRepository();
     expect(repo.toggle('s-x'), isTrue);
-    expect(repo.count, 1);
+    expect(repo.keys.value, {'s-x'});
     expect(repo.toggle('s-x'), isFalse);
     repo.toggle('i-y');
     repo.clear();
-    expect(repo.count, 0);
+    expect(repo.keys.value, isEmpty);
   });
 
   group('from the database', () {
@@ -69,7 +69,7 @@ void main() {
       expect(p.hopeToGain, 'Strong teams');
       expect(p.profileBio, 'Backs early-stage founders.');
       expect(InvestorProfile.fromMap('d2', {'city': 'Riyadh'}), isNull);
-      expect(p.stageRange, 'Seed');
+      expect(p.stages, ['Seed']);
     });
 
     test('a repository that was never loaded lists nobody', () {

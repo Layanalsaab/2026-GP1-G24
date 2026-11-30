@@ -4,7 +4,7 @@ import '../../../app_constants/founder_tools_strings.dart';
 import '../../startups/widgets/founder_ui.dart';
 import '../../startups/widgets/manage_card.dart';
 
-/// The investment requests of an open round (front end only).
+/// The investment requests of an open round (UI only: empty state, no data).
 class RequestsTab extends StatelessWidget {
   const RequestsTab({super.key});
 

@@ -14,7 +14,6 @@ class HomeSearchBar extends StatelessWidget {
     required this.controller,
     required this.onFilterTap,
     this.onChanged,
-    this.onSubmitted,
     this.activeCount = 0,
     this.onSortTap,
     this.sortActive = false,
@@ -25,7 +24,6 @@ class HomeSearchBar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onFilterTap;
   final ValueChanged<String>? onChanged;
-  final ValueChanged<String>? onSubmitted;
 
   /// Number of active filters (badge + active fill).
   final int activeCount;
@@ -57,7 +55,6 @@ class HomeSearchBar extends StatelessWidget {
               child: TextField(
                 controller: controller,
                 onChanged: onChanged,
-                onSubmitted: onSubmitted,
                 inputFormatters: const [NoEmojiFormatter()],
                 textInputAction: TextInputAction.search,
                 cursorColor: AppColors.mossText,

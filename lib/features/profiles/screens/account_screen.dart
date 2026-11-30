@@ -18,12 +18,10 @@ import '../../startups/widgets/role_tag.dart';
 import '../../../shared_ui/icons/app_icons.dart';
 import '../../../shared_ui/navigation/app_route.dart';
 import '../../../shared_ui/theme/app_colors.dart';
-import '../../../shared_ui/widgets/cards/avatars.dart';
 import '../widgets/contact_section.dart';
 import '../../../shared_ui/widgets/cards/home_card.dart';
 import '../../../shared_ui/widgets/cards/profile_blocks.dart';
 import '../../../shared_ui/widgets/headers/profile_banner.dart';
-import '../../startup_profile/screens/startup_profile_screen.dart';
 import '../../startups/screens/manage_startup_screen.dart';
 import '../../startups/screens/startup_steps_screen.dart';
 import '../view_models/account_view_model.dart';
@@ -156,7 +154,7 @@ class _OwnProfileScreenState extends State<OwnProfileScreen> {
       context,
       entry.startup,
       role: entry.role,
-      onLeave: () => unawaited(_vm.leave(entry.startup.id, alreadyLeft: true)),
+      onLeave: () => _vm.leave(entry.startup.id),
     );
     if (mounted) await _vm.refreshStartups();
   }
@@ -257,35 +255,6 @@ class _OwnProfileScreenState extends State<OwnProfileScreen> {
                             ),
                           ),
                         if (_vm.isFounder) _myStartups(context),
-                        if (_vm.associations.isNotEmpty)
-                          ProfileSection(
-                            title: ProfileStrings.associations,
-                            delay: stagger(),
-                            child: Column(
-                              children: [
-                                for (
-                                  var i = 0;
-                                  i < _vm.associations.length;
-                                  i++
-                                )
-                                  ListRow(
-                                    showDivider: i > 0,
-                                    leading: HueAvatar(
-                                      name: _vm.associations[i].name,
-                                      size: 44,
-                                      imageData: _vm.associations[i].logoData,
-                                    ),
-                                    title: _vm.associations[i].name,
-                                    subtitle: _vm.associations[i].sectorLabel,
-                                    city: _vm.associations[i].location.label,
-                                    onTap: () => StartupProfileScreen.open(
-                                      context,
-                                      startup: _vm.associations[i],
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
                       ],
                     ),
                 ],
