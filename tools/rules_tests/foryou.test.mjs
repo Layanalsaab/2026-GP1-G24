@@ -1,6 +1,6 @@
 // Security-rules tests for For You: `users/{uid}/notInterested` (owner only) and
 // `vectorChunks` (no client access; the server uses the Admin SDK).
-// Run with the Firestore emulator; see README.md.
+// Run with the Firestore emulator.
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { setDoc, getDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
 import fs from 'fs';

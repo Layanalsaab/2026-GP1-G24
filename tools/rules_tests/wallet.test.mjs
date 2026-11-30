@@ -1,5 +1,5 @@
 // Security-rules tests for the Investment Wallet: `tickets` (run with the
-// Firestore emulator; see README.md).
+// Firestore emulator).
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   setDoc, getDoc, getDocs, updateDoc, deleteDoc, doc, collection, query, where,
