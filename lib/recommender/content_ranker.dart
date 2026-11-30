@@ -323,21 +323,22 @@ List<MatchRow> profileRows(MatchInvestor i, MatchStartup s) {
         fits: ticketFits(i, s)!,
         note: '${_sar(s.remaining)} left in your round',
       ),
-    if (roundSizeFits(i, s) != null)
+    if (usualAmountFits(i, s) != null)
       MatchRow(
-        'Round size',
+        'Usually invests',
         [
-          if (i.roundSizeMin != null) _sar(i.roundSizeMin!),
+          _sar(i.roundSizeMin!),
           if (i.roundSizeMax != null) _sar(i.roundSizeMax!),
         ].join('–'),
-        fits: roundSizeFits(i, s)!,
-        note: 'your round is ${_sar(s.fundingRequirement!)}',
+        fits: usualAmountFits(i, s)!,
+        note: '${_sar(s.remaining)} left in your round',
       ),
   ];
 }
 
 /// Higher first, ignoring differences below 1e-9.
-int _higher(double a, double b) => (b * 1e9).round().compareTo((a * 1e9).round());
+int _higher(double a, double b) =>
+    (b * 1e9).round().compareTo((a * 1e9).round());
 
 int _byScore(MatchResult a, MatchResult b) => _higher(a.score, b.score);
 
@@ -366,8 +367,14 @@ bool _betterTicket(MatchResult m, MatchResult best) {
 
 /// Exact matches first, then close ones, each sorted.
 List<MatchResult> _ordered(List<MatchResult> all) {
-  final exact = [for (final m in all) if (!m.close) m]..sort(_compare);
-  final close = [for (final m in all) if (m.close) m]..sort(_compare);
+  final exact = [
+    for (final m in all)
+      if (!m.close) m,
+  ]..sort(_compare);
+  final close = [
+    for (final m in all)
+      if (m.close) m,
+  ]..sort(_compare);
   return [...exact, ...close];
 }
 
@@ -396,9 +403,7 @@ List<MatchResult> matchesForTicket(
   List<MatchStartup> startups, {
   int? limit,
 }) {
-  final all = [
-    for (final s in startups) ?matchTicket(ticket, models, s),
-  ];
+  final all = [for (final s in startups) ?matchTicket(ticket, models, s)];
   final out = _ordered(all);
   return limit == null ? out : out.take(limit).toList();
 }
@@ -461,9 +466,13 @@ List<MatchResult> matchesForStartup(
   final byTicket = _ordered(viaTicket);
   final byProfile = _ordered(viaProfile);
   return [
-    for (final m in byTicket) if (!m.close) m,
-    for (final m in byProfile) if (!m.close) m,
-    for (final m in byTicket) if (m.close) m,
-    for (final m in byProfile) if (m.close) m,
+    for (final m in byTicket)
+      if (!m.close) m,
+    for (final m in byProfile)
+      if (!m.close) m,
+    for (final m in byTicket)
+      if (m.close) m,
+    for (final m in byProfile)
+      if (m.close) m,
   ].take(limit).toList();
 }

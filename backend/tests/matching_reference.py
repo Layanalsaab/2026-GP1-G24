@@ -210,7 +210,8 @@ class Ticket:
 
 
 def ticket_fits(i: Investor, s: Startup) -> bool | None:
-    if not s.is_raising:
+    """Old accounts only (no usual amount): the band's minimum against what is left."""
+    if not s.is_raising or i.round_size_min is not None:
         return None
     lo = TICKET_MIN.get(i.ticket_size or "")
     if lo is None:
@@ -218,12 +219,11 @@ def ticket_fits(i: Investor, s: Startup) -> bool | None:
     return lo <= s.remaining
 
 
-def round_size_fits(i: Investor, s: Startup) -> bool | None:
-    lo, hi = i.round_size_min, i.round_size_max
-    if not s.is_raising or (lo is None and hi is None):
+def usual_amount_fits(i: Investor, s: Startup) -> bool | None:
+    """"How much do you usually invest in one startup?": the minimum against what is left."""
+    if not s.is_raising or i.round_size_min is None:
         return None
-    size = s.funding_requirement
-    return (lo is None or size >= lo) and (hi is None or size <= hi)
+    return i.round_size_min <= s.remaining
 
 
 def shares_other_sector(i: Investor, s: Startup) -> bool:
@@ -238,8 +238,8 @@ def failed_filters(i: Investor, s: Startup) -> list[str]:
         failed.append("stage")
     if ticket_fits(i, s) is False:
         failed.append("ticket")
-    if round_size_fits(i, s) is False:
-        failed.append("round size")
+    if usual_amount_fits(i, s) is False:
+        failed.append("usual amount")
     return failed
 
 
