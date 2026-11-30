@@ -249,7 +249,11 @@ bool sharesOtherSector(MatchInvestor investor, MatchStartup startup) =>
 
 /// The hard filters a pair fails; empty = the pair can match.
 List<String> failedFilters(MatchInvestor investor, MatchStartup startup) => [
-  if (!investor.sectors.contains(startup.sector)) 'sector',
+  // Any of the startup's sectors counts: the main one is only the first the
+  // founder tapped.
+  if (!investor.sectors.contains(startup.sector) &&
+      !sharesOtherSector(investor, startup))
+    'sector',
   if (!investor.stages.contains(startup.stage)) 'stage',
   if (ticketFits(investor, startup) == false) 'ticket',
   if (usualAmountFits(investor, startup) == false) 'usual amount',
@@ -281,7 +285,9 @@ bool ticketAmountFits(MatchTicket ticket, MatchStartup startup) =>
 
 /// The ticket filters a pair fails; empty = an exact match.
 List<String> failedTicketFilters(MatchTicket ticket, MatchStartup startup) => [
-  if (!ticketSectorFits(ticket, startup)) 'sector',
+  if (!ticketSectorFits(ticket, startup) &&
+      !ticketSharesOtherSector(ticket, startup))
+    'sector',
   if (!ticket.stages.contains(startup.stage)) 'stage',
   if (!ticketAmountFits(ticket, startup)) 'amount',
 ];

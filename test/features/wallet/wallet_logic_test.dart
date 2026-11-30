@@ -178,7 +178,7 @@ void main() {
     test('same sector and stage, minimum within what is left', () {
       final m = matches(ticket(), [rafeeq]).single;
       expect(m.remaining, 500000);
-      expect(m.percent, 94);
+      expect(m.percent, 100); // covering part of the round does not lower it
       expect(m.close, isFalse);
     });
 
@@ -188,7 +188,7 @@ void main() {
         [rafeeq],
         models: const ['Business-to-Business (B2B)'],
       ).single;
-      expect(m.percent, 77); // Rafeeq is B2C: 0.41 + 0.29 + 0.12 * 0.6
+      expect(m.percent, 80); // Rafeeq is B2C: (0.41 + 0.29) / 0.88
     });
 
     test('close: only the sector or only the stage differs', () {
