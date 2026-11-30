@@ -252,6 +252,25 @@ void main() {
       await t.pump(HomeCard.notInterestedPause);
       expect(taps, hasLength(1));
     });
+
+    testWidgets('a card that stays is ready for another tap', (t) async {
+      final taps = await pumpCard(t);
+      await t.tap(find.bySemanticsLabel('Not interested'));
+      await t.pump();
+      await t.pump(HomeCard.notInterestedPause);
+      expect(taps, hasLength(1));
+
+      // Longer than a leaving card takes to go.
+      await t.pump(const Duration(milliseconds: 500));
+      expect(icon(AppIcons.thumbDown), findsOneWidget);
+      expect(icon(AppIcons.thumbDownFill), findsNothing);
+
+      await t.tap(find.bySemanticsLabel('Not interested'));
+      await t.pump();
+      await t.pump(HomeCard.notInterestedPause);
+      expect(taps, hasLength(2));
+      await t.pump(const Duration(milliseconds: 500));
+    });
   });
 
   testWidgets('tapping it hides the card and Undo brings it back', (t) async {
@@ -333,5 +352,97 @@ void main() {
     expect(find.byType(WelcomeScreen), findsOneWidget);
     expect(find.text('We’ll show fewer startups like this'), findsNothing);
     await t.pump(const Duration(seconds: 3));
+  });
+
+  group('the list closes the gap smoothly', () {
+    Finder icon(String path) =>
+        find.byWidgetPredicate((w) => w is AppIcon && w.path == path);
+
+    /// How visible a card is: its fades multiplied (1 = fully shown).
+    double shown(WidgetTester t, String name) {
+      var o = 1.0;
+      final fades = find.ancestor(
+        of: find.text(name),
+        matching: find.byWidgetPredicate(
+          (w) => w is Opacity || w is FadeTransition,
+        ),
+      );
+      for (final w in t.widgetList(fades)) {
+        o *= w is Opacity ? w.opacity : (w as FadeTransition).opacity.value;
+      }
+      return o;
+    }
+
+    double top(WidgetTester t, String name) => t.getTopLeft(find.text(name)).dy;
+
+    Future<void> hideSecond(WidgetTester t) async {
+      await t.tap(find.bySemanticsLabel('Not interested').at(1));
+      await t.pump();
+      await t.pump(HomeCard.notInterestedPause);
+    }
+
+    testWidgets('after a hide the other cards stay on screen, and the next '
+        'card slides up into the gap', (t) async {
+      final vm = await pumpForYou(t, ['a', 'b', 'c']);
+      final bTop = top(t, 'Startup b');
+      final cTop = top(t, 'Startup c');
+
+      await hideSecond(t);
+      expect(ids(vm), ['a', 'c']);
+      await t.pump();
+      expect(shown(t, 'Startup a'), 1, reason: 'no fade-in replay');
+      expect(shown(t, 'Startup c'), 1, reason: 'no fade-in replay');
+      expect(
+        find.text('Startup b'),
+        findsOneWidget,
+        reason: 'the hidden card shrinks away, it does not vanish',
+      );
+
+      await t.pump(const Duration(milliseconds: 110));
+      expect(top(t, 'Startup c'), lessThan(cTop));
+      expect(top(t, 'Startup c'), greaterThan(bTop));
+
+      await t.pumpAndSettle();
+      expect(find.text('Startup b'), findsNothing);
+      expect(top(t, 'Startup c'), moreOrLessEquals(bTop, epsilon: 0.5));
+    });
+
+    testWidgets('the thumb stays gold while its card leaves', (t) async {
+      await pumpForYou(t, ['a', 'b', 'c']);
+      await hideSecond(t);
+      await t.pump(const Duration(milliseconds: 60));
+      expect(icon(AppIcons.thumbDownFill), findsOneWidget);
+      expect(
+        t.widget<AppIcon>(icon(AppIcons.thumbDownFill)).color,
+        AppColors.bookmarkOn,
+      );
+      await t.pumpAndSettle();
+      expect(icon(AppIcons.thumbDownFill), findsNothing);
+    });
+
+    testWidgets('Undo slides the card back into its place without replaying '
+        'the others', (t) async {
+      final vm = await pumpForYou(t, ['a', 'b', 'c']);
+      final bTop = top(t, 'Startup b');
+      final cTop = top(t, 'Startup c');
+      await hideSecond(t);
+      await t.pumpAndSettle();
+
+      await t.tap(find.text('Undo'));
+      await t.pump();
+      expect(ids(vm), ['a', 'b', 'c']);
+      await t.pump();
+      expect(shown(t, 'Startup a'), 1, reason: 'no fade-in replay');
+      expect(shown(t, 'Startup c'), 1, reason: 'no fade-in replay');
+
+      await t.pump(const Duration(milliseconds: 110));
+      expect(top(t, 'Startup c'), greaterThan(bTop));
+      expect(top(t, 'Startup c'), lessThan(cTop));
+
+      await t.pumpAndSettle();
+      expect(top(t, 'Startup b'), moreOrLessEquals(bTop, epsilon: 0.5));
+      expect(top(t, 'Startup c'), moreOrLessEquals(cTop, epsilon: 0.5));
+      expect(shown(t, 'Startup b'), 1);
+    });
   });
 }
