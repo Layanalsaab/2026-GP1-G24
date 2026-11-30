@@ -5,17 +5,16 @@ import 'dart:math' as math;
 
 import 'knowledge_filter.dart';
 
+/// Sector, stage and commerce model. How much of the round a ticket covers is
+/// shown in the rows but not scored: rounds normally have several investors.
 const Map<String, double> weights = {
   'sector': 0.41,
   'stage': 0.29,
   'model': 0.18,
-  'fit': 0.12,
 };
 
 /// How many investors a round's Matches can hold (the screen shows fewer).
 const int topN = 20;
-
-const double otherSectorFactor = 0.5;
 
 final Map<String, String> _stageLabel = {
   for (final e in stageValue.entries) e.value: e.key,
@@ -95,12 +94,10 @@ double? _overlap(Set<String> chosen, String? value) {
   return chosen.contains(value) ? 1.0 : 0.0;
 }
 
-/// Met (1), partly met through another sector (0.5) or not met (0).
+/// Met (1) when any of the startup's sectors is picked, otherwise 0.
 double? _sector(int picks, bool main, bool other, MatchStartup s) {
   if (picks == 0 || s.sector == null || s.sector!.isEmpty) return null;
-  if (main) return 1;
-  if (other) return otherSectorFactor;
-  return 0;
+  return main || other ? 1 : 0;
 }
 
 /// Per-part overlaps of a profile; null = blank, skipped by weightedScore.
@@ -128,7 +125,6 @@ Map<String, double?> ticketScoreParts(
   ),
   'stage': _overlap(t.stages, s.stage),
   'model': _overlap(models, s.commerceModel),
-  'fit': roundFit(t, s),
 };
 
 double? roundFit(MatchTicket t, MatchStartup s) {
@@ -323,29 +319,29 @@ List<MatchRow> profileRows(MatchInvestor i, MatchStartup s) {
         fits: ticketFits(i, s)!,
         note: '${_sar(s.remaining)} left in your round',
       ),
-    if (roundSizeFits(i, s) != null)
+    if (usualAmountFits(i, s) != null)
       MatchRow(
-        'Round size',
+        'Usually invests',
         [
-          if (i.roundSizeMin != null) _sar(i.roundSizeMin!),
+          _sar(i.roundSizeMin!),
           if (i.roundSizeMax != null) _sar(i.roundSizeMax!),
         ].join('–'),
-        fits: roundSizeFits(i, s)!,
-        note: 'your round is ${_sar(s.fundingRequirement!)}',
+        fits: usualAmountFits(i, s)!,
+        note: '${_sar(s.remaining)} left in your round',
       ),
   ];
 }
 
 /// Higher first, ignoring differences below 1e-9.
-int _higher(double a, double b) => (b * 1e9).round().compareTo((a * 1e9).round());
+int _higher(double a, double b) =>
+    (b * 1e9).round().compareTo((a * 1e9).round());
 
 int _byScore(MatchResult a, MatchResult b) => _higher(a.score, b.score);
 
-/// Equal scores: round fit, then fewer picks, then name and id.
+/// Equal scores: fewer picks (the more focused investor), then name and id.
 int _compare(MatchResult a, MatchResult b) {
   for (final c in [
     _byScore(a, b),
-    _higher(a.fit ?? 0, b.fit ?? 0),
     a.picks.compareTo(b.picks),
     a.name.toLowerCase().compareTo(b.name.toLowerCase()),
   ]) {
@@ -366,8 +362,14 @@ bool _betterTicket(MatchResult m, MatchResult best) {
 
 /// Exact matches first, then close ones, each sorted.
 List<MatchResult> _ordered(List<MatchResult> all) {
-  final exact = [for (final m in all) if (!m.close) m]..sort(_compare);
-  final close = [for (final m in all) if (m.close) m]..sort(_compare);
+  final exact = [
+    for (final m in all)
+      if (!m.close) m,
+  ]..sort(_compare);
+  final close = [
+    for (final m in all)
+      if (m.close) m,
+  ]..sort(_compare);
   return [...exact, ...close];
 }
 
@@ -396,9 +398,7 @@ List<MatchResult> matchesForTicket(
   List<MatchStartup> startups, {
   int? limit,
 }) {
-  final all = [
-    for (final s in startups) ?matchTicket(ticket, models, s),
-  ];
+  final all = [for (final s in startups) ?matchTicket(ticket, models, s)];
   final out = _ordered(all);
   return limit == null ? out : out.take(limit).toList();
 }
@@ -461,9 +461,13 @@ List<MatchResult> matchesForStartup(
   final byTicket = _ordered(viaTicket);
   final byProfile = _ordered(viaProfile);
   return [
-    for (final m in byTicket) if (!m.close) m,
-    for (final m in byProfile) if (!m.close) m,
-    for (final m in byTicket) if (m.close) m,
-    for (final m in byProfile) if (m.close) m,
+    for (final m in byTicket)
+      if (!m.close) m,
+    for (final m in byProfile)
+      if (!m.close) m,
+    for (final m in byTicket)
+      if (m.close) m,
+    for (final m in byProfile)
+      if (m.close) m,
   ].take(limit).toList();
 }

@@ -19,6 +19,12 @@ class HomeStrings {
   static const forYouInfoFounder =
       'Based on your startup’s sector, stage, commerce model, what you are raising and investors’ open tickets. The more investors you bookmark, the more it follows your taste.';
   static const newestStartups = 'Newest startups';
+  static const noForYouStartupsTitle = 'No startups to suggest right now';
+  static const noForYouStartupsMessage =
+      'None of the startups raising money right now fit your amounts. Check back soon, or add a ticket in Wallet.';
+  static const noForYouInvestorsTitle = 'No investors to suggest right now';
+  static const noForYouInvestorsMessage =
+      'No investors fit your startup right now. Check back soon.';
   static const noNewStartupsTitle = 'No new startups';
   static const noNewStartupsMessage =
       'No startups joined in this time range. Try a longer one.';

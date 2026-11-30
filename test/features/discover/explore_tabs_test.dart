@@ -162,6 +162,33 @@ void main() {
     );
   });
 
+  testWidgets('For You with nothing to suggest shows a message, not a blank', (
+    t,
+  ) async {
+    await pump(t, tab: 2); // no startups at all
+    expect(find.text('Recommended startups for you'), findsOneWidget);
+    expect(find.byType(HomeCard), findsNothing);
+    expect(find.text('No startups to suggest right now'), findsOneWidget);
+    expect(
+      find.text(
+        'None of the startups raising money right now fit your amounts. Check back soon, or add a ticket in Wallet.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('For You (founder) with nothing to suggest shows a message', (
+    t,
+  ) async {
+    await pump(t, role: SessionRole.founder, tab: 2); // no investors at all
+    expect(find.byType(HomeCard), findsNothing);
+    expect(find.text('No investors to suggest right now'), findsOneWidget);
+    expect(
+      find.text('No investors fit your startup right now. Check back soon.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('For You (founder): investors, with their own (i) text', (
     t,
   ) async {
