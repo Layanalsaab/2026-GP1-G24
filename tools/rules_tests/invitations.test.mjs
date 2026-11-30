@@ -1,5 +1,4 @@
-// Security-rules tests for team invitations (run with the Firestore emulator;
-// see README.md).
+// Security-rules tests for team invitations (run with the Firestore emulator).
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   setDoc, getDoc, getDocs, updateDoc, deleteDoc, doc, collection, query, where,

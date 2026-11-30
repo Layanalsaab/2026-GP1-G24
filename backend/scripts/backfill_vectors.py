@@ -1,7 +1,7 @@
 """Encode every public startup and every investor that has no up-to-date text vector, and remove
 the vectors of profiles that are gone (deleted, made private, or with no text left).
 
-Run once after setting FIREBASE_SERVICE_ACCOUNT_JSON (see README); safe to run again:
+Run once after setting FIREBASE_SERVICE_ACCOUNT_JSON; safe to run again:
     .venv/bin/python -m scripts.backfill_vectors
 """
 

@@ -10,7 +10,7 @@
  *   4. replies { ok: true } or { ok: false, error: "..." }.
  *
  * No password is stored anywhere: the script runs under the Google account
- * that deploys it. See README.md for the deployment steps.
+ * that deploys it.
  */
 
 const PROJECT_ID = 'startsa-ea49e';
