@@ -90,19 +90,34 @@ class ExploreScreen extends StatelessWidget {
     ];
   }
 
-  /// For You: the recommended list only.
+  /// For You: the recommended list only. When nothing fits (for example
+  /// every raising startup needs less than the investor's smallest amount),
+  /// a message says so instead of leaving the space blank.
   List<HomeSlot> _forYou(BuildContext context, HomeViewModel vm) => [
     _heading(
       _InfoHeading(title: vm.recommendedTitle, info: vm.recommendedInfo),
       bottom: 0,
     ),
-    cardsSlot(
-      vm.recommended,
-      showMatch: true,
-      scope: vm.paneKey,
-      onNotInterested: (item) => _hide(context, vm, item),
-      smoothHides: true,
-    ),
+    if (vm.recommended.isEmpty && !vm.isLoadingDirectory)
+      HomeSlot(
+        EmptyState(
+          title: vm.isFounder
+              ? HomeStrings.noForYouInvestorsTitle
+              : HomeStrings.noForYouStartupsTitle,
+          message: vm.isFounder
+              ? HomeStrings.noForYouInvestorsMessage
+              : HomeStrings.noForYouStartupsMessage,
+          icon: AppIcons.target,
+        ),
+      )
+    else
+      cardsSlot(
+        vm.recommended,
+        showMatch: true,
+        scope: vm.paneKey,
+        onNotInterested: (item) => _hide(context, vm, item),
+        smoothHides: true,
+      ),
   ];
 
   /// The 👎: once its pop is over the card leaves For You, and the message
