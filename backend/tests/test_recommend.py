@@ -293,3 +293,24 @@ def test_a_broad_investor_keeps_its_place_on_a_founders_list():
     ctx = UserContext("f1", "founder", {"role": "founder"}, {}, {}, own)
     picks = for_you(ctx, snap(investors=investors), NOW)
     assert picks[0].id == "broad"  # the best match: its other sectors are only what it also accepts
+
+
+def test_a_founders_bookmarked_investor_counts_by_its_main_sector_in_the_mix():
+    # A Fintech founder bookmarks an investor whose sectors are HealthTech (main) and EdTech.
+    # Like a bookmarked startup on the investor side, only the main sector joins the sector mix,
+    # so a HealthTech investor (not an EdTech one, not another Fintech one) takes place 2.
+    def inv(name, sector):
+        return {"fullName": name, "preferredSectors": [sector], "preferredStages": ["Seed"],
+                "preferredCommerceModels": ["B2B"]}
+    investors = {
+        "f1": inv("Fin One", "Fintech"), "f2": inv("Fin Two", "Fintech"), "f3": inv("Fin Three", "Fintech"),
+        "health": inv("Health", "HealthTech"), "edu": inv("Aa Edu", "EdTech"),
+        "b": {"fullName": "Bookmarked", "preferredSectors": ["HealthTech", "EdTech"],
+              "preferredStages": ["Seed"], "preferredCommerceModels": ["B2B"]},
+    }
+    own = {"mine": startup("Payly", "fintech", "seed", founderId="f1")}
+    ctx = UserContext("f1", "founder", {"role": "founder"}, {"i-b": NOW}, {}, own)
+    picks = [p.id for p in for_you(ctx, snap(investors=investors), NOW)]
+    assert "b" not in picks
+    assert picks[0].startswith("f") and picks[1] == "health"
+    assert picks.index("health") < picks.index("edu")
