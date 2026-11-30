@@ -6,6 +6,13 @@ Start.sa is an Android app, built with Flutter and Firebase, that brings Saudi s
 
 A graduation project for IT 496 at King Saud University (Fall 2026).
 
+## Technologies
+
+- **Language and framework:** Dart, Flutter (Android)
+- **Backend:** Firebase Authentication, Cloud Firestore, Firebase Hosting
+- **Invitation emails:** Google Apps Script
+- **For You server:** Python 3.12, FastAPI, scikit-learn, FastEmbed (all-MiniLM-L6-v2), hosted on Render
+
 ## Features
 
 **For founders**
@@ -34,25 +41,4 @@ git clone https://github.com/Layanalsaab/2026-GP1-G24.git
 cd 2026-GP1-G24
 flutter pub get
 flutter run
-```
-
-## For You server (optional)
-
-The app uses the deployed server. To run it locally, you need Python 3.12 and the Firebase service-account key, which is not stored in the repository.
-
-```bash
-cd backend
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt -c constraints.txt
-export FIREBASE_SERVICE_ACCOUNT_JSON="$(cat /path/to/service-account.json)"
-.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Then run the app with `flutter run --dart-define=FOR_YOU_API_URL=http://10.0.2.2:8000`.
-
-## Tests
-
-```bash
-flutter test
-cd backend && .venv/bin/pytest
 ```
