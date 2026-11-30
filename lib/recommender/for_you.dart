@@ -38,7 +38,6 @@ const double ticketStrength = 1.5;
 const double dislikeWeight = 0.2;
 
 const double ticketFitBonus = 0.3;
-const double ticketAmountBonus = 0.1;
 
 /// Slots at the end of the list kept for items unlike the rest.
 const int exploreSlots = 2;
@@ -434,59 +433,53 @@ List<Pick<T>> recommendBest<T>(
   return [for (final e in picked) Pick(e.c.item, e.score)];
 }
 
-bool _inRange(InvestmentTicket t, int amount) =>
-    amount >= t.amountMin && amount <= t.amountMax;
-
-/// The amount a startup is raising (its open round), or null when it isn't.
-int? _raising(Startup s) {
-  final need = s.fundingRequirement ?? 0;
-  return s.seeksFunding && need > 0 ? need : null;
+/// What the open round still needs (SAR): 0 when funding isn't ticked or the
+/// startup is closed.
+int remainingOf(Startup s) {
+  if (s.isClosed || !s.seeksFunding) return 0;
+  final left = (s.fundingRequirement ?? 0) - (s.raisedInRound ?? 0);
+  return left > 0 ? left : 0;
 }
 
+/// Open, funding ticked and money still needed: only these can take an
+/// investment, so only these are shown to investors.
+bool isRaising(Startup s) => remainingOf(s) > 0;
+
+bool _ticketAmountFits(InvestmentTicket t, int need) => t.amountMin <= need;
+
+/// Fits one open ticket on all three: its minimum fits what is left, any of
+/// the startup's sectors is one of the ticket's, and the stage is one of the
+/// ticket's.
 bool ticketFits(Startup s, Iterable<InvestmentTicket> tickets) {
-  final need = _raising(s);
-  if (need == null) return false;
+  final need = remainingOf(s);
+  if (need <= 0) return false;
   final sectors = {s.sector.label, s.sectorLabel, ...s.sectorLabels};
   final stages = {s.stage.label, s.stageLabel};
   return tickets.any(
     (t) =>
-        _inRange(t, need) &&
+        _ticketAmountFits(t, need) &&
         (t.sectors.isEmpty || t.sectors.any(sectors.contains)) &&
         (t.stages.isEmpty || t.stages.any(stages.contains)),
   );
 }
 
-double ticketBonus(Startup s, Iterable<InvestmentTicket> tickets) {
-  final need = _raising(s);
-  if (need == null || tickets.isEmpty) return 0;
-  if (ticketFits(s, tickets)) return ticketFitBonus;
-  return tickets.any((t) => _inRange(t, need)) ? ticketAmountBonus : 0;
-}
+double ticketBonus(Startup s, Iterable<InvestmentTicket> tickets) =>
+    ticketFits(s, tickets) ? ticketFitBonus : 0;
 
+/// The money check. Open tickets are the investor's current amounts and
+/// replace the sign-up answer; otherwise the sign-up minimum ("How much do you
+/// usually invest in one startup?", or the old band's minimum) must fit into
+/// what the round still needs. The maximum is never checked.
 bool amountFits(
   Startup s, {
   Iterable<InvestmentTicket> tickets = const [],
   String? ticketBand,
   int? roundMin,
-  int? roundMax,
-}) =>
-    sizesFit(
-      s,
-      ticketBand: ticketBand,
-      roundMin: roundMin,
-      roundMax: roundMax,
-    ) ||
-    ticketFits(s, tickets);
-
-/// The onboarding amount check of the matching.
-bool sizesFit(Startup s, {String? ticketBand, int? roundMin, int? roundMax}) {
-  final need = s.fundingRequirement ?? 0;
-  if (!s.seeksFunding || need <= 0) return true;
-  final min = ticketMin[ticketBand ?? ''];
-  if (min != null && min > need) return false;
-  if (roundMin != null && need < roundMin) return false;
-  if (roundMax != null && need > roundMax) return false;
-  return true;
+}) {
+  final need = remainingOf(s);
+  if (tickets.isNotEmpty) return tickets.any((t) => _ticketAmountFits(t, need));
+  final minimum = roundMin ?? ticketMin[ticketBand ?? ''];
+  return minimum == null || minimum <= need;
 }
 
 Vec _average(List<Vec> all) {

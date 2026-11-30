@@ -231,6 +231,7 @@ class DiscoveryRepository {
     final candidates = <Candidate<Startup>>[
       for (final s in _startups)
         if (s.isListed &&
+            isRaising(s) &&
             !excludeIds.contains(s.id) &&
             !bookmarks.containsKey('s-${s.id}') &&
             !notInterested.containsKey('s-${s.id}') &&
@@ -239,7 +240,6 @@ class DiscoveryRepository {
               tickets: tickets,
               ticketBand: criteria?.ticketBand,
               roundMin: criteria?.roundMin,
-              roundMax: criteria?.roundMax,
             ))
           Candidate(
             s,
@@ -254,7 +254,11 @@ class DiscoveryRepository {
       candidates,
       bonus: (c, _) => ticketBonus(c.item, tickets),
     );
-    if (picks.isEmpty) return startups(excludeIds: excludeIds).take(3).toList();
+    // Nothing scored: offer the first few startups that still follow the
+    // rules (raising, money fits), or nothing.
+    if (picks.isEmpty) {
+      return [for (final c in candidates.take(3)) HomeItem.fromStartup(c.item)];
+    }
     return [for (final p in picks) HomeItem.fromStartup(p.item)];
   }
 
@@ -299,23 +303,40 @@ class DiscoveryRepository {
             i.sectors.isEmpty ? null : sectorValue[i.sectors.first],
           ),
     ];
+    // A startup that isn't raising has nothing to invest in now: no money
+    // check and no ticket bonus for it.
+    bool allows(Candidate<InvestorProfile> c, int t) =>
+        !isRaising(own[t]) ||
+        amountFits(
+          own[t],
+          tickets: tickets[c.item.id] ?? const [],
+          ticketBand: c.item.ticketBand,
+          roundMin: c.item.roundMin,
+        );
     final picks = recommendBest<InvestorProfile>(
       tastes,
       candidates,
-      allowed: own.isEmpty
-          ? null
-          : (c, t) => amountFits(
-              own[t],
-              tickets: tickets[c.item.id] ?? const [],
-              ticketBand: c.item.ticketBand,
-              roundMin: c.item.roundMin,
-              roundMax: c.item.roundMax,
-            ),
+      allowed: own.isEmpty ? null : allows,
       bonus: own.isEmpty
           ? null
           : (c, t) => ticketBonus(own[t], tickets[c.item.id] ?? const []),
     );
-    if (picks.isEmpty) return investors().take(3).toList();
+    // Nothing scored: offer the first few investors whose money fits one of
+    // the founder's startups, or nothing.
+    if (picks.isEmpty) {
+      return [
+        for (final c
+            in candidates
+                .where(
+                  (c) =>
+                      own.isEmpty ||
+                      [for (var t = 0; t < own.length; t++) t]
+                          .any((t) => allows(c, t)),
+                )
+                .take(3))
+          HomeItem.fromInvestor(c.item),
+      ];
+    }
     return [for (final p in picks) HomeItem.fromInvestor(p.item)];
   }
 
