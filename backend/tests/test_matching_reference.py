@@ -108,3 +108,20 @@ def test_reference_reproduces_the_committed_fixture(fixture):
     for sid, want in fixture["forStartup"].items():
         got = matches_for_startup(startups[sid], fixture["investors"], fixture["tickets"])
         _same(got, want, sid)
+
+
+def test_usual_amount_uses_what_is_left_and_replaces_the_band():
+    from tests.matching_reference import Investor, Startup, failed_filters, ticket_fits, usual_amount_fits
+
+    s = Startup.of({"id": "s", "name": "S", "sector": "fintech", "stage": "seed", "commerceModel": "b2b",
+                           "isPublic": True, "lookingFor": ["funding"], "fundingRequirement": 2_000_000,
+                           "raisedInRound": 1_800_000})  # 200K left
+    def inv(**extra):
+        return Investor.of({"id": "i", "fullName": "I", "preferredSectors": ["Fintech"],
+                                   "preferredStages": ["Seed"], "ticketSize": "SAR 100K – 500K", **extra})
+    assert usual_amount_fits(inv(roundSizeMin=100_000, roundSizeMax=150_000), s) is True  # the maximum is not checked
+    assert usual_amount_fits(inv(roundSizeMin=3_000_000), s) is False
+    assert usual_amount_fits(inv(), s) is None
+    assert ticket_fits(inv(roundSizeMin=100_000), s) is None  # the usual amount replaces the band
+    assert ticket_fits(inv(), s) is True
+    assert failed_filters(inv(roundSizeMin=3_000_000), s) == ["usual amount"]

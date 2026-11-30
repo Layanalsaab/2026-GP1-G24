@@ -78,17 +78,13 @@ void main() {
 
     test('remaining is the amount minus what is raised', () {
       expect(
-        startup({
-          'fundingRequirement': 900000,
-          'raisedInRound': 400000,
-        }).remaining,
+        startup({'fundingRequirement': 900000, 'raisedInRound': 400000})
+            .remaining,
         500000,
       );
       expect(
-        startup({
-          'lookingFor': <String>[],
-          'fundingRequirement': 900000,
-        }).remaining,
+        startup({'lookingFor': <String>[], 'fundingRequirement': 900000})
+            .remaining,
         0,
       );
       expect(startup({'status': 'closed'}).isListed, isFalse);
@@ -116,7 +112,10 @@ void main() {
         'fundingRequirement': 1000000,
         'raisedInRound': 950000,
       }); // 50K left
-      expect(matchesForTicket(ticket({'amountMin': 100000}), b2b, [s]), isEmpty);
+      expect(
+        matchesForTicket(ticket({'amountMin': 100000}), b2b, [s]),
+        isEmpty,
+      );
       final r = matchesForTicket(
         ticket({'amountMin': 10000, 'amountMax': 20000}),
         b2b,
@@ -282,34 +281,51 @@ void main() {
       final r = matchesForStartup(
         startup(),
         [investor()],
-        tickets: [ticket({'status': 'used'})],
+        tickets: [
+          ticket({'status': 'used'}),
+        ],
       );
       expect(r.single.ticketId, isNull);
     });
 
-    test('profile rows; round size uses the round, the ticket what is left',
-        () {
+    test('profile rows; the usual amount and the ticket use what is left', () {
       final s = startup({
         'fundingRequirement': 2000000,
         'raisedInRound': 1800000,
       }); // 200K left
       final r = matchesForStartup(s, [
-        investor({'roundSizeMin': 1000000, 'roundSizeMax': 5000000}),
+        investor({'roundSizeMin': 100000, 'roundSizeMax': 500000}),
       ]).single;
       expect(rows(r), [
         '+ Sector · Fintech',
         '+ Stage · Seed',
         '+ Commerce model · B2B',
-        '+ Ticket size · SAR 100K – 500K (SAR 200K left in your round)',
-        '+ Round size · SAR 1M–SAR 5M (your round is SAR 2M)',
+        '+ Usually invests · SAR 100K–SAR 500K (SAR 200K left in your round)',
       ]);
+      // The whole 2M round is bigger than the usual maximum, but only the
+      // minimum is checked against what is left.
       expect(
-        matchesForStartup(s, [investor({'roundSizeMin': 3000000})]),
+        matchesForStartup(s, [
+          investor({'roundSizeMin': 100000, 'roundSizeMax': 150000}),
+        ]),
+        hasLength(1),
+      );
+      expect(
+        matchesForStartup(s, [
+          investor({'roundSizeMin': 3000000}),
+        ]),
         isEmpty,
       );
       expect(
-        matchesForStartup(s, [investor({'ticketSize': 'SAR 500K – 1M'})]),
+        matchesForStartup(s, [
+          investor({'ticketSize': 'SAR 500K – 1M'}),
+        ]),
         isEmpty,
+      );
+      // Old accounts without a usual amount keep the band row.
+      expect(
+        rows(matchesForStartup(s, [investor()]).single).last,
+        '+ Ticket size · SAR 100K – 500K (SAR 200K left in your round)',
       );
     });
 
@@ -420,7 +436,11 @@ void main() {
         'commerceModel': 'b2c',
         'fundingRequirement': 400000,
       });
-      final t = matchesForTicket(ticket(), {'b2c'}, [closeStartup, exactStartup]);
+      final t = matchesForTicket(
+        ticket(),
+        {'b2c'},
+        [closeStartup, exactStartup],
+      );
       expect(ids(t), ['x', 'y']);
       expect([for (final m in t) m.percent], [70, 71]);
     });
@@ -485,7 +505,11 @@ void main() {
         ],
         tickets: [
           covering('e-T1', 'e'),
-          ticket({'id': 'c-T1', 'investorId': 'c', 'stages': ['Series A']}),
+          ticket({
+            'id': 'c-T1',
+            'investorId': 'c',
+            'stages': ['Series A'],
+          }),
         ],
       );
       expect(ids(r), ['e', 'p', 'c']);
@@ -512,11 +536,9 @@ void main() {
   });
 
   group('same results as the Python reference (real data)', () {
-    final fixture =
-        jsonDecode(
-              File('test/recommender/matching_fixture.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final fixture = jsonDecode(
+      File('test/recommender/matching_fixture.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final startups = [
       for (final s in fixture['startups'] as List)
         MatchStartup.fromMap(s['id'] as String, s as Map<String, dynamic>),
