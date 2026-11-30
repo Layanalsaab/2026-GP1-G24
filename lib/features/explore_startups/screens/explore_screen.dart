@@ -101,6 +101,7 @@ class ExploreScreen extends StatelessWidget {
       showMatch: true,
       scope: vm.paneKey,
       onNotInterested: (item) => _hide(context, vm, item),
+      smoothHides: true,
     ),
   ];
 
