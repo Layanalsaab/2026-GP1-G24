@@ -63,7 +63,19 @@ def test_reference_matches_criterion_satisfaction():
     (b,) = matches_for_startup(_startup(stage="series_b", commerceModel="b2c"), [wide], [])
     assert (b["percent"], b["close"]) == (67, True)  # worked example B
     (c,) = matches_for_ticket(_ticket(), {"b2b"}, [_startup(fundingRequirement=1_000_000)])
-    assert c["percent"] == 94  # worked example C
+    assert c["percent"] == 100  # worked example C: covering half the round is normal, no lower score
+
+
+def test_any_sector_counts_fully_and_round_fit_does_not_score():
+    multi = _startup(sector="ai", otherSectors=["Fintech"])
+    (p,) = matches_for_startup(multi, [_investor()], [])
+    assert (p["percent"], p["close"]) == (100, False)
+    (t,) = matches_for_ticket(_ticket(), {"b2b"}, [multi])
+    assert (t["percent"], t["close"]) == (100, False)
+    focus = [_investor(id="big", fullName="Aa big"), _investor(id="focus", fullName="Zz focused")]
+    tickets = [_ticket(id="big-T1", investorId="big", sectors=["Fintech", "AI"], amountMax=3_000_000),
+               _ticket(id="focus-T1", investorId="focus", amountMax=300_000)]
+    assert [r["id"] for r in matches_for_startup(_startup(), focus, tickets)] == ["focus", "big"]
 
 
 def test_reference_tie_breakers():
