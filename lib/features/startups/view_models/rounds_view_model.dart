@@ -213,11 +213,6 @@ class RoundsViewModel extends ChangeNotifier with SafeNotifier {
     return true;
   }
 
-  /// How many investors the Matches section of a round shows: the whole
-  /// Matching list (exact matches first, then close ones), so close matches
-  /// show whenever a round has fewer exact matches than this.
-  static const matchesShown = 20;
-
   final MatchingRepository? _matchingOverride;
   MatchingRepository get _matching =>
       _matchingOverride ?? MatchingRepository.instance;
@@ -233,8 +228,9 @@ class RoundsViewModel extends ChangeNotifier with SafeNotifier {
       fundingRequirement: round.amount,
       raisedInRound: round.raised,
     );
-    final all = await _matching.investorsForStartup(target);
-    return all.take(matchesShown).toList();
+    // Every matching investor, exact matches first, then close ones (no
+    // limit, as an investor's ticket shows every startup that fits it).
+    return _matching.investorsForStartup(target);
   }
 
   /// The profile of a matched investor shown in matchesFor.

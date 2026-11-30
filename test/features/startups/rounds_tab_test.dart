@@ -441,7 +441,7 @@ void main() {
     });
 
     testWidgets(
-      'Matches: up to 20 investors, exact ones first, with the percent only',
+      'Matches: every investor, exact ones first, with the percent only',
       (t) async {
         Map<String, dynamic> investor(int n) => {
           'role': 'investor',
@@ -456,7 +456,7 @@ void main() {
         MatchingRepository.instance = MatchingRepository(
           firestore: _FakeFirestore({
             'investors': [
-              for (var n = 1; n <= 7; n++) (id: 'ANG-$n', data: investor(n)),
+              for (var n = 1; n <= 25; n++) (id: 'ANG-$n', data: investor(n)),
               // Misses only the stage: a close match, listed after the exact ones.
               (
                 id: 'ANG-close',
@@ -473,9 +473,9 @@ void main() {
         await _openRounds(t);
         await t.tap(find.text('Round 2'));
         await t.pumpAndSettle();
-        // All seven exact matches show (no longer only five), then the close one.
-        expect(find.textContaining('Matched Investor'), findsNWidgets(7));
-        expect(find.text('100% match'), findsNWidgets(7));
+        // All 25 exact matches show (no limit, as on a ticket), then the close one.
+        expect(find.textContaining('Matched Investor'), findsNWidgets(25));
+        expect(find.text('100% match'), findsNWidgets(25));
         expect(find.text('Close Investor'), findsOneWidget);
         expect(
           find.text('59% match'),
@@ -483,7 +483,7 @@ void main() {
         ); // 0.41 / 0.70: the stage misses
         expect(
           t.getTopLeft(find.text('Close Investor')).dy,
-          greaterThan(t.getTopLeft(find.text('Matched Investor 7')).dy),
+          greaterThan(t.getTopLeft(find.text('Matched Investor 9')).dy),
         );
         expect(find.text('Same sector & stage'), findsNothing);
         // "Angel Investor · pin Riyadh" on every match card.
