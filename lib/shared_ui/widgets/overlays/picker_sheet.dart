@@ -393,12 +393,16 @@ class PickerOtherField extends StatefulWidget {
     required this.max,
     required this.onChanged,
     this.error,
+    this.optional = false,
   });
 
   final TextEditingController controller;
   final String placeholder;
   final int max;
   final String? error;
+
+  /// May be left empty (filters): no "Required" under it.
+  final bool optional;
   final ValueChanged<String> onChanged;
 
   @override
@@ -493,7 +497,7 @@ class PickerOtherFieldState extends State<PickerOtherField> {
                   ],
                 ),
               )
-            else
+            else if (!widget.optional)
               Text('Required', style: AppText.helper),
             const SizedBox(width: 8),
             Text(

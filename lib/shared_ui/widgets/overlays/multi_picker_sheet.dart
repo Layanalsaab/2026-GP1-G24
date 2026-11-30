@@ -233,6 +233,7 @@ class _MultiPickerSheetState extends State<MultiPickerSheet> {
                       padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                       child: PickerOtherField(
                         controller: _other,
+                        optional: widget.allowBlankOther,
                         placeholder:
                             widget.otherHint ??
                             'Describe your other ${widget.otherNoun}',

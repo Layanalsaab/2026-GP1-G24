@@ -80,6 +80,8 @@ void main() {
       find.text('Leave empty to see every sector not in the list'),
       findsOneWidget,
     );
+    // A filter's Other may be left empty, so it isn't marked "Required".
+    expect(find.text('Required'), findsNothing);
     await t.enterText(otherBox(), 'SportsTech');
     await t.pumpAndSettle();
     await t.tap(find.text('Done'));
