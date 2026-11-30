@@ -228,8 +228,8 @@ class RoundsViewModel extends ChangeNotifier with SafeNotifier {
       fundingRequirement: round.amount,
       raisedInRound: round.raised,
     );
-    // Every matching investor, exact matches first, then close ones (no
-    // limit, as an investor's ticket shows every startup that fits it).
+    // The best 20 matching investors, exact matches first, then close ones
+    // (the same 20 as a ticket's matches and For You).
     return _matching.investorsForStartup(target);
   }
 
