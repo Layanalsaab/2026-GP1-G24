@@ -29,6 +29,11 @@ Startup _startup(
   'location': 'riyadh',
   'founderId': 'f-$id',
   'isPublic': true,
+  // Raising, so investors can see it (For You shows investors only startups
+  // that can take money now).
+  'lookingFor': ['funding'],
+  'fundingRequirement': 1000000,
+  'raisedInRound': 0,
   if (closed) 'status': 'closed',
 })!;
 

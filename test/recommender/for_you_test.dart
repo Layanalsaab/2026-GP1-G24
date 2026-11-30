@@ -369,29 +369,57 @@ void main() {
     });
   });
 
-  group('ticket and round size', () {
+  group('the money check', () {
+    // Raising 2M, 1.5M raised: 500K still needed.
     final raising = PrototypeSeed.rafeeq.copyWith(
       lookingFor: {LookingFor.funding},
-      fundingRequirement: 500000,
+      fundingRequirement: 2000000,
+      raisedInRound: 1500000,
     );
 
-    test('a startup that is raising must fit the ticket', () {
-      expect(sizesFit(raising, ticketBand: 'SAR 100K – 500K'), isTrue);
-      expect(sizesFit(raising, ticketBand: 'SAR 1M – 5M'), isFalse);
-    });
-
-    test('and the round size', () {
-      expect(sizesFit(raising, roundMin: 100000, roundMax: 1000000), isTrue);
-      expect(sizesFit(raising, roundMin: 600000), isFalse);
-      expect(sizesFit(raising, roundMax: 400000), isFalse);
-    });
-
-    test('nothing is checked when the answer or the ask is missing', () {
-      expect(sizesFit(raising), isTrue);
-      expect(sizesFit(raising, ticketBand: 'Other'), isTrue);
-      final notRaising = raising.copyWith(lookingFor: {LookingFor.talent});
+    test('what the round still needs, and who is raising', () {
+      expect(remainingOf(raising), 500000);
+      expect(isRaising(raising), isTrue);
+      expect(isRaising(raising.copyWith(raisedInRound: 2000000)), isFalse);
       expect(
-        sizesFit(notRaising, ticketBand: 'SAR 1M – 5M', roundMin: 9000000),
+        isRaising(raising.copyWith(lookingFor: {LookingFor.talent})),
+        isFalse,
+      );
+      expect(isRaising(raising.copyWith(isClosed: true)), isFalse);
+    });
+
+    test('the smallest usual amount must fit into what is still needed', () {
+      expect(amountFits(raising, roundMin: 100000), isTrue);
+      expect(amountFits(raising, roundMin: 500000), isTrue);
+      expect(amountFits(raising, roundMin: 1000000), isFalse);
+      expect(amountFits(raising, ticketBand: 'SAR 1M – 5M'), isFalse);
+      expect(
+        amountFits(raising, ticketBand: 'SAR 1M – 5M', roundMin: 100000),
+        isTrue,
+      );
+      expect(amountFits(raising), isTrue);
+    });
+
+    test('open tickets replace the sign-up amount', () {
+      InvestmentTicket t(int min) => InvestmentTicket(
+        id: 'inv-T$min',
+        investorId: 'inv',
+        name: 'Ticket',
+        sectors: const ['HealthTech'],
+        stages: const ['Seed'],
+        amountMin: min,
+        amountMax: 9000000,
+      );
+      expect(
+        amountFits(raising, tickets: [t(1000000)], roundMin: 1000),
+        isFalse,
+      );
+      expect(
+        amountFits(
+          raising,
+          tickets: [t(1000000), t(200000)],
+          roundMin: 9000000,
+        ),
         isTrue,
       );
     });
@@ -434,16 +462,22 @@ void main() {
       expect(ticketFits(raising, [open]), isTrue);
     });
 
-    test('only the amount inside the range counts a little', () {
+    test('fitting only the amount adds nothing', () {
       final other = ticket(sectors: const ['Fintech']);
       expect(ticketFits(raising, [other]), isFalse);
-      expect(ticketBonus(raising, [other]), ticketAmountBonus);
+      expect(ticketBonus(raising, [other]), 0);
     });
 
-    test('an amount outside every ticket adds nothing', () {
+    test('the ticket maximum is never checked', () {
       final small = ticket(min: 1000, max: 100000);
-      expect(ticketFits(raising, [small]), isFalse);
-      expect(ticketBonus(raising, [small]), 0);
+      expect(ticketFits(raising, [small]), isTrue);
+      expect(ticketBonus(raising, [small]), ticketFitBonus);
+    });
+
+    test('a ticket whose minimum is more than what is left adds nothing', () {
+      final big = ticket(min: 600000, max: 900000);
+      expect(ticketFits(raising, [big]), isFalse);
+      expect(ticketBonus(raising, [big]), 0);
     });
 
     test('a startup that is not raising is not scored by tickets', () {
@@ -495,11 +529,11 @@ void main() {
       locations: const [],
     );
 
-    test('investor: an open ticket adds to the onboarding amount', () {
+    test('investor: open tickets replace the onboarding amount', () {
       const criteria = InvestorCriteria(
         sectors: ['HealthTech'],
         stages: ['Seed'],
-        roundMin: 100000,
+        roundMin: 400000,
         roundMax: 1000000,
       );
       final big = startup('big', ask: 5000000);
@@ -514,8 +548,51 @@ void main() {
               .map((i) => i.id)
               .toList();
 
-      expect(ids(const []), ['small']);
-      expect(ids([ticket(min: 1000000, max: 10000000)]), ['big', 'small']);
+      // The usual minimum (400K) fits big's 5M but not small's 300K; the
+      // whole round is no longer compared with the usual maximum.
+      expect(ids(const []), ['big']);
+      expect(ids([ticket(min: 100000, max: 200000)]), ['big', 'small']);
+    });
+
+    test('investor: only startups that are raising are shown', () {
+      const criteria = InvestorCriteria(
+        sectors: ['HealthTech'],
+        stages: ['Seed'],
+      );
+      final repo = DiscoveryRepository.sample(
+        startups: [
+          startup('raising'),
+          startup('idle').copyWith(lookingFor: {LookingFor.talent}),
+          startup('done').copyWith(raisedInRound: 500000),
+        ],
+        investors: const [],
+        tickets: const [],
+      );
+      final out = repo.recommendedStartups(
+        criteria: criteria,
+        investorId: 'inv',
+      );
+      expect(out.map((i) => i.id), ['raising']);
+    });
+
+    test('investor: when nothing scores, only eligible startups fill in', () {
+      const criteria = InvestorCriteria(
+        sectors: ['Fintech'],
+        stages: ['Series B'],
+      );
+      final repo = DiscoveryRepository.sample(
+        startups: [
+          startup('idle').copyWith(lookingFor: {LookingFor.talent}),
+          startup('raising'),
+        ],
+        investors: const [],
+        tickets: const [],
+      );
+      final out = repo.recommendedStartups(
+        criteria: criteria,
+        investorId: 'inv',
+      );
+      expect(out.map((i) => i.id), ['raising']);
     });
 
     test(
@@ -524,7 +601,7 @@ void main() {
         const criteria = InvestorCriteria(
           sectors: ['HealthTech'],
           stages: ['Seed'],
-          roundMin: 100000,
+          roundMin: 400000,
           roundMax: 1000000,
         );
         final repo = DiscoveryRepository.sample(
@@ -534,14 +611,14 @@ void main() {
           ],
           investors: const [],
           tickets: [
-            ticket(min: 1000000, max: 10000000, status: TicketStatus.closed),
+            ticket(min: 100000, max: 200000, status: TicketStatus.closed),
           ],
         );
         final out = repo.recommendedStartups(
           criteria: criteria,
           investorId: 'inv',
         );
-        expect(out.map((i) => i.id), ['small']);
+        expect(out.map((i) => i.id), ['big']);
       },
     );
 
@@ -549,7 +626,7 @@ void main() {
       const criteria = InvestorCriteria(
         sectors: ['HealthTech'],
         stages: ['Seed'],
-        roundMin: 100000,
+        roundMin: 400000,
         roundMax: 1000000,
       );
       final big = startup('big', ask: 5000000);
@@ -557,15 +634,15 @@ void main() {
         startups: [big, startup('small', ask: 300000)],
         investors: const [],
         tickets: [
-          ticket(min: 1000000, max: 10000000, investor: 'someone-else'),
-          ticket(min: 1000000, max: 10000000, status: TicketStatus.closed),
+          ticket(min: 100000, max: 200000, investor: 'someone-else'),
+          ticket(min: 100000, max: 200000, status: TicketStatus.closed),
         ],
       );
       final out = repo.recommendedStartups(
         criteria: criteria,
         investorId: 'inv',
       );
-      expect(out.map((i) => i.id), ['small']);
+      expect(out.map((i) => i.id), ['big']);
     });
 
     test('founder: the investor whose ticket takes the amount comes first', () {
@@ -578,14 +655,103 @@ void main() {
       expect(out.map((i) => i.id), ['b', 'a']);
     });
 
-    test('founder: a ticket outside the amount does not help', () {
+    test(
+      'founder: an investor whose open tickets are all too big is not shown',
+      () {
+        final repo = DiscoveryRepository.sample(
+          startups: const [],
+          investors: [investor('a'), investor('b')],
+          tickets: [ticket(investor: 'b', min: 5000000, max: 9000000)],
+        );
+        final out = repo.recommendedInvestors(own: [raising]);
+        expect(out.map((i) => i.id), ['a']);
+      },
+    );
+
+    test(
+      'founder: a startup that is not raising gets no money check or bonus',
+      () {
+        final idle = raising.copyWith(lookingFor: {LookingFor.talent});
+        final repo = DiscoveryRepository.sample(
+          startups: const [],
+          investors: [investor('a'), investor('b')],
+          tickets: [ticket(investor: 'b', min: 5000000, max: 9000000)],
+        );
+        final out = repo.recommendedInvestors(own: [idle]);
+        expect(out.map((i) => i.id), ['a', 'b']);
+      },
+    );
+
+    test(
+      'founder: when nothing scores, only investors whose money fits fill in',
+      () {
+        InvestorProfile far(String id) => InvestorProfile(
+          id: id,
+          name: id,
+          title: 'Angel',
+          city: 'Riyadh',
+          sectors: const ['Fintech'],
+          stages: const ['Series B'],
+          ticketRange: '',
+          locations: const [],
+        );
+        final repo = DiscoveryRepository.sample(
+          startups: const [],
+          investors: [far('x'), far('y')],
+          tickets: [ticket(investor: 'y', min: 5000000, max: 9000000)],
+        );
+        final out = repo.recommendedInvestors(own: [raising]);
+        expect(out.map((i) => i.id), ['x']);
+      },
+    );
+  });
+
+  group('a founder\'s bookmarks', () {
+    test('a bookmarked investor counts by its main sector in the mix', () {
+      InvestorProfile inv(String id, List<String> sectors) => InvestorProfile(
+        id: id,
+        name: id,
+        title: 'Angel',
+        city: 'Riyadh',
+        sectors: sectors,
+        stages: const ['Seed'],
+        commerceModels: const ['Business-to-Business (B2B)'],
+        ticketRange: '',
+        locations: const [],
+      );
+      final mine = PrototypeSeed.rafeeq.copyWith(
+        sector: Sector.fintech,
+        otherSectors: const [],
+        stage: StartupStage.seed,
+        commerceModel: CommerceModel.b2b,
+        lookingFor: {LookingFor.funding},
+        fundingRequirement: 1000000,
+        raisedInRound: 0,
+      );
       final repo = DiscoveryRepository.sample(
         startups: const [],
-        investors: [investor('a'), investor('b')],
-        tickets: [ticket(investor: 'b', min: 5000000, max: 9000000)],
+        investors: [
+          inv('f1', const ['Fintech']),
+          inv('f2', const ['Fintech']),
+          inv('f3', const ['Fintech']),
+          inv('health', const ['HealthTech']),
+          inv('aa-edu', const ['EdTech']),
+          inv('b', const ['HealthTech', 'EdTech']),
+        ],
+        tickets: const [],
       );
-      final out = repo.recommendedInvestors(own: [raising]);
-      expect(out.map((i) => i.id), ['a', 'b']);
+      final out = repo
+          .recommendedInvestors(
+            own: [mine],
+            bookmarks: {'i-b': _now},
+            now: _now,
+          )
+          .map((i) => i.id)
+          .toList();
+      expect(out, isNot(contains('b')));
+      expect(out[0], startsWith('f'));
+      expect(out[1], 'health');
+      expect(out.indexOf('health'), lessThan(out.indexOf('aa-edu')));
     });
   });
 

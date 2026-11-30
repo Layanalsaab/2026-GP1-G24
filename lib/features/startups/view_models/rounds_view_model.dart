@@ -213,8 +213,10 @@ class RoundsViewModel extends ChangeNotifier with SafeNotifier {
     return true;
   }
 
-  /// How many investors the Matches section of a round shows.
-  static const matchesShown = 5;
+  /// How many investors the Matches section of a round shows: the whole
+  /// Matching list (exact matches first, then close ones), so close matches
+  /// show whenever a round has fewer exact matches than this.
+  static const matchesShown = 20;
 
   final MatchingRepository? _matchingOverride;
   MatchingRepository get _matching =>

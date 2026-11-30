@@ -171,9 +171,10 @@ void main() {
       pool,
     );
     expect(r.map((m) => m.id), ['exact', 'close']);
-    // SAR 2M left, the ticket goes up to 500K: round fit 0.25.
-    expect(r[0].percent, 91); // 0.41 + 0.29 + 0.18 + 0.12 * 0.25
-    expect(r[1].percent, 62); // the stage differs: 0.41 + 0.18 + 0.03
+    // SAR 2M left and the ticket goes up to 500K: covering a quarter of the
+    // round is normal and does not lower the score.
+    expect(r[0].percent, 100);
+    expect(r[1].percent, 67); // the stage differs: (0.41 + 0.18) / 0.88
     expect(r[1].close, isTrue);
     expect(r[0].remaining, 2000000);
   });

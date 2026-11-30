@@ -21,7 +21,7 @@ from .features import (
     startup_values,
     ticket_values,
 )
-from .ranking import DEFAULT_LIMIT, Pick, amount_fits, recommend_best, ticket_bonus
+from .ranking import DEFAULT_LIMIT, Pick, amount_fits, is_raising, recommend_best, ticket_bonus
 from .scoring import score_candidates
 from .taste import TICKET_STRENGTH, Signal, build_taste
 from .vector_store import unpack
@@ -110,14 +110,15 @@ def for_you(ctx: UserContext, snap: Snapshot, now: datetime, limit: int = DEFAUL
 def _for_investor(ctx: UserContext, snap: Snapshot, now: datetime, limit: int) -> list[Pick]:
     mine = ctx.own_tickets if ctx.own_tickets is not None else snap.tickets
     tickets = [t for t in mine if t.get("investorId") == ctx.uid and valid_ticket(t)]
-    band, round_min, round_max = criteria_amounts(ctx.user_doc)
+    band, round_min, _ = criteria_amounts(ctx.user_doc)
     ids = [
         sid for sid, doc in snap.startups.items()
         if _listed_startup(doc)
+        and is_raising(doc)  # For You is for investing: only startups that can take money now
         and sid not in ctx.own_startups
         and f"s-{sid}" not in ctx.bookmarks
         and f"s-{sid}" not in ctx.dislikes
-        and amount_fits(doc, tickets, band, round_min, round_max)
+        and amount_fits(doc, tickets, band, round_min)
     ]
     if not ids:
         return []
@@ -161,10 +162,12 @@ def _for_founder(ctx: UserContext, snap: Snapshot, now: datetime, limit: int) ->
     docs = [snap.investors[iid] for iid in ids]
     candidates = [investor_values(d) for d in docs]
 
-    # A closed startup never needs investors, so it is not a base, whether
-    # founded or joined (all closed: ranked as a founder with no startup).
-    # Open startups joined as a team member stay bases.
+    # The founder's open startups (founded or joined) are the bases. When all are closed, the closed
+    # ones stand in, so the list still follows what the founder worked on; a closed startup has no
+    # round, so it gets no money check and no ticket bonus (see below).
     own = [(sid, doc) for sid, doc in ctx.own_startups.items() if doc.get("status") != "closed"]
+    if not own:
+        own = list(ctx.own_startups.items())
     own_values = [startup_values(doc) for _, doc in own]
     likes = _parts(ctx.bookmarks, "i-", snap.investors, "investor", snap)
     dislikes = _parts(ctx.dislikes, "i-", snap.investors, "investor", snap)
@@ -174,7 +177,11 @@ def _for_founder(ctx: UserContext, snap: Snapshot, now: datetime, limit: int) ->
         _with_text(encoder.encode(values), fresh_vector(f"s-{sid}", doc, "startup", snap))
         for (sid, doc), values in zip(own, own_values)
     ] or [{}]
-    like_signals, dislike_signals = _signals(likes, encoder), _signals(dislikes, encoder)
+    # A bookmarked investor joins the sector mix by its main (first) sector only, as a bookmarked
+    # startup does on the investor side: bookmarking an investor open to many sectors must not
+    # pull investors from all of them into a founder's list.
+    like_signals = _signals(likes, encoder, main_only=True)
+    dislike_signals = _signals(dislikes, encoder)
     tastes = [build_taste(base, like_signals, dislike_signals, now) for base in bases]
 
     rows = _with_text_rows(encoder.encode_many(candidates), [fresh_vector(f"i-{iid}", d, "investor", snap) for iid, d in zip(ids, docs)])
@@ -187,9 +194,12 @@ def _for_founder(ctx: UserContext, snap: Snapshot, now: datetime, limit: int) ->
     allowed = np.ones_like(scores, dtype=bool)
     bonus = np.zeros_like(scores)
     for t, (_, startup) in enumerate(own):
+        if not is_raising(startup):
+            continue  # nothing to invest in now: no money check, no ticket bonus
         for k, (iid, doc) in enumerate(zip(ids, docs)):
             theirs = tickets_of.get(iid, [])
-            allowed[t, k] = amount_fits(startup, theirs, *criteria_amounts(doc))
+            band, round_min, _ = criteria_amounts(doc)
+            allowed[t, k] = amount_fits(startup, theirs, band, round_min)
             bonus[t, k] = ticket_bonus(startup, theirs)
 
     targets = [t.target for t in tastes if t.target is not None]

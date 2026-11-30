@@ -273,7 +273,7 @@ void main() {
           'ticketSize': 'SAR 100K – 500K',
         });
 
-    test('main sector = full credit, another sector = half, none = 0', () {
+    test('any of the startup\'s sectors = full credit, none = 0', () {
       final i = investor(['Fintech']);
       expect(scoreParts(i, startup({}))['sector'], 1.0);
       final j = investor(['AI']);
@@ -285,13 +285,12 @@ void main() {
             'otherSectors': ['AI'],
           }),
         )['sector'],
-        otherSectorFactor,
+        1.0,
       );
-      expect(otherSectorFactor, 0.5);
     });
 
     test(
-      'ticking every sector never beats a startup whose main sector fits',
+      'ticking every sector scores the same as a focused startup, never more',
       () {
         final i = investor(['Fintech']);
         final everything = [for (final e in sectorValue.keys) e];
@@ -299,26 +298,23 @@ void main() {
         final focused = startup({});
         expect(
           weightedScore(scoreParts(i, greedy)),
-          lessThan(weightedScore(scoreParts(i, focused))),
+          weightedScore(scoreParts(i, focused)),
         );
       },
     );
 
-    test(
-      'the main sector is what the hard filter uses (other-only = close)',
-      () {
-        final i = investor(['AI']);
-        final s = startup({
-          'otherSectors': ['AI'],
-        });
-        expect(failedFilters(i, s), contains('sector'));
-        expect(sharesOtherSector(i, s), isTrue);
-        expect(
-          '${profileRows(i, s).first}',
-          '+ Sector · AI (one of its other sectors)',
-        );
-      },
-    );
+    test('any of the startup\'s sectors passes the hard filter (the main one is only the first tapped)', () {
+      final i = investor(['AI']);
+      final s = startup({
+        'otherSectors': ['AI'],
+      });
+      expect(failedFilters(i, s), isNot(contains('sector')));
+      expect(sharesOtherSector(i, s), isTrue);
+      expect(
+        '${profileRows(i, s).first}',
+        '+ Sector · AI (one of its other sectors)',
+      );
+    });
 
     test('an empty otherSectors list scores the same as none', () {
       final i = investor(['Fintech', 'AI']);
