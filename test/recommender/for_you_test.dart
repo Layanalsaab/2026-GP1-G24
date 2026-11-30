@@ -706,6 +706,55 @@ void main() {
     );
   });
 
+  group('a founder\'s bookmarks', () {
+    test('a bookmarked investor counts by its main sector in the mix', () {
+      InvestorProfile inv(String id, List<String> sectors) => InvestorProfile(
+        id: id,
+        name: id,
+        title: 'Angel',
+        city: 'Riyadh',
+        sectors: sectors,
+        stages: const ['Seed'],
+        commerceModels: const ['Business-to-Business (B2B)'],
+        ticketRange: '',
+        locations: const [],
+      );
+      final mine = PrototypeSeed.rafeeq.copyWith(
+        sector: Sector.fintech,
+        otherSectors: const [],
+        stage: StartupStage.seed,
+        commerceModel: CommerceModel.b2b,
+        lookingFor: {LookingFor.funding},
+        fundingRequirement: 1000000,
+        raisedInRound: 0,
+      );
+      final repo = DiscoveryRepository.sample(
+        startups: const [],
+        investors: [
+          inv('f1', const ['Fintech']),
+          inv('f2', const ['Fintech']),
+          inv('f3', const ['Fintech']),
+          inv('health', const ['HealthTech']),
+          inv('aa-edu', const ['EdTech']),
+          inv('b', const ['HealthTech', 'EdTech']),
+        ],
+        tickets: const [],
+      );
+      final out = repo
+          .recommendedInvestors(
+            own: [mine],
+            bookmarks: {'i-b': _now},
+            now: _now,
+          )
+          .map((i) => i.id)
+          .toList();
+      expect(out, isNot(contains('b')));
+      expect(out[0], startsWith('f'));
+      expect(out[1], 'health');
+      expect(out.indexOf('health'), lessThan(out.indexOf('aa-edu')));
+    });
+  });
+
   group('For You in the app', () {
     late DiscoveryRepository discovery;
     const criteria = InvestorCriteria(

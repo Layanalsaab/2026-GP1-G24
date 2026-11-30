@@ -177,7 +177,11 @@ def _for_founder(ctx: UserContext, snap: Snapshot, now: datetime, limit: int) ->
         _with_text(encoder.encode(values), fresh_vector(f"s-{sid}", doc, "startup", snap))
         for (sid, doc), values in zip(own, own_values)
     ] or [{}]
-    like_signals, dislike_signals = _signals(likes, encoder), _signals(dislikes, encoder)
+    # A bookmarked investor joins the sector mix by its main (first) sector only, as a bookmarked
+    # startup does on the investor side: bookmarking an investor open to many sectors must not
+    # pull investors from all of them into a founder's list.
+    like_signals = _signals(likes, encoder, main_only=True)
+    dislike_signals = _signals(dislikes, encoder)
     tastes = [build_taste(base, like_signals, dislike_signals, now) for base in bases]
 
     rows = _with_text_rows(encoder.encode_many(candidates), [fresh_vector(f"i-{iid}", d, "investor", snap) for iid, d in zip(ids, docs)])
