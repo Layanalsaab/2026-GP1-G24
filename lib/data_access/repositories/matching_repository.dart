@@ -138,10 +138,12 @@ class MatchingRepository {
       ),
     );
     final data = {for (final d in docs) d.id: d.data};
+    // Every match, as an investor's ticket shows every startup that fits it.
     final results = ranker.matchesForStartup(
       matchStartupOf(startup),
       [for (final d in docs) MatchInvestor.fromMap(d.id, d.data)],
       tickets: [for (final d in ticketDocs) MatchTicket.fromMap(d.id, d.data)],
+      limit: docs.length,
     );
     for (final r in results) {
       _shownInvestors[r.id] = _profile(r.id, data[r.id]!);
