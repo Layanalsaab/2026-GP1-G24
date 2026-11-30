@@ -13,7 +13,7 @@ const Map<String, double> weights = {
   'model': 0.18,
 };
 
-/// How many investors a round's Matches can hold (the screen shows fewer).
+/// How many matches a ticket's or a round's list shows (the same 20 as For You).
 const int topN = 20;
 
 final Map<String, String> _stageLabel = {

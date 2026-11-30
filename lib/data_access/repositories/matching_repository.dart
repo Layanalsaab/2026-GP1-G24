@@ -83,7 +83,7 @@ class MatchingRepository {
     }).models;
     return ranker.matchesForTicket(matchTicketOf(ticket), models, [
       for (final s in startups) matchStartupOf(s),
-    ]);
+    ], limit: ranker.topN);
   }
 
   /// A Startup as matching reads it (its stored values).
@@ -138,12 +138,11 @@ class MatchingRepository {
       ),
     );
     final data = {for (final d in docs) d.id: d.data};
-    // Every match, as an investor's ticket shows every startup that fits it.
+    // The best [ranker.topN] matches, as on a ticket and in For You.
     final results = ranker.matchesForStartup(
       matchStartupOf(startup),
       [for (final d in docs) MatchInvestor.fromMap(d.id, d.data)],
       tickets: [for (final d in ticketDocs) MatchTicket.fromMap(d.id, d.data)],
-      limit: docs.length,
     );
     for (final r in results) {
       _shownInvestors[r.id] = _profile(r.id, data[r.id]!);

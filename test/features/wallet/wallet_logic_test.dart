@@ -180,6 +180,21 @@ void main() {
       expect(m.result.close, isFalse);
     });
 
+    test('at most 20 startups, in the usual order', () {
+      final many = [
+        for (var n = 1; n <= 25; n++)
+          rafeeq.copyWith(
+            id: 's$n',
+            name: 'Startup ${n.toString().padLeft(2, '0')}',
+          ),
+      ];
+      final m = matches(ticket(), many);
+      // All 25 fit equally; the list keeps the first 20 (equal scores by name).
+      expect(m.map((x) => x.startup.name), [
+        for (var n = 1; n <= 20; n++) 'Startup ${n.toString().padLeft(2, '0')}',
+      ]);
+    });
+
     test('the profile commerce models count 20%', () {
       final m = matches(
         ticket(),
