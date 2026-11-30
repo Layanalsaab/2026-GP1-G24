@@ -116,6 +116,12 @@ String? startupMainSector(Startup s) => s.sector.value == 'other'
 /// sectors does not make it look like a perfect mix (as the server).
 Vec startupCalibrationSectors(Startup s) => {?startupMainSector(s): 1};
 
+/// A bookmarked investor joins a founder's sector mix by its main (first)
+/// sector only, as a bookmarked startup does (as the server).
+Vec investorCalibrationSectors(InvestorProfile i) => {
+  ?(i.sectors.isEmpty ? null : _sectorOf(i.sectors.first)): 1,
+};
+
 Features startupFeatures(Startup s) {
   final main = startupMainSector(s);
   final sectors = <String, double>{?main: 1};

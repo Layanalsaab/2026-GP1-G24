@@ -268,13 +268,21 @@ class DiscoveryRepository {
     Map<String, DateTime> notInterested = const {},
     DateTime? now,
   }) {
-    List<Signal> signalsOf(Map<String, DateTime> marks) => [
+    List<Signal> signalsOf(
+      Map<String, DateTime> marks, {
+      bool mainSector = false,
+    }) => [
       for (final e in marks.entries)
         if (e.key.startsWith('i-'))
           if (investorById(e.key.substring(2)) case final i?)
-            Signal(investorFeatures(i), e.value),
+            Signal(
+              investorFeatures(i),
+              e.value,
+              sectors: mainSector ? investorCalibrationSectors(i) : null,
+            ),
     ];
-    final signals = signalsOf(bookmarks);
+    // Bookmarks join the sector mix by the investor's main sector only.
+    final signals = signalsOf(bookmarks, mainSector: true);
     final dislikes = signalsOf(notInterested);
     final at = now ?? DateTime.now();
     final tastes = own.isEmpty
