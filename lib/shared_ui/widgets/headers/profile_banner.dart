@@ -5,23 +5,16 @@ import 'arch_background.dart';
 import 'header_buttons.dart';
 
 class ProfileBanner extends StatelessWidget {
-  const ProfileBanner({
-    super.key,
-    required this.onBack,
-    this.trailing,
-    this.overlap = 48,
-  });
+  const ProfileBanner({super.key, required this.onBack, this.trailing});
 
   /// Own profile: back + "Edit profile" outline pill.
   ProfileBanner.edit({
     Key? key,
     required VoidCallback? onBack,
     required VoidCallback? onEdit,
-    double overlap = 48,
   }) : this(
          key: key,
          onBack: onBack,
-         overlap: overlap,
          trailing: ProfileEditPill(onTap: onEdit),
        );
 
@@ -33,11 +26,9 @@ class ProfileBanner extends StatelessWidget {
     VoidCallback? onBookmark,
     bool bookmarked = false,
     bool showBookmark = true,
-    double overlap = 48,
   }) : this(
          key: key,
          onBack: onBack,
-         overlap: overlap,
          trailing: Row(
            mainAxisSize: MainAxisSize.min,
            children: [
@@ -52,13 +43,12 @@ class ProfileBanner extends StatelessWidget {
 
   final VoidCallback? onBack;
   final Widget? trailing;
-  final double overlap;
 
   @override
   Widget build(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).top;
     return HeaderOverlap(
-      overlap: overlap,
+      overlap: 48,
       child: SizedBox(
         height: 124 + inset,
         width: double.infinity,

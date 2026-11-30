@@ -1,4 +1,4 @@
-"""The app's fixed label lists, copied from lib/recommender/knowledge_filter.dart."""
+"""The app's fixed label lists; they must match lib/recommender/knowledge_filter.dart."""
 
 from __future__ import annotations
 
@@ -156,7 +156,7 @@ _MODEL_KEYS = {other_key(label): value for label, value in _MODEL_VALUE.items()}
 def typed_token(text: object, group: str) -> str | None:
     """What an "Other" answer counts as: the written text ("other:spacetech"), or an existing
     option when the text repeats one ("Fin tech" -> "fintech"). The app always asks for a name,
-    so nothing written gives no value (only old imported data can lack one)."""
+    so nothing written gives no value (only imported data can lack one)."""
     if group == "model":
         known = model_value(text if isinstance(text, str) else None)
         if known:

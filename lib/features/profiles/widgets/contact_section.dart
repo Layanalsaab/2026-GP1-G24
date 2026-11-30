@@ -5,7 +5,7 @@ import '../../../shared_ui/icons/app_icons.dart';
 import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_text.dart';
 
-/// The intro line of the section on your own profile.
+/// The intro line of the Contact section on the user's own profile.
 class ContactIntro extends StatelessWidget {
   const ContactIntro({super.key});
 
@@ -44,7 +44,7 @@ class OwnContactRow extends StatelessWidget {
   final bool isPublic;
   final bool showDivider;
 
-  /// "Shown on your profile" or "Private.
+  /// The note under the value: shown on the profile, or private.
   static String note({required bool isPublic, required String noun}) => isPublic
       ? ProfileStrings.contactShown
       : ProfileStrings.contactPrivateNote(noun);

@@ -90,7 +90,7 @@ await check("another investor cannot close", false, () => updateDoc(doc(inv2, 't
 await check("another investor cannot delete", false, () => deleteDoc(doc(inv2, 'tickets', 'i1-T9')));
 await check('investor deletes their own ticket (account deletion)', true, () => deleteDoc(doc(inv1, 'tickets', 'i1-T9')));
 
-console.log('--- requests are not part of this release');
+console.log('--- requests, ticketRequests and interests are closed');
 for (const c of ['requests', 'ticketRequests', 'interests']) {
   await check(`nobody writes ${c}`, false, () => setDoc(doc(inv1, c, 'r1'), { investorId: 'i1', status: 'pending' }));
   await check(`nobody reads ${c}`, false, () => getDocs(query(collection(inv1, c), where('investorId', '==', 'i1'))));

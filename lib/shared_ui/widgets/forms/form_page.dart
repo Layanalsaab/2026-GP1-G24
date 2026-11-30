@@ -49,10 +49,9 @@ class FormPageScaffold extends StatelessWidget {
 }
 
 class FormFooter extends StatelessWidget {
-  const FormFooter({super.key, required this.primary, this.link});
+  const FormFooter({super.key, required this.primary});
 
   final Widget primary;
-  final Widget? link;
 
   @override
   Widget build(BuildContext context) {
@@ -63,46 +62,27 @@ class FormFooter extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            primary,
-            if (link != null) ...[const SizedBox(height: 14), link!],
-          ],
+          children: [primary],
         ),
       ),
     );
   }
 }
 
-/// Centered grey sentence with a tappable link at its end: "Already have an account?
+/// Centered grey sentence with a moss link at its end, e.g. "Already have an
+/// account? Log in".
 class FooterLink extends StatefulWidget {
-  const FooterLink({
-    super.key,
-    required this.prefix,
-    required this.linkLabel,
-    required this.onTap,
-    this.linkColor,
-    this.linkWeight = FontWeight.w700,
-    this.padding = EdgeInsets.zero,
-  }) : _moss = false;
-
-  /// 600 moss600 link (choose-role "Log in").
   const FooterLink.moss({
     super.key,
     required this.prefix,
     required this.linkLabel,
     required this.onTap,
     this.padding = EdgeInsets.zero,
-  }) : linkColor = null,
-       _moss = true,
-       linkWeight = FontWeight.w600;
+  });
 
   final String prefix;
   final String linkLabel;
   final VoidCallback? onTap;
-
-  final Color? linkColor;
-  final bool _moss;
-  final FontWeight linkWeight;
 
   final EdgeInsetsGeometry padding;
 
@@ -143,12 +123,8 @@ class _FooterLinkState extends State<FooterLink> {
                   text: widget.linkLabel,
                   recognizer: _tap,
                   style: TextStyle(
-                    color:
-                        widget.linkColor ??
-                        (widget._moss
-                            ? AppColors.mossText
-                            : AppColors.greenText),
-                    fontWeight: widget.linkWeight,
+                    color: AppColors.mossText,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

@@ -45,7 +45,7 @@ class InvitationClaimer {
     }
   }
 
-  /// The invitations waiting for an existing account (null on a problem).
+  /// The invitations waiting for an existing account (empty on a failure).
   static Future<List<Invitation>> pending({
     InvitationRepository? repository,
   }) async {

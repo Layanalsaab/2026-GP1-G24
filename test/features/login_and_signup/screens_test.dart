@@ -209,7 +209,7 @@ void main() {
     });
   });
 
-  group('founder sign-up redesign', () {
+  group('founder sign-up form', () {
     Future<void> openFounder(WidgetTester t) => _pump(
       t,
       SignupScreen(

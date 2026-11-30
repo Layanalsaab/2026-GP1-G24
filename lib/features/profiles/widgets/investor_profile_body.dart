@@ -16,7 +16,7 @@ import '../../startup_profile/screens/startup_profile_screen.dart';
 import 'contact_section.dart';
 import 'profile_widgets.dart';
 
-/// Email / phone of the signed-in investor with their Private / Public tags.
+/// An investor's email and phone and whether each is public.
 class InvestorContactData {
   const InvestorContactData({
     this.email = '',
@@ -33,6 +33,7 @@ class InvestorContactData {
   final bool phonePublic;
   final String linkedin;
 
+  /// True on the investor's own profile.
   final bool ownerView;
 }
 
@@ -133,7 +134,7 @@ class InvestorProfileBody extends StatelessWidget {
   final InvestorProfileData data;
   final List<Startup> associations;
 
-  /// Shown only on the investor's own profile.
+  /// The Contact section; hidden when null.
   final InvestorContactData? contact;
 
   final List<InvestmentTicket> tickets;

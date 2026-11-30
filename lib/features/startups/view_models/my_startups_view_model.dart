@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../../app_constants/founder_tools_strings.dart';
 import '../../../app_constants/home_strings.dart';
-import '../../../data_access/mock_data/prototype_seed.dart';
 import '../../../data_access/repositories/startup_repository.dart';
 import '../../../helpers/app_session.dart';
 import '../../../helpers/safe_notifier.dart';
@@ -62,11 +61,9 @@ class MyStartupsViewModel extends ChangeNotifier with SafeNotifier {
   /// Startups the user was added to as a team member (view only).
   final List<MyStartupEntry> teamStartups;
 
-  Future<void> leave(String startupId, {bool alreadyLeft = false}) async {
-    final entry = [
-      ...teamStartups,
-      ...memberStartups,
-    ].where((e) => e.startup.id == startupId).firstOrNull;
+  /// Drops a startup from the list once Manage has left, handed over or
+  /// deleted it.
+  void leave(String startupId) {
     teamStartups.removeWhere((e) => e.startup.id == startupId);
     memberStartups = [
       for (final e in memberStartups)
@@ -74,18 +71,6 @@ class MyStartupsViewModel extends ChangeNotifier with SafeNotifier {
     ];
     _publishMemberIds();
     notifyListeners();
-    if (entry != null &&
-        !alreadyLeft &&
-        !PrototypeSeed.isSampleStartup(startupId)) {
-      try {
-        await _repository.leave(entry.startup);
-      } catch (_) {
-        // Put it back: the membership was not removed.
-        memberStartups = [...memberStartups, entry];
-        error = FounderToolsStrings.saveFailed;
-        notifyListeners();
-      }
-    }
   }
 
   void _publishMemberIds() {
@@ -126,7 +111,7 @@ class MyStartupsViewModel extends ChangeNotifier with SafeNotifier {
     ...teamStartups,
   ];
 
-  /// The user's title in e (what its capsule says).
+  /// The user's role in [e], as its tag shows it.
   StartupRole titleOf(MyStartupEntry e) =>
       StartupRole.titleOf(e.startup, AppSession.instance.user?.uid) ?? e.role;
 

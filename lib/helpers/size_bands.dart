@@ -30,7 +30,7 @@ class SizeBand {
   bool containsAmount(int? amount) =>
       amount != null && amount > 0 && amount >= low && amount < high;
 
-  /// An investor whose usual ticket runs from from to to overlaps the band.
+  /// True when the range from..to overlaps the band.
   bool overlaps(int from, int to) => to >= low && from < high;
 
   static ({int low, int high})? parseRange(String text) {

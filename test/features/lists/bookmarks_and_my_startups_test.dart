@@ -26,7 +26,6 @@ Future<void> _pump(WidgetTester t, Widget home) async {
   await t.pump(const Duration(milliseconds: 800));
 }
 
-/// A few saved items for the screen (the screen itself has no sample list).
 final _saved = [
   SavedBookmark(
     item: HomeItem.fromStartup(PrototypeSeed.rafeeq),
@@ -145,7 +144,7 @@ void main() {
     testWidgets('the role filter has four options', (t) async {
       await _pump(t, MyStartupsScreen(teamStartups: _teamStartups));
       await _tapPill(t, 'All startups');
-      // The sheet has three groups now: scroll down to My role.
+      // My role is the third group: scroll down to it.
       await t.drag(find.text('VISIBILITY'), const Offset(0, -400));
       await t.pumpAndSettle();
       for (final o in ['All', 'Founder', 'Co-founder', 'Team member']) {

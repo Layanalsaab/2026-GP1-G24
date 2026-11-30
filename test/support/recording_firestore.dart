@@ -1,6 +1,6 @@
 import 'package:startsa/data_access/firebase_services/firestore_service.dart';
 
-/// An in-memory Firestore that ALSO records every write the app makes, with who made it.
+/// An in-memory Firestore that also logs every write and who made it.
 class RecordingFirestore extends FirestoreService {
   /// Who is signed in: used to label each recorded write.
   String actorUid = 'u1';
@@ -58,7 +58,9 @@ class RecordingFirestore extends FirestoreService {
 
   static Object? _encode(Object? v) {
     if (v is _Marker) return v.toJson();
-    if (v is Map) return {for (final e in v.entries) '${e.key}': _encode(e.value)};
+    if (v is Map) {
+      return {for (final e in v.entries) '${e.key}': _encode(e.value)};
+    }
     if (v is Iterable) return [for (final e in v) _encode(e)];
     if (v is DateTime) return {'\$date': v.toIso8601String()};
     return v;
@@ -171,13 +173,18 @@ class RecordingFirestore extends FirestoreService {
   }
 
   @override
-  Future<Map<String, dynamic>?> getDocument(String collection, String id) async {
+  Future<Map<String, dynamic>?> getDocument(
+    String collection,
+    String id,
+  ) async {
     final d = store[collection]?[id];
     return d == null ? null : _copy(d) as Map<String, dynamic>;
   }
 
   static Object? _copy(Object? v) {
-    if (v is Map) return {for (final e in v.entries) '${e.key}': _copy(e.value)};
+    if (v is Map) {
+      return {for (final e in v.entries) '${e.key}': _copy(e.value)};
+    }
     if (v is List) return [for (final e in v) _copy(e)];
     return v;
   }

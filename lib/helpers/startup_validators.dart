@@ -1,7 +1,7 @@
 import '../app_constants/validation_strings.dart';
 import 'round_limits.dart';
 
-/// Pure validators for the Add / Edit startup steps (docs/06 section 8).
+/// Pure validators for the Add / Edit startup steps.
 class StartupValidators {
   StartupValidators._();
 

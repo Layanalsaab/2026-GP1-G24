@@ -27,7 +27,6 @@ Future<void> showMultiPickerSheet(
   String otherText = '',
   ValueChanged<String>? onOtherChanged,
   VoidCallback? onUndoOther,
-  int otherMax = 40,
   Map<String, String> alsoCountsAs = const {},
   bool allowBlankOther = false,
   String? otherHelper,
@@ -47,7 +46,6 @@ Future<void> showMultiPickerSheet(
       otherText: otherText,
       onOtherChanged: onOtherChanged,
       onUndoOther: onUndoOther,
-      otherMax: otherMax,
       alsoCountsAs: alsoCountsAs,
       allowBlankOther: allowBlankOther,
       otherHelper: otherHelper,
@@ -70,7 +68,6 @@ class MultiPickerSheet extends StatefulWidget {
     this.otherText = '',
     this.onOtherChanged,
     this.onUndoOther,
-    this.otherMax = 40,
     this.alsoCountsAs = const {},
     this.allowBlankOther = false,
     this.otherHelper,
@@ -88,9 +85,8 @@ class MultiPickerSheet extends StatefulWidget {
   final String otherText;
   final ValueChanged<String>? onOtherChanged;
   final VoidCallback? onUndoOther;
-  final int otherMax;
 
-  /// Other texts that mean a listed option (e.g.
+  /// Typed "Other" texts that mean a listed option: text -> option.
   final Map<String, String> alsoCountsAs;
 
   final bool allowBlankOther;
@@ -237,7 +233,7 @@ class _MultiPickerSheetState extends State<MultiPickerSheet> {
                         placeholder:
                             widget.otherHint ??
                             'Describe your other ${widget.otherNoun}',
-                        max: widget.otherMax,
+                        max: 40,
                         error: _showError && _otherBlank
                             ? 'Please type your ${widget.otherNoun} — it can’t be blank.'
                             : null,

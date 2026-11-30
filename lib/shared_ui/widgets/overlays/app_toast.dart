@@ -20,14 +20,12 @@ class AppToast {
   static GlobalKey<_ToastViewState>? _viewKey;
   static Timer? _timer;
 
-  /// Shows message using the overlay of context.
-  static void show(BuildContext context, String message) {
-  }
+  /// Plain success toasts are switched off, so this shows nothing.
+  /// Use [confirm] for a message that must show.
+  static void show(BuildContext context, String message) {}
 
-  /// Shows message through navigatorKey (no BuildContext needed).
-  static void showGlobal(String message) {
-    // Switched off, see show.
-  }
+  /// Switched off like [show].
+  static void showGlobal(String message) {}
 
   static void error(BuildContext context, String message) {
     _present(Overlay.maybeOf(context, rootOverlay: true), message);
@@ -37,7 +35,7 @@ class AppToast {
     _present(Overlay.maybeOf(context, rootOverlay: true), message);
   }
 
-  /// error without a BuildContext.
+  /// [error] without a BuildContext, through [navigatorKey].
   static void errorGlobal(String message) {
     _present(navigatorKey.currentState?.overlay, message);
   }

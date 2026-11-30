@@ -7,7 +7,6 @@ import '../../../helpers/safe_notifier.dart';
 import '../../../helpers/validators.dart';
 import '../../../models/auth_failure.dart';
 
-/// Forgot password (docs/05 A13, docs/06 section 6).
 class ForgotPasswordViewModel extends ChangeNotifier with SafeNotifier {
   ForgotPasswordViewModel({String email = '', AuthRepository? authRepository})
     : _auth = authRepository ?? AuthRepository.instance,
@@ -24,7 +23,7 @@ class ForgotPasswordViewModel extends ChangeNotifier with SafeNotifier {
   /// A network / rate-limit problem to show as a toast.
   String? formError;
 
-  /// "Enter a valid email address" for an empty or malformed email.
+  /// Shown once the user has typed or tapped Send.
   String? get emailError =>
       (attempted || email.text.trim().isNotEmpty) &&
           !Validators.isEmail(email.text)
@@ -33,7 +32,7 @@ class ForgotPasswordViewModel extends ChangeNotifier with SafeNotifier {
 
   bool get emailValid => Validators.isEmail(email.text);
 
-  /// Sends the reset link.
+  /// Sends the reset link; returns the address it went to, or null.
   Future<String?> submit() async {
     if (isLoading) return null;
     attempted = true;

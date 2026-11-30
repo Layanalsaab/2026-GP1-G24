@@ -12,18 +12,18 @@ class IntroDots extends StatefulWidget {
   const IntroDots({
     super.key,
     required this.index,
-    this.count = 3,
     this.dark = false,
     this.fromIndex,
   });
 
+  static const count = 3;
+
   final int index;
-  final int count;
 
   /// Green current dot (cream pages) instead of gold.
   final bool dark;
 
-  /// The page we are coming from.
+  /// The page the user came from; the dot slides from there.
   final int? fromIndex;
 
   @override
@@ -53,12 +53,12 @@ class _IntroDotsState extends State<IntroDots> {
   Widget build(BuildContext context) {
     final d = Motion.dur(context, AppDur.screen);
     return Semantics(
-      label: 'Page ${widget.index + 1} of ${widget.count}',
+      label: 'Page ${widget.index + 1} of ${IntroDots.count}',
       child: ExcludeSemantics(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var i = 0; i < widget.count; i++) ...[
+            for (var i = 0; i < IntroDots.count; i++) ...[
               if (i > 0) const SizedBox(width: 6),
               AnimatedContainer(
                 duration: d,
@@ -93,8 +93,6 @@ class IntroNextButton extends StatelessWidget {
   final VoidCallback onTap;
   final Color background;
   final Color foreground;
-
-  /// Shadow tint: #00000066 on green, #1F3F2799 on cream.
   final Color shadowColor;
 
   @override
@@ -275,7 +273,7 @@ class IntroBars extends StatelessWidget {
   }
 }
 
-/// The dashed gold line that draws itself (1400 ms easeInOut).
+/// The dashed gold line that draws itself.
 class _DashedTrend extends StatefulWidget {
   const _DashedTrend();
 

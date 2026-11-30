@@ -12,8 +12,6 @@ import 'package:startsa/models/startup_enums.dart';
 
 /// Firestore kept in a map: collection -> document id -> data.
 class MemoryFirestore extends FirestoreService {
-  MemoryFirestore();
-
   final Map<String, Map<String, Map<String, Object?>>> store = {};
   bool failWrites = false;
   int _next = 0;
@@ -145,7 +143,7 @@ void main() {
       expect(TicketErrors.maximum(5000, null), isNull);
     });
 
-    test('Other needs its text, like every other picker', () {
+    test('Other needs its text', () {
       expect(
         TicketErrors.sectors({'Other'}),
         'Please type your sector — it can’t be blank.',
@@ -156,7 +154,7 @@ void main() {
     });
   });
 
-  group('ticket matches (lib/recommender)', () {
+  group('ticket matches', () {
     final rafeeq = PrototypeSeed.rafeeq;
 
     List<TicketMatch> matches(
@@ -179,7 +177,7 @@ void main() {
       final m = matches(ticket(), [rafeeq]).single;
       expect(m.remaining, 500000);
       expect(m.percent, 94);
-      expect(m.close, isFalse);
+      expect(m.result.close, isFalse);
     });
 
     test('the profile commerce models count 20%', () {
@@ -193,10 +191,13 @@ void main() {
 
     test('close: only the sector or only the stage differs', () {
       expect(
-        matches(ticket(sectors: ['Fintech']), [rafeeq]).single.close,
+        matches(ticket(sectors: ['Fintech']), [rafeeq]).single.result.close,
         isTrue,
       );
-      expect(matches(ticket(stages: ['Seed']), [rafeeq]).single.close, isTrue);
+      expect(
+        matches(ticket(stages: ['Seed']), [rafeeq]).single.result.close,
+        isTrue,
+      );
       expect(
         matches(ticket(sectors: ['Fintech'], stages: ['Seed']), [rafeeq]),
         isEmpty,
@@ -225,7 +226,7 @@ void main() {
       );
       bool exact(List<String> sectors) {
         final m = matches(ticket(sectors: sectors), [sports]);
-        return m.isNotEmpty && !m.single.close;
+        return m.isNotEmpty && !m.single.result.close;
       }
 
       expect(exact(['SportsTech']), isTrue);
@@ -234,7 +235,7 @@ void main() {
       // A ticket with the plain "Other" matches any Other sector.
       expect(exact(['Other']), isTrue);
       expect(
-        matches(ticket(sectors: ['Other']), [rafeeq]).single.close,
+        matches(ticket(sectors: ['Other']), [rafeeq]).single.result.close,
         isTrue,
       );
     });

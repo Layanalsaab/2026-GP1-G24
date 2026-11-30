@@ -9,7 +9,6 @@ import 'package:startsa/data_access/repositories/auth_repository.dart';
 import 'package:startsa/features/login_and_signup/screens/forgot_password_screen.dart';
 import 'package:startsa/features/profiles/screens/change_password_screen.dart';
 import 'package:startsa/features/profiles/screens/delete_account_dialog.dart';
-import 'package:startsa/models/app_user.dart';
 import 'package:startsa/models/auth_failure.dart';
 import 'package:startsa/shared_ui/theme/app_theme.dart';
 
@@ -36,8 +35,9 @@ void main() {
   group('Change password screen', () {
     Finder fields() => find.byType(TextField);
 
-    testWidgets('empty form: each required field says so, nothing is sent',
-        (t) async {
+    testWidgets('empty form: each required field says so, nothing is sent', (
+      t,
+    ) async {
       await _pump(t, const ChangePasswordScreen());
       await t.tap(find.text(ProfileStrings.updatePassword));
       await t.pump(const Duration(milliseconds: 300));
@@ -46,8 +46,9 @@ void main() {
       await _settle(t);
     });
 
-    testWidgets('a space can not be typed in the new or confirm password',
-        (t) async {
+    testWidgets('a space can not be typed in the new or confirm password', (
+      t,
+    ) async {
       await _pump(t, const ChangePasswordScreen());
       await t.enterText(fields().at(1), 'Ab cd 1!');
       await t.enterText(fields().at(2), 'Ab cd 1!');
@@ -56,8 +57,9 @@ void main() {
       expect(t.widget<TextField>(fields().at(2)).controller!.text, 'Abcd1!');
     });
 
-    testWidgets('a mismatching confirmation is shown under its field',
-        (t) async {
+    testWidgets('a mismatching confirmation is shown under its field', (
+      t,
+    ) async {
       await _pump(t, const ChangePasswordScreen());
       await t.enterText(fields().at(0), 'Oldpass1!');
       await t.enterText(fields().at(1), 'Newpass1!x');
@@ -69,8 +71,9 @@ void main() {
       await _settle(t);
     });
 
-    testWidgets('a wrong current password is reported on that field',
-        (t) async {
+    testWidgets('a wrong current password is reported on that field', (
+      t,
+    ) async {
       auth.changePasswordFails = AuthFailure.invalidCredentials;
       await _pump(t, const ChangePasswordScreen());
       await t.enterText(fields().at(0), 'Wrongpass1!');
@@ -79,7 +82,10 @@ void main() {
       await t.tap(find.text(ProfileStrings.updatePassword));
       await t.pump(const Duration(milliseconds: 300));
       expect(auth.changePasswordCalls, 1);
-      expect(find.text(AccountStrings.currentPasswordIncorrect), findsOneWidget);
+      expect(
+        find.text(AccountStrings.currentPasswordIncorrect),
+        findsOneWidget,
+      );
       await _settle(t);
     });
 
@@ -107,7 +113,7 @@ void main() {
       ),
     );
 
-    Future<void> open(WidgetTester t, [AccountRole _ = AccountRole.founder]) async {
+    Future<void> open(WidgetTester t) async {
       await _pump(t, host());
       await t.tap(find.text('open'));
       // The first frame starts the slide-up; the second ends it.
@@ -127,7 +133,7 @@ void main() {
     });
 
     testWidgets('no password: asks for it and deletes nothing', (t) async {
-      await open(t, AccountRole.founder);
+      await open(t);
       await t.tap(find.text(ProfileStrings.deleteAccount).last);
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text(AccountStrings.passwordRequired), findsOneWidget);
@@ -136,7 +142,7 @@ void main() {
 
     testWidgets('wrong password: says so and keeps the account', (t) async {
       auth.deleteAccountFails = AuthFailure.invalidCredentials;
-      await open(t, AccountRole.founder);
+      await open(t);
       await t.enterText(find.byType(TextField), 'Wrongpass1!');
       await t.tap(find.text(ProfileStrings.deleteAccount).last);
       await t.pump(const Duration(milliseconds: 300));
@@ -145,7 +151,7 @@ void main() {
     });
 
     testWidgets('correct password: the account is deleted', (t) async {
-      await open(t, AccountRole.founder);
+      await open(t);
       await t.enterText(find.byType(TextField), 'Rightpass1!');
       await t.tap(find.text(ProfileStrings.deleteAccount).last);
       // Deleted: the sheet slides away.

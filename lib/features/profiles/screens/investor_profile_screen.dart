@@ -58,7 +58,7 @@ class _InvestorProfileScreenState extends State<InvestorProfileScreen> {
     if (fresh != null && mounted) _vm.replaceInvestor(fresh);
   }
 
-  /// A ticket: everything it says, and (a founder) "Send request".
+  /// Shows a ticket's details; founders also get "Send request".
   void _openTicket(BuildContext context, InvestmentTicket t) =>
       showTicketInfoSheet(context, t, canSendRequest: _vm.showCta);
 

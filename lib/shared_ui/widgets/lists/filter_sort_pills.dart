@@ -41,7 +41,7 @@ class FilterSortPills extends StatelessWidget {
   }
 }
 
-/// One header pill: height 28, radius 999, white, no border, soft shadow, 12/600 text and 13 px icons.
+/// One header pill: icon, label and a down chevron; gold-tinted while active.
 class HeaderPill extends StatelessWidget {
   const HeaderPill({
     super.key,

@@ -15,7 +15,6 @@ import 'package:startsa/shared_ui/widgets/buttons/app_button.dart';
 
 import '../../support/fakes.dart';
 
-/// STARTSA_ANIMATIONS.md §2: Splash, Intro and Welcome.
 Future<void> _pump(WidgetTester t, Widget home, {bool reduce = false}) async {
   t.view.physicalSize = const Size(412, 892);
   t.view.devicePixelRatio = 1;
@@ -170,7 +169,7 @@ void main() {
       expect(find.byType(Rise), findsOneWidget);
       await t.pump(const Duration(seconds: 2));
       await t.pump(const Duration(milliseconds: 600));
-    }, skip: false);
+    });
 
     testWidgets('page 2: four bars grow 80 / 160 / 240 / 320 ms apart', (
       t,

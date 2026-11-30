@@ -60,7 +60,7 @@ class RoundsViewModel extends ChangeNotifier with SafeNotifier {
 
   Startup? _startup;
 
-  /// The startup as the screen has it now (it can change elsewhere, e.g.
+  /// The startup as the screen has it now; it can change on other tabs.
   final Startup Function()? _currentStartupOf;
   Startup? get _latest => _currentStartupOf?.call() ?? _startup;
 

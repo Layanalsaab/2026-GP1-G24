@@ -19,7 +19,7 @@ void main() {
     expect(user.createdAt, DateTime(2026, 10, 1));
   });
 
-  test('older profiles without the new fields still load', () {
+  test('profiles missing the optional fields still load', () {
     final user = AppUser.fromMap('u1', {
       'role': 'founder',
       'fullName': 'Shahad',

@@ -13,7 +13,6 @@ import 'app_overlay_route.dart';
 Future<T?> showAppBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-  String barrierLabel = 'Close',
   bool dismissible = true,
 }) {
   return showAppOverlay<T>(
@@ -24,7 +23,7 @@ Future<T?> showAppBottomSheet<T>(
     dimDuration: const Duration(milliseconds: 260),
     duration: Motion.slow,
     entry: AppOverlayEntry.slideUp,
-    label: barrierLabel,
+    label: 'Close',
     dismissible: dismissible,
   );
 }
@@ -35,19 +34,13 @@ class AppSheetScaffold extends StatelessWidget {
     required this.child,
     this.title,
     this.tall = false,
-    this.onClose,
-    this.color,
   });
 
   final Widget child;
   final String? title;
+
+  /// Fills the screen above the keyboard, less a 64 px gap.
   final bool tall;
-
-  /// Defaults to popping the sheet.
-  final VoidCallback? onClose;
-
-  /// The sheet fill: cream on light, the surface color on dark (null).
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -69,9 +62,7 @@ class AppSheetScaffold extends StatelessWidget {
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color:
-                color ??
-                (AppColors.isDark ? AppColors.surface : AppColors.cream),
+            color: AppColors.isDark ? AppColors.surface : AppColors.cream,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.sheet),
             ),
@@ -110,8 +101,7 @@ class AppSheetScaffold extends StatelessWidget {
                         ),
                       ),
                       _SheetCloseButton(
-                        onTap:
-                            onClose ?? () => Navigator.of(context).maybePop(),
+                        onTap: () => Navigator.of(context).maybePop(),
                       ),
                     ],
                   ),

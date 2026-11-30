@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import '../../../app_constants/founder_tools_strings.dart';
 import '../../../app_constants/validation_strings.dart';
 import '../../../data_access/device_services/logo_picker_service.dart';
-import '../../../data_access/firebase_services/invite_relay_service.dart';
 import '../../../data_access/repositories/invitation_repository.dart';
 import '../../../data_access/repositories/startup_repository.dart';
 import '../../../data_access/repositories/team_lookup.dart';
@@ -24,7 +23,7 @@ import '../../../models/startup_enums.dart';
 import '../../../models/team_member.dart';
 import 'startup_error_message.dart';
 
-/// Every field of the 4-step startup form that can show an error.
+/// Every field of the startup form that can show an error.
 enum StartupField {
   name,
   description,
@@ -96,7 +95,7 @@ enum StepAdvance {
 
   memberOpen,
 
-  /// The last step is complete: call StartupStepsViewModel.save.
+  /// The last step is complete: call [StartupStepsViewModel.save].
   readyToSave,
 }
 
@@ -175,8 +174,8 @@ class StartupStepsViewModel extends ChangeNotifier with SafeNotifier {
   final int? onlySection;
   bool get isSectionEdit => onlySection != null;
 
-  static const sectionSteps = [0, 1, 2, 3, 4, 5];
-  int? get onlyStep => onlySection == null ? null : sectionSteps[onlySection!];
+  /// The step of the section being edited (sections and steps share indexes).
+  int? get onlyStep => onlySection;
   final StartupRepository _repository;
   final UserRepository _users;
   final InvitationRepository _invitations;
@@ -599,7 +598,7 @@ class StartupStepsViewModel extends ChangeNotifier with SafeNotifier {
 
   bool get currentComplete => stepComplete(step);
 
-  /// The fields of Details section section (see sectionSteps).
+  /// The fields checked when only [section] is edited.
   List<StartupField> _sectionFields(int section) =>
       section == teamStep ? const [] : _fieldsOf(section);
 
@@ -1094,9 +1093,6 @@ class StartupStepsViewModel extends ChangeNotifier with SafeNotifier {
     }
   }
 
-  /// Why the last invitation e-mail was refused (shown in debug builds).
-  String? lastInviteError;
-
   /// What happened to the invitation e-mails of the last save.
   InviteSummary inviteSummary = const InviteSummary();
 
@@ -1148,9 +1144,6 @@ class StartupStepsViewModel extends ChangeNotifier with SafeNotifier {
         );
         if (!inv.isPending || inv.emailSent) continue;
         final outcome = await _invitations.sendEmail(inv);
-        if (outcome != InviteSendResult.sent) {
-          lastInviteError = InviteRelayService.lastError;
-        }
         switch (outcome) {
           case InviteSendResult.sent:
             sent++;
@@ -1169,7 +1162,6 @@ class StartupStepsViewModel extends ChangeNotifier with SafeNotifier {
         }
       } catch (e) {
         debugPrint('Could not create an invitation: $e');
-        lastInviteError = 'invitation: $e';
         failed++;
       }
     }
@@ -1181,7 +1173,7 @@ class StartupStepsViewModel extends ChangeNotifier with SafeNotifier {
     );
   }
 
-  /// True when the editor opened because of a role that no longer exists.
+  /// True when the last save was refused because the user's current role can't edit.
   bool lostPermission = false;
 
   Future<bool> _stillAllowed() async {

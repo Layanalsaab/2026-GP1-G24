@@ -25,7 +25,7 @@ class ExploreTab {
   /// Latest · Trending · For You, for investors and founders alike.
   static const defaults = [latest, trending, forYou];
 
-  /// The tabs of a founder or an investor (the same).
+  /// The tabs for a role; founders and investors get the same ones.
   static List<ExploreTab> forRole({required bool founder}) => defaults;
 }
 
@@ -44,7 +44,7 @@ class HomeHeader extends StatelessWidget {
     this.onTabChanged,
   });
 
-  /// How far the search bar overlaps the header (.below3 margin-top -24).
+  /// How far the search bar overlaps the header.
   static const double searchOverlap = 24;
 
   final String title;
@@ -58,8 +58,9 @@ class HomeHeader extends StatelessWidget {
   /// Red dot on the avatar (pops in after 250 ms).
   final bool hasNotification;
 
-  /// Semantic label of the avatar, e.g.
+  /// Semantic label of the avatar; "Open menu" when null.
   final String? menuLabel;
+
   final VoidCallback? onAvatarTap;
   final VoidCallback? onSignUp;
 

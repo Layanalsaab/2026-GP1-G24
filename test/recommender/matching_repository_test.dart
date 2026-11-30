@@ -129,7 +129,7 @@ void main() {
         ),
       ],
     });
-    // Read once (the live listeners have their own tests below).
+    // Reads once, without live listeners.
     repo = MatchingRepository(firestore: firestore, live: false);
   });
 
@@ -192,24 +192,30 @@ void main() {
     expect(r.map((m) => m.id), ['exact', 'close']);
   });
 
-  test('founder: open tickets first, then profiles (private startup)', () async {
-    final mine = Startup.fromMap(
-      'mine',
-      _startup({'founderId': 'u9', 'name': 'Mine', 'isPublic': false}),
-    )!;
-    final r = await repo.investorsForStartup(mine);
-    // ANG-3's profile doesn't fit, but their open ticket does.
-    expect(r.map((m) => m.id), ['ANG-3', 'ANG-1', 'ANG-2']);
-    expect(r[0].ticketId, 'ANG-3-T1');
-    expect(r[1].percent, 100); // sector and one of the two stages met; no models
-    expect(r[1].ticketId, isNull);
-    expect(r[2].close, isTrue);
-    expect(firestore.queries, ['investors.role', 'tickets.status']);
-    final profile = repo.investorById('ANG-1')!;
-    expect(profile.profileBio, 'Backs early fintech teams.');
-    expect(profile.ticketRange, 'SAR 100K – 500K');
-    expect(profile.title, 'Angel Investor');
-  });
+  test(
+    'founder: open tickets first, then profiles (private startup)',
+    () async {
+      final mine = Startup.fromMap(
+        'mine',
+        _startup({'founderId': 'u9', 'name': 'Mine', 'isPublic': false}),
+      )!;
+      final r = await repo.investorsForStartup(mine);
+      // ANG-3's profile doesn't fit, but their open ticket does.
+      expect(r.map((m) => m.id), ['ANG-3', 'ANG-1', 'ANG-2']);
+      expect(r[0].ticketId, 'ANG-3-T1');
+      expect(
+        r[1].percent,
+        100,
+      ); // sector and one of the two stages met; no models
+      expect(r[1].ticketId, isNull);
+      expect(r[2].close, isTrue);
+      expect(firestore.queries, ['investors.role', 'tickets.status']);
+      final profile = repo.investorById('ANG-1')!;
+      expect(profile.profileBio, 'Backs early fintech teams.');
+      expect(profile.ticketRange, 'SAR 100K – 500K');
+      expect(profile.title, 'Angel Investor');
+    },
+  );
 
   test('founder: a closed startup gets no matches and reads nothing', () async {
     final closed = Startup.fromMap(
@@ -247,8 +253,11 @@ void main() {
     expect(repo.investorById('ANG-1')!.profileBio, long);
   });
 
-  test('a read that fails throws (the screens show a calm message)', () async {
-    final broken = MatchingRepository(firestore: _FailingFirestore(), live: false);
+  test('a read that fails throws', () async {
+    final broken = MatchingRepository(
+      firestore: _FailingFirestore(),
+      live: false,
+    );
     await expectLater(broken.publicStartups(), throwsA(anything));
     final mine = Startup.fromMap('mine', _startup({'founderId': 'u9'}))!;
     await expectLater(broken.investorsForStartup(mine), throwsA(anything));
@@ -315,33 +324,35 @@ void main() {
         ),
       ]);
       await _settle();
-      expect(
-        (await liveRepo.investorsForStartup(a)).map((m) => m.id),
-        ['ANG-3', 'ANG-1'],
-      );
+      expect((await liveRepo.investorsForStartup(a)).map((m) => m.id), [
+        'ANG-3',
+        'ANG-1',
+      ]);
       // Saved as Media / Series B: other investors.
       final edited = a.copyWith(
         sector: Sector.fromValue('media'),
         stage: StartupStage.seriesB,
       );
-      expect(
-        (await liveRepo.investorsForStartup(edited)).map((m) => m.id),
-        ['ANG-3'],
-      );
+      expect((await liveRepo.investorsForStartup(edited)).map((m) => m.id), [
+        'ANG-3',
+      ]);
       expect(live.listens, ['investors', 'tickets']);
     });
 
-    test('a listener error: it throws, and a new listener starts next time', () async {
-      final failed = liveRepo.publicStartups();
-      live.fail('startups');
-      await expectLater(failed, throwsA(anything));
-      final retry = liveRepo.publicStartups();
-      live.send('startups', [
-        (id: 'a', data: _startup({'name': 'Alpha'})),
-      ]);
-      expect((await retry).map((s) => s.id), ['a']);
-      expect(live.listens, ['startups', 'startups']);
-    });
+    test(
+      'a listener error: it throws, and a new listener starts next time',
+      () async {
+        final failed = liveRepo.publicStartups();
+        live.fail('startups');
+        await expectLater(failed, throwsA(anything));
+        final retry = liveRepo.publicStartups();
+        live.send('startups', [
+          (id: 'a', data: _startup({'name': 'Alpha'})),
+        ]);
+        expect((await retry).map((s) => s.id), ['a']);
+        expect(live.listens, ['startups', 'startups']);
+      },
+    );
   });
 }
 

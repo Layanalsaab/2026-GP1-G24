@@ -123,13 +123,13 @@ function makePool(size) {
       id: `seed-pool-${String(i + 1).padStart(3, '0')}`,
       name, role, isFounder, sectors, city, bio,
       contribution: isFounder ? `Sets the vision and leads the company in ${sectors[0]}.` : teamLine,
-      // Contact: private for everybody, except four people used to test it.
+      // Contact: private for everybody, except three people used to test it.
       emailPublic: false, phonePublic: false,
       startups: [],
     });
   }
-  // Four founders to test the Contact section (the app always shows the
-  // profile; only these expose an e-mail / phone, each on its own).
+  // Three founders to test the Contact section: only these expose an e-mail,
+  // a phone, or both.
   const contact = (p, email, phone) => {
     if (email) { p.emailPublic = true; p.email = `${p.name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`; }
     if (phone) { p.phonePublic = true; p.phone = `5${String(10000000 + (hash(p.name) % 89999999))}`.slice(0, 9); }

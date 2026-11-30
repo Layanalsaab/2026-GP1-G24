@@ -31,7 +31,7 @@ enum StartupRole {
     };
   }
 
-  /// The TITLE of uid in startup (what the capsules say).
+  /// The role of uid in startup, as the role tags show it.
   static StartupRole? titleOf(Startup startup, String? uid) => of(startup, uid);
 }
 
@@ -47,8 +47,6 @@ class MyStartupEntry {
 
   /// The user's role in this startup.
   final StartupRole role;
-
-  bool get isFounder => role == StartupRole.founder;
 
   /// When it was created (founder) or when the user joined it.
   final DateTime addedAt;

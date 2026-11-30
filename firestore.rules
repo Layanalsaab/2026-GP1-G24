@@ -1,17 +1,14 @@
 rules_version = '2';
 
 // Deploy with: firebase deploy --only firestore:rules
-// (or paste into Firebase console -> Firestore -> Rules -> Publish).
-//
-// NOT YET TESTED against the emulator: the redesign added fields and the
-// bookmarks / publicProfiles collections (docs/08).
-// Run the rules unit tests or the emulator before publishing.
+// Run the tests in tools/rules_tests before publishing.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------------------------------------------------------------- users
     // Account management rules. Only the owner reads their own document;
-    // what other people may see of an investor lives in publicProfiles.
+    // what other people may see of an investor lives in investors/{uid}
+    // (their name and photo in publicProfiles).
     match /users/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
 
@@ -97,8 +94,7 @@ service cloud.firestore {
     }
 
     // Limits shared with the app (lib/helpers/validators.dart): name 2..50,
-    // bio <= 2000 (founders and investors), email <= 100, phone = 9 digits starting with 5, texts
-    // <= 1000.
+    // bio <= 2000, email <= 100, phone = 9 digits starting with 5, texts <= 1000.
     function validProfile(d) {
       return d.fullName is string
           && d.fullName.size() >= 2 && d.fullName.size() <= 50
@@ -125,10 +121,10 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------- publicProfiles
-    // The public face of an investor (name, title, city, sectors, stages,
-    // ticket, about, what they bring / hope to gain, linkedin, photo) so
-    // founders and guests can browse investors. Never the email or phone.
-    // Written by the owner (or a Cloud Function); readable by everyone.
+    // The public face of an account: a founder's profile (name, city, bio,
+    // sectors, linkedin, startups) and, for both roles, the name and photo.
+    // The email and phone only when set to Public. Written by the owner (or
+    // an admin script); readable by everyone.
     match /publicProfiles/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null && request.auth.uid == uid
@@ -167,8 +163,8 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------ investors
-    // Imported dataset investors (and later public investor profiles), with
-    // the same field names as an investor's users/{uid} document. Readable by
+    // Imported dataset investors and the listings of investors who signed
+    // up, with the same field names as an investor's users/{uid} document. Readable by
     // everyone; the import (Admin SDK) bypasses these rules. The email and
     // phone are listed only when the investor made them Public.
     match /investors/{investorId} {
@@ -238,7 +234,7 @@ service cloud.firestore {
 
       allow create: if request.auth != null
                     && request.resource.data.founderId == request.auth.uid
-                    // New: created by its owner, and active.
+                    // A new startup belongs to its creator and is active.
                     && request.resource.data.get('status', 'active') == 'active'
                     && request.resource.data.get('coFounderIds', []) is list
                     && request.resource.data.createdAt == request.time
@@ -353,12 +349,11 @@ service cloud.firestore {
       allow delete: if request.auth != null
                     && resource.data.founderId == request.auth.uid;
 
-      // ------------------------------------------------ funding rounds      // ------------------------------------------------ funding rounds
-      // startups/{startupId}/fundingRounds/{roundId}. Readable by everyone.
-      // Written by the founder, always in the
-      // same batch as the startup (StartupRepository), so the rules read the
-      // startup AS IT WILL BE after the batch (getAfter): an open round must
-      // be the startup's Funding ask with the same amount.
+      // ------------------------------------------------ funding rounds
+      // Written by the founder, always in the same batch as the startup
+      // (StartupRepository), so the rules read the startup as it will be
+      // after the batch (getAfter): an open round must be the startup's
+      // Funding ask with the same amount.
       match /fundingRounds/{roundId} {
         function startupNow() {
           return get(/databases/$(database)/documents/startups/$(startupId)).data;
@@ -463,20 +458,19 @@ service cloud.firestore {
     }
 
     // Mirrors the app's validation (lib/helpers/startup_validators.dart and
-    // the enums in lib/models/startup_enums.dart). The "legacy" values are
-    // what documents saved before the current lists were adopted still
-    // contain, so those startups can be updated without being rewritten first.
+    // the enums in lib/models/startup_enums.dart). Legacy values are still
+    // accepted so older startups can be updated without being rewritten.
     // The four enum fields use ONE regular-expression check each (a long
     // `in [...]` list costs one expression per value, and a request may
     // evaluate at most 1000 expressions: over it, Firestore refuses the
     // write). The ownership fields (coFounderIds, status, closedAt) are
-    // checked by the create / update rules, not
-    // here, to stay under that limit.
+    // checked by the create / update rules, not here, to stay under that
+    // limit.
     function validStartup(d) {
       // The required fields (founderId, name, description, sector, stage,
       // commerceModel, location, lookingFor, isPublic) are read below, and
       // reading a missing one refuses the write, so no separate hasAll() is
-      // needed (it cost a dozen of the 1000 expressions a request may use).
+      // needed (it would cost about a dozen expressions).
       return d.keys().hasOnly(['founderId', 'name', 'description',
                              'sector', 'sectorOther', 'otherSectors', 'stage',
                              'commerceModel', 'commerceModelOther',
@@ -501,7 +495,7 @@ service cloud.firestore {
                              'isArchived'])
         && d.get('isArchived', false) == false
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
-        // The one-line pitch: at most 120.
+        // The one-line pitch (the app itself allows 150 characters).
         && d.description is string && d.description.size() <= 1500
         && d.sector.matches('^(healthtech|fintech|edtech|ecommerce|logistics|agritech|proptech|cleantech|tourism|saas|ai|cybersecurity|gaming|media|foodtech|mobility|retail|energy|insurtech|legaltech|hr_tech|biotech|manufacturing|sports|other|hrtech|ecommerce_retail|logistics_transport|food_beverage|software_cloud)$')
         && d.stage.matches('^(pre_seed|seed|series_a|series_b|series_c|other|idea|mvp|early_revenue|growth)$')
@@ -519,7 +513,7 @@ service cloud.firestore {
         // characters, and required when the matching value is other.
         && validOther(d, 'sectorOther', d.sector)
         && validOther(d, 'commerceModelOther', d.commerceModel)
-        // The sectors after the main one (any number, at most all 25).
+        // The sectors after the main one.
         && (!('otherSectors' in d) || (d.otherSectors is list && d.otherSectors.size() <= 30))
         && validFoundedYear(d)
         && optionalString(d, 'websiteUrl', 2048)
@@ -586,7 +580,7 @@ service cloud.firestore {
       return v == null || v is int;
     }
 
-    // The founded year runs from 1900 to the current year.
+    // The founded year: 1900..2999 here; the app checks the exact range.
     function validFoundedYear(d) {
       return !('foundedYear' in d) || d.foundedYear == null
         || (d.foundedYear is int && d.foundedYear >= 1900
@@ -722,9 +716,9 @@ service cloud.firestore {
 
     // -------------------------------------------------------------- tickets
     // An investor's investment tickets (tickets/{investorId}-T1, ...). Any
-    // signed-in user can read them, so matching can use them. The admin
-    // scripts (tools/investor_tickets) write the sample ones; an investor
-    // creates, edits, closes and deletes their own in the Investment Wallet.
+    // signed-in user can read them, so matching can use them. Admin scripts
+    // write the sample ones; an investor creates, edits, closes and deletes
+    // their own in the Investment Wallet.
     function validTicket(d) {
       return d.name is string && d.name.size() > 0 && d.name.size() <= 40
         && d.sectors is list && d.sectors.size() > 0 && d.sectors.size() <= 25

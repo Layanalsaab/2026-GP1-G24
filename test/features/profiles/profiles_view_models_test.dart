@@ -77,7 +77,7 @@ void main() {
       expect(own.showShare, isFalse);
     });
 
-    test('tabs and display values follow the prototype', () {
+    test('tabs and display values', () {
       session.signIn(_investor);
       final vm = StartupProfileViewModel(startup: startup, session: session);
       // The six steps of the add-startup form, in the same order.
@@ -92,20 +92,6 @@ void main() {
       vm.selectTab(3);
       expect(vm.tab, 3);
       expect(vm.infoLine, 'HealthTech · Pre-seed · Riyadh');
-      expect(vm.raising, 'SAR 500K');
-      expect(vm.lookingFor, ['Funding', 'Talent']);
-      final cells = vm.financials.map((c) => c.$1).toList();
-      expect(cells, contains('Raising'));
-      expect(
-        cells,
-        isNot(contains('City')),
-        reason: 'the city is in the header',
-      );
-      expect(
-        cells,
-        isNot(contains('Founded')),
-        reason: 'founded is in the header',
-      );
     });
   });
 
@@ -157,7 +143,7 @@ void main() {
     });
   });
 
-  group('Part 8: contact visibility and carry-over', () {
+  group('contact visibility and carry-over', () {
     AccountViewModel vmFor(AppUser u) => AccountViewModel(
       user: u,
       userRepository: FakeUserRepository(),
@@ -165,19 +151,8 @@ void main() {
       session: session,
     );
 
-    test('others see only what is public; I always see both', () {
-      final both = _founder.copyWith(emailPublic: true, phonePublic: true);
-      final onlyPhone = _founder.copyWith(
-        emailPublic: false,
-        phonePublic: true,
-      );
+    test('the owner sees both details even when they are private', () {
       final none = _founder.copyWith(emailPublic: false, phonePublic: false);
-      expect(vmFor(both).contactRows(isOwner: false), hasLength(2));
-      expect(
-        vmFor(onlyPhone).contactRows(isOwner: false).single.kind,
-        ContactKind.phone,
-      );
-      expect(vmFor(none).contactRows(isOwner: false), isEmpty);
       expect(vmFor(none).contactRows(), hasLength(2));
     });
 
@@ -194,7 +169,7 @@ void main() {
         session: session,
       );
       await vm.reload();
-      expect(vm.startupEntries.first.isFounder, isTrue);
+      expect(vm.startupEntries.first.role, StartupRole.founder);
       expect(vm.startupEntries, hasLength(2));
       expect(vm.startupEntries.last.role, StartupRole.coFounder);
     });
@@ -245,7 +220,6 @@ void main() {
         expect(vm.hasChanges, isTrue);
         // Typing it back is no change (although the form was touched).
         vm.setFullName(name);
-        expect(vm.dirty, isTrue);
         expect(vm.hasChanges, isFalse);
         vm.setEmailPublic(!vm.emailPublic);
         expect(vm.hasChanges, isTrue);

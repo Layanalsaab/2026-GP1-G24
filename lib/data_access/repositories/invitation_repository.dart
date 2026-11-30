@@ -224,7 +224,7 @@ class InvitationRepository {
     await _removeFromInviteIndex(existing.emailLower, existing.startupName);
   }
 
-  /// The founder invites email to take startup over when he leaves.
+  /// Invites email to take startup over when the founder leaves.
   Future<Invitation> inviteOwner({
     required Startup startup,
     required String email,
@@ -303,7 +303,7 @@ class InvitationRepository {
     }
   }
 
-  /// The invitations I sent for startupId (statuses: Invited / Declined).
+  /// The invitations the signed-in user sent for startupId.
   Future<List<Invitation>> sentFor(String startupId) async {
     final docs = await _firestore.queryWhereEqual(_col, 'invitedBy', _uid);
     return [
@@ -329,7 +329,7 @@ class InvitationRepository {
     ];
   }
 
-  /// My pending invitations (my account must have a VERIFIED e-mail).
+  /// The signed-in user's pending invitations (needs a verified e-mail).
   Future<List<Invitation>> pendingForMe() async {
     final account = _auth.currentAccount;
     if (account == null || !account.emailVerified) return const [];
@@ -345,7 +345,7 @@ class InvitationRepository {
     ];
   }
 
-  /// Joins the team. For a handover, returns my new founder entry.
+  /// Joins the team. For a handover, returns the new founder's team entry.
   Future<TeamMember?> accept(
     Invitation invitation, {
     required String fullName,
@@ -392,7 +392,7 @@ class InvitationRepository {
       }),
     ]);
     await _removeFromInviteIndex(invitation.emailLower, invitation.startupName);
-    // My profile now lists this startup.
+    // The public profile lists this startup from now on.
     unawaited(PublicProfileRepository.instance.refreshMyStartups(uid));
     return null;
   }
@@ -467,7 +467,7 @@ class InvitationRepository {
         {
           StartupFields.founderId: uid,
           StartupFields.team: team,
-          // The previous founder stays on the team, if he chose to.
+          // The previous founder stays on the team, if they chose to.
           if (stay != null) ...{
             StartupFields.memberIds: _firestore.arrayUnion([previous]),
             '${StartupFields.memberRoles}.$previous': stay,

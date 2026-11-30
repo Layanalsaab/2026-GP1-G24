@@ -83,18 +83,8 @@ void main() {
       },
     );
 
-    test('Leave removes only the user from a real startup', () async {
-      repo.memberOf.add(withMembers);
-      final vm = MyStartupsViewModel(repository: repo, teamStartups: const []);
-      addTearDown(vm.dispose);
-      await vm.load();
-      await vm.leave('real-1');
-      expect(repo.left, ['real-1']);
-      expect(vm.entries, isEmpty);
-    });
-
     test(
-      'a sample startup is left locally, without touching the backend',
+      'leave drops the startup from the list without touching the backend',
       () async {
         final vm = MyStartupsViewModel(
           repository: repo,
@@ -109,7 +99,7 @@ void main() {
         addTearDown(vm.dispose);
         await vm.load();
         final sampleId = PrototypeSeed.naql.id;
-        await vm.leave(sampleId);
+        vm.leave(sampleId);
         expect(repo.left, isEmpty);
         expect(vm.entries.any((e) => e.startup.id == sampleId), isFalse);
       },

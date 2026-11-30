@@ -18,7 +18,8 @@ import 'package:startsa/shared_ui/widgets/overlays/app_toast.dart';
 
 import 'wallet_logic_test.dart' hide main;
 
-/// The public startups for the matches (Rafeeq Health: HealthTech, Pre-seed, raising SAR 500,000).
+/// Serves Rafeeq Health (HealthTech, Pre-seed, raising SAR 500,000) as the
+/// only public startup.
 class StartupsFirestore extends MemoryFirestore {
   @override
   Future<List<FirestoreDocument>> queryWhereEqual(
@@ -133,9 +134,7 @@ void main() {
     expect(find.text('Tap a ticket to see its details.'), findsOneWidget);
   });
 
-  testWidgets('Add ticket: invalid shows the errors, valid asks to confirm', (
-    t,
-  ) async {
+  testWidgets('Add ticket: invalid shows the errors, valid adds it', (t) async {
     final vm = await open(t);
     await press(t, find.text('Add ticket'));
     expect(find.text('New ticket'), findsOneWidget);
@@ -192,7 +191,7 @@ void main() {
     expect(find.text('New ticket'), findsNothing);
   });
 
-  group('Other in the sectors (the same box as everywhere)', () {
+  group('Other in the sectors', () {
     Future<void> openSectors(WidgetTester t) async {
       await press(t, find.text('Add ticket'));
       await press(t, find.text('Select sectors'));
@@ -236,7 +235,7 @@ void main() {
       expect(vm.sectorsToSave, ['SportsTech']);
     });
 
-    testWidgets('Other left blank is refused, like in the forms', (t) async {
+    testWidgets('Other left blank is refused', (t) async {
       await open(t);
       await openSectors(t);
       await press(t, find.text('Done'));
@@ -427,9 +426,7 @@ void main() {
     expect(find.text('Ticket saved'), findsNothing);
   });
 
-  testWidgets('the Requests tab: only the empty text, nothing works', (
-    t,
-  ) async {
+  testWidgets('the Requests tab shows only the empty text', (t) async {
     await open(
       t,
       tickets: [ticket(id: 'inv1-T1', name: 'Health bets')],
@@ -444,10 +441,7 @@ void main() {
       expect(find.widgetWithText(AppFilterChip, f), findsOneWidget);
     }
     await press(t, find.widgetWithText(AppFilterChip, 'Pending · 0'));
-    expect(
-      find.text('No requests yet.'),
-      findsOneWidget,
-    );
+    expect(find.text('No requests yet.'), findsOneWidget);
   });
 
   testWidgets('Send request on a match does nothing', (t) async {

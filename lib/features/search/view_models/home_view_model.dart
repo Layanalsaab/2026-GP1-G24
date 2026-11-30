@@ -122,10 +122,6 @@ class HomeViewModel extends ChangeNotifier with SafeNotifier {
 
   bool get isGuest => role == SessionRole.guest;
   bool get isFounder => role == SessionRole.founder;
-  bool get isInvestor => role == SessionRole.investor;
-
-  /// Founder's own startups (hidden from the lists).
-  List<Startup> get ownStartups => _own;
 
   void setOwnStartups(
     List<Startup> startups, {
@@ -279,13 +275,12 @@ class HomeViewModel extends ChangeNotifier with SafeNotifier {
     if (query.trim().isNotEmpty)
       HomeChip(label: query.trim(), isQuery: true, onRemove: clearQuery),
     for (final g in groups)
-      if (!g.single)
-        for (final o in g.options)
-          if ((selection[g.title] ?? const <String>{}).contains(o))
-            HomeChip(
-              label: _chipLabel(g, o),
-              onRemove: () => removeFilter(g.title, o),
-            ),
+      for (final o in g.options)
+        if ((selection[g.title] ?? const <String>{}).contains(o))
+          HomeChip(
+            label: _chipLabel(g, o),
+            onRemove: () => removeFilter(g.title, o),
+          ),
   ];
 
   /// How many items a draft selection gives (the sheet's apply label).

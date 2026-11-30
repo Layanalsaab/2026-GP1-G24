@@ -66,7 +66,7 @@ class PublicProfileRepository {
     return out;
   }
 
-  /// Forget the cached names (after I change my own name).
+  /// Forgets the cached names (after the user changes their name).
   static void forgetNames() => _nameCache.clear();
 
   /// The startups of profile, each with the person's role there.

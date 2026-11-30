@@ -1,4 +1,4 @@
-"""Sector, stage and commerce-model groups as binary vectors (design PDF 2.3)."""
+"""Sector, stage and commerce-model groups as binary vectors."""
 
 from __future__ import annotations
 

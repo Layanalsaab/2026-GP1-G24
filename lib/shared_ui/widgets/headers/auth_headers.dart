@@ -53,15 +53,13 @@ class HeaderTopRow extends StatelessWidget {
     super.key,
     this.onBack,
     this.trailing,
-    this.backLabel = 'Back',
     this.close = false,
   });
 
   final VoidCallback? onBack;
 
-  /// Replaces the logo (e.g.
+  /// Replaces the logo on the right.
   final Widget? trailing;
-  final String backLabel;
   final bool close;
 
   @override
@@ -72,11 +70,7 @@ class HeaderTopRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           if (onBack != null)
-            HeaderBackButton(
-              onTap: onBack,
-              semanticLabel: backLabel,
-              close: close,
-            )
+            HeaderBackButton(onTap: onBack, semanticLabel: 'Back', close: close)
           else
             const SizedBox(width: 44, height: 44),
           trailing ?? const HeaderLogo(),
@@ -111,19 +105,11 @@ class AuthHeader extends StatelessWidget {
     super.key,
     required this.title,
     required this.onBack,
-    this.trailing,
-    this.subtitle,
     this.overlap = 44,
   });
 
   final String title;
   final VoidCallback? onBack;
-
-  /// Right side of the top row; null = the logo.
-  final Widget? trailing;
-
-  /// Small line under the title (My Startups count).
-  final String? subtitle;
   final double overlap;
 
   @override
@@ -134,17 +120,12 @@ class AuthHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          HeaderTopRow(onBack: onBack, trailing: trailing),
+          HeaderTopRow(onBack: onBack),
           HeaderTitle(
             title,
             style: AppText.authTitle,
             margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           ),
-          if (subtitle != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-              child: Text(subtitle!, style: AppText.onGreenMeta),
-            ),
         ],
       ),
     );
@@ -160,7 +141,6 @@ class StepHeader extends StatelessWidget {
     this.onBack,
     this.edit = false,
     this.label,
-    this.overlap = 44,
     this.showProgress = true,
   });
 
@@ -182,9 +162,8 @@ class StepHeader extends StatelessWidget {
 
   /// Overrides the generated label.
   final String? label;
-  final double overlap;
 
-  /// The generated label, e.g.
+  /// "STEP N OF M", with "EDIT STARTUP · " in front when editing.
   static String labelFor(int step, int total, {bool edit = false}) =>
       '${edit ? 'EDIT STARTUP · ' : ''}STEP $step OF $total';
 
@@ -192,7 +171,7 @@ class StepHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = (label ?? labelFor(step, total, edit: edit)).toUpperCase();
     return ArchHeaderShell(
-      overlap: overlap,
+      overlap: 44,
       padding: EdgeInsets.fromLTRB(8, 6, 8, showProgress ? 64 : 52),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,21 +201,15 @@ class StepHeader extends StatelessWidget {
 }
 
 class RoleHeader extends StatelessWidget {
-  const RoleHeader({
-    super.key,
-    required this.title,
-    required this.onBack,
-    this.overlap = 48,
-  });
+  const RoleHeader({super.key, required this.title, required this.onBack});
 
   final String title;
   final VoidCallback? onBack;
-  final double overlap;
 
   @override
   Widget build(BuildContext context) {
     return ArchHeaderShell(
-      overlap: overlap,
+      overlap: 48,
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 130),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

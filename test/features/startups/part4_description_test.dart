@@ -7,7 +7,7 @@ import 'package:startsa/features/startups/widgets/startup_step_body.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('Startup Description: the unique question has the new hint', (
+  testWidgets('Startup Description: the unique question shows its hint', (
     t,
   ) async {
     await t.binding.setSurfaceSize(const Size(412, 1800));
@@ -22,7 +22,6 @@ void main() {
       ),
     );
     await t.pump(const Duration(milliseconds: 400));
-    // The question is unchanged; only its placeholder changed.
     expect(
       find.textContaining(
         'What makes your startup unique?',
@@ -55,7 +54,6 @@ void main() {
       ),
     );
     await t.pump(const Duration(milliseconds: 400));
-    // Nothing is red before anybody touches the step.
     expect(vm.errorOf(StartupField.problem), isNull);
     expect(vm.errorOf(StartupField.solution), isNull);
     expect(vm.errorOf(StartupField.advantage), isNull);

@@ -9,8 +9,18 @@ class AccountStrings {
   static const investorTitle = 'Angel Investor';
 
   static const _months = [
-    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-    'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   /// "Joined October 2026".
@@ -40,7 +50,6 @@ class AccountStrings {
     return FounderToolsStrings.roleFounder;
   }
 
-  static const save = 'Save';
   static const saveFailed = "We couldn't save your changes. Please try again.";
 
   static const currentPasswordRequired = 'Please enter your current password.';
@@ -60,7 +69,7 @@ class AccountStrings {
       'Your account and personal information will be permanently deleted.';
   static const cannotBeUndone = 'This cannot be undone.';
 
-  /// The password step: only this line (the warning came before).
+  /// The password step (the warning is shown before it).
   static const deletePasswordText =
       'Enter your password to delete your account.';
   static const deletePasswordLabel = 'Password';
@@ -68,7 +77,7 @@ class AccountStrings {
   static const passwordRequired = 'Please enter your password.';
   static const passwordIncorrect = 'The password is incorrect.';
 
-  // The founder's choice for each startup he holds
+  // The founder's choice for each startup they founded
   static const fatesTitle = 'Before you delete your account';
   static String fatesText(int joined) {
     final leave = switch (joined) {
@@ -97,7 +106,6 @@ class AccountStrings {
       'They will decide whether it appears in the Hub.';
   static const fatesContinue = 'Continue';
 
-  static const optional = '(optional)';
   static const changePhoto = 'Change photo';
   static const removePhoto = 'Remove photo';
   static const cropPhotoTitle = 'Crop photo';

@@ -4,7 +4,7 @@ import '../../motion/motion.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 
-/// "Expected revenue" bars (prototype .prev): three columns (gap 12, height 150, padding 6 4 0).
+/// "Expected revenue" bars: one column per value; the last one is gold.
 class RevenueBars extends StatelessWidget {
   const RevenueBars({
     super.key,
@@ -16,10 +16,10 @@ class RevenueBars extends StatelessWidget {
   /// Raw numbers used for the relative heights.
   final List<double> values;
 
-  /// e.g.
+  /// Text under each bar.
   final List<String> labels;
 
-  /// e.g.
+  /// The formatted value under each label.
   final List<String> valueLabels;
 
   @override
@@ -120,12 +120,10 @@ class AreaChart extends StatefulWidget {
     super.key,
     required this.values,
     this.axisLabels = const [],
-    this.height = 80,
   });
 
   final List<double> values;
   final List<String> axisLabels;
-  final double height;
 
   @override
   State<AreaChart> createState() => _AreaChartState();
@@ -207,7 +205,7 @@ class _AreaChartState extends State<AreaChart>
           child: AnimatedBuilder(
             animation: _c,
             builder: (context, _) => SizedBox(
-              height: widget.height,
+              height: 80,
               width: double.infinity,
               child: CustomPaint(painter: _AreaPainter(_current())),
             ),
@@ -297,7 +295,7 @@ class OwnershipSegment {
   final Color color;
 }
 
-/// Stacked ownership bar (prototype .obar): 12 high, radius 6, 2 px gaps, #F1EFEA track.
+/// Stacked ownership bar: 12 high, radius 6, 2 px gaps between segments.
 class OwnershipBar extends StatefulWidget {
   const OwnershipBar({super.key, required this.segments});
 

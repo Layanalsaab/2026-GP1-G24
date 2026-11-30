@@ -6,7 +6,7 @@ import 'package:startsa/helpers/startup_validators.dart';
 void main() {
   final now = DateTime(2026, 10, 19);
 
-  test('required text fields show the prototype copy', () {
+  test('required text fields show their messages', () {
     expect(StartupValidators.name(' '), ValidationStrings.startupName);
     expect(
       StartupValidators.description(''),
@@ -112,7 +112,7 @@ void main() {
     });
   });
 
-  test('short money matches the prototype', () {
+  test('short money format', () {
     expect(Formatters.shortMoney(2400000000), '2.4B');
     expect(Formatters.shortMoney(600000000), '600M');
     expect(Formatters.shortMoney(24000000), '24M');

@@ -472,7 +472,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 }
 
-/// Cream top bar (prototype .topbar): close, title and the green "Save" pill (38 high).
+/// The top bar: close, title and the Save pill.
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.onClose,
@@ -485,6 +485,7 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onSave;
   final bool loading;
 
+  /// Greys out Save; a tap still runs it to show the errors.
   final bool looksOff;
 
   @override

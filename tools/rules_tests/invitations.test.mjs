@@ -53,7 +53,7 @@ await check('the founder invites another', true, () => setDoc(doc(founder, 'invi
 await check('stranger cannot create', false, () => setDoc(doc(stranger, 'invitations', 'S1~zed@gmail.com'), inv({ emailLower: 'zed@gmail.com', invitedBy: 'x1' })));
 await check('wrong id is refused', false, () => setDoc(doc(founder, 'invitations', 'S1~other'), inv({ emailLower: 'q@gmail.com' })));
 await check('claiming to be someone else is refused', false, () => setDoc(doc(founder, 'invitations', 'S1~liar@gmail.com'), inv({ emailLower: 'liar@gmail.com', invitedBy: 'c1' })));
-// ('owner' is a real role now: the founder inviting someone to take over.)
+// 'owner' is a valid role (an invitation to take the startup over), so test another value.
 await check('bad role is refused', false, () => setDoc(doc(founder, 'invitations', 'S1~bad@gmail.com'), inv({ emailLower: 'bad@gmail.com', role: 'admin' })));
 await check('invalid e-mail is refused', false, () => setDoc(doc(founder, 'invitations', 'S1~nope'), inv({ emailLower: 'nope' })));
 
@@ -215,8 +215,7 @@ await check('a startup without otherSectors (an older one) still saves', true, a
   await setDoc(doc(founder, 'startups', 'M4'), d);
 });
 
-// Closing, the owner leaving, taking over (docs: Closing a Startup, Leaving
-// and Deleting an Account)
+// Closing, the owner leaving, taking over
 await check('a startup with nothing ticked in the Startup Ask can be created', true, () => setDoc(doc(founder, 'startups', 'A0'), maxStartup({ lookingFor: [], fundingRequirement: null, raisedInRound: null, partnerTypes: [], supportTypes: [] })));
 await check('a new startup as the app writes it (status, coFounderIds) can be created', true, () => setDoc(doc(founder, 'startups', 'O1'), maxStartup({ status: 'active', coFounderIds: [] })));
 await check('creating a startup that names someone else as its founder is refused', false, () => setDoc(doc(founder, 'startups', 'O2'), maxStartup({ founderId: 'x1' })));

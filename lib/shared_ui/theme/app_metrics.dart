@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Spacing, radii, sizes and shadows (docs/02_design_system.md §3).
-class AppSpace {
-  AppSpace._();
-}
-
+/// Corner radii.
 class AppRadius {
   AppRadius._();
 
@@ -19,6 +15,7 @@ class AppRadius {
   static const double pill = 999;
 }
 
+/// Fixed control sizes.
 class AppSize {
   AppSize._();
 

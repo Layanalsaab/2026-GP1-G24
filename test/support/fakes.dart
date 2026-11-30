@@ -84,22 +84,14 @@ class FakeAuthService implements AuthService {
     if (resetFails != null) throw AuthException(resetFails!);
   }
 
-  /// Fails reauthenticate when set (e.g.
-  AuthFailure? reauthFails;
-  AuthFailure? updatePasswordFails;
-  String? updatedPassword;
-
   @override
   Future<void> reauthenticate(String email, String password) async {
     calls.add('reauth');
-    if (reauthFails != null) throw AuthException(reauthFails!);
   }
 
   @override
   Future<void> updatePassword(String newPassword) async {
     calls.add('updatePassword');
-    if (updatePasswordFails != null) throw AuthException(updatePasswordFails!);
-    updatedPassword = newPassword;
   }
 
   @override
@@ -121,8 +113,6 @@ class FakeUserRepository implements UserRepository {
   final Map<String, AppUser> profiles = {};
   bool createFails = false;
   AuthFailure? getFails;
-
-  Future<void>? getProfileGate;
 
   @override
   Future<void> createProfile({
@@ -160,7 +150,6 @@ class FakeUserRepository implements UserRepository {
 
   @override
   Future<AppUser?> getProfile(String uid) async {
-    await getProfileGate;
     if (getFails != null) throw AuthException(getFails!);
     return profiles[uid];
   }
@@ -168,7 +157,6 @@ class FakeUserRepository implements UserRepository {
   int onboardingSaves = 0;
   InvestorCriteria? savedInvestorCriteria;
   String? savedValueOffered;
-  final List<String> completedOnboarding = [];
 
   @override
   Future<void> saveInvestorOnboarding({
@@ -193,7 +181,6 @@ class FakeUserRepository implements UserRepository {
   @override
   Future<void> completeOnboarding(String uid) async {
     if (updateFails != null) throw AuthException(updateFails!);
-    completedOnboarding.add(uid);
     final p = profiles[uid];
     if (p != null) profiles[uid] = p.copyWith(onboardingCompleted: true);
   }
@@ -232,15 +219,8 @@ class FakeUserRepository implements UserRepository {
     };
   }
 
-  /// Scripted: the photo upload / removal fails with this failure.
-  AuthFailure? photoFails;
-  final List<String> photoUploads = [];
-  final List<String> photoRemovals = [];
-
   @override
   Future<String> uploadProfilePhoto(String uid, File photo) async {
-    if (photoFails != null) throw AuthException(photoFails!);
-    photoUploads.add(uid);
     const data = 'QUJD'; // base64 text of a tiny picture
     final p = profiles[uid];
     if (p != null) profiles[uid] = p.copyWith(photoData: data);
@@ -249,18 +229,14 @@ class FakeUserRepository implements UserRepository {
 
   @override
   Future<void> removeProfilePhoto(String uid) async {
-    if (photoFails != null) throw AuthException(photoFails!);
-    photoRemovals.add(uid);
     final p = profiles[uid];
     if (p != null) profiles[uid] = p.copyWith(clearPhoto: true);
   }
 
   final List<String> deletedProfiles = [];
-  AuthFailure? deleteProfileFails;
 
   @override
   Future<void> deleteProfile(String uid) async {
-    if (deleteProfileFails != null) throw AuthException(deleteProfileFails!);
     deletedProfiles.add(uid);
     profiles.remove(uid);
   }
@@ -272,12 +248,9 @@ class FakeAuthRepository implements AuthRepository {
   int logInCalls = 0;
   int resendCalls = 0;
   int resetCalls = 0;
-  int signOutCalls = 0;
 
   /// If set, the next call waits for this future (to test loading states).
   Future<void>? gate;
-
-  File? lastSignUpPhoto;
 
   /// The extra profile fields of the last signUp call.
   Map<String, String?>? lastSignUp;
@@ -299,10 +272,6 @@ class FakeAuthRepository implements AuthRepository {
     email: 'a@b.co',
   );
 
-  /// A founder who already finished onboarding.
-  AppUser get onboardedFounder =>
-      loggedInUser.copyWith(onboardingCompleted: true);
-
   @override
   Future<SignupResult> signUp({
     required String fullName,
@@ -322,7 +291,6 @@ class FakeAuthRepository implements AuthRepository {
     bool phonePublic = false,
   }) async {
     signUpCalls++;
-    lastSignUpPhoto = photo;
     lastSignUp = {
       'phone': phone,
       'city': city,
@@ -407,9 +375,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<AppUser?> restoreSession() async => sessionUser;
 
   @override
-  Future<void> signOut() async {
-    signOutCalls++;
-  }
+  Future<void> signOut() async {}
 
   int changePasswordCalls = 0;
   AuthFailure? changePasswordFails;
@@ -427,9 +393,6 @@ class FakeAuthRepository implements AuthRepository {
   int deleteAccountCalls = 0;
   AuthFailure? deleteAccountFails;
 
-  /// The founder's choices passed to the last deleteAccount.
-  Map<String, StartupFate>? deletedWithFates;
-
   @override
   Future<void> deleteAccount({
     String? password,
@@ -438,15 +401,12 @@ class FakeAuthRepository implements AuthRepository {
     deleteAccountCalls++;
     await gate;
     if (deleteAccountFails != null) throw AuthException(deleteAccountFails!);
-    deletedWithFates = fates;
   }
 
-  int verifyPasswordCalls = 0;
   AuthFailure? verifyPasswordFails;
 
   @override
   Future<void> verifyPassword(String password) async {
-    verifyPasswordCalls++;
     if (verifyPasswordFails != null) throw AuthException(verifyPasswordFails!);
   }
 }
@@ -475,14 +435,9 @@ class FakeStartupRepository implements StartupRepository {
 
   @override
   final ValueNotifier<int> changes = ValueNotifier<int>(0);
-  AuthFailure? fetchFails;
-  AuthFailure? deleteFails;
 
   @override
-  Future<List<Startup>> fetchMyStartups() async {
-    if (fetchFails != null) throw AuthException(fetchFails!);
-    return List.of(startups);
-  }
+  Future<List<Startup>> fetchMyStartups() async => List.of(startups);
 
   @override
   Future<Startup> create(Startup startup, {File? logo}) async {
@@ -497,15 +452,11 @@ class FakeStartupRepository implements StartupRepository {
   /// Startups the signed-in user belongs to (co-founder / team member).
   final List<Startup> memberOf = [];
 
-  /// Startups the user left (to check Leave removes only their membership).
+  /// Ids of the startups the user left.
   final List<String> left = [];
 
-  final List<(String, List<TeamMember>)> teamsSet = [];
-
   @override
-  Future<void> setTeam(String startupId, List<TeamMember> team) async {
-    teamsSet.add((startupId, team));
-  }
+  Future<void> setTeam(String startupId, List<TeamMember> team) async {}
 
   @override
   Future<Startup?> fetchById(String id) async =>
@@ -602,7 +553,7 @@ class FakeStartupRepository implements StartupRepository {
   Map<String, StartupFate>? settledFates;
   AuthFailure? closeAllFails;
 
-  /// Kept for older tests: whether the startups were settled.
+  /// Whether settleMineBeforeDeletion ran.
   bool get closedAllMine => settledFates != null;
 
   @override
@@ -625,7 +576,6 @@ class FakeStartupRepository implements StartupRepository {
 
   @override
   Future<void> delete(Startup startup) async {
-    if (deleteFails != null) throw AuthException(deleteFails!);
     startups.removeWhere((s) => s.id == startup.id);
   }
 }

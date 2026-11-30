@@ -8,14 +8,14 @@ import 'motion_tokens.dart';
 
 export 'motion_tokens.dart';
 
-/// Motion tokens and reusable effects (docs/03_motion.md).
+/// Motion tokens and reduced-motion helpers.
 class Motion {
   Motion._();
 
   /// Default curve for almost everything.
   static const easeOut = AppCurves.easeOut;
 
-  /// SVG line drawing, legacy tab bar.
+  /// SVG line drawing.
   static const easeInOut = AppCurves.easeInOut;
 
   /// Sheets and the side drawer.
@@ -42,15 +42,14 @@ class Motion {
     int index, {
     int stepMs = 40,
     int leadMs = 0,
-    int maxIndex = 12,
   }) {
     if (reduced(context)) return Duration.zero;
-    final i = index > maxIndex ? maxIndex : index;
+    final i = index > 12 ? 12 : index;
     return Duration(milliseconds: leadMs + stepMs * i);
   }
 }
 
-/// Plays builder once after delay, driving a 0..1 animation.
+/// Runs [controller] from 0 to 1 once, after [delay].
 abstract class _OneShotState<T extends StatefulWidget> extends State<T>
     with SingleTickerProviderStateMixin {
   late final AnimationController controller;
@@ -93,22 +92,21 @@ abstract class _OneShotState<T extends StatefulWidget> extends State<T>
   }
 }
 
-/// opacity 0 -> 1 and translateY offset -> 0 (the prototype's rise).
+/// Fades in while sliding up by [offset].
 class Rise extends StatefulWidget {
   const Rise({
     super.key,
     required this.child,
     this.delay = Duration.zero,
     this.duration = const Duration(milliseconds: 360),
-    this.offset = 10,
-  });
+  }) : offset = 10;
 
   final Widget child;
   final Duration delay;
   final Duration duration;
   final double offset;
 
-  /// cardIn: 320 ms, 8 px.
+  /// Card entrance: 320 ms, 8 px.
   const Rise.card({super.key, required this.child, this.delay = Duration.zero})
     : duration = const Duration(milliseconds: 320),
       offset = 8;
@@ -146,18 +144,16 @@ class _RiseState extends _OneShotState<Rise> {
   }
 }
 
-/// opacity 0 -> 1 (the prototype's fade-in, 500 ms).
+/// Fades in once over 500 ms.
 class FadeInOnce extends StatefulWidget {
   const FadeInOnce({
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 500),
   });
 
   final Widget child;
   final Duration delay;
-  final Duration duration;
 
   @override
   State<FadeInOnce> createState() => _FadeInOnceState();
@@ -167,7 +163,7 @@ class _FadeInOnceState extends _OneShotState<FadeInOnce> {
   @override
   Duration get delay => widget.delay;
   @override
-  Duration get duration => widget.duration;
+  Duration get duration => const Duration(milliseconds: 500);
 
   @override
   Widget build(BuildContext context) => FadeTransition(
@@ -176,7 +172,7 @@ class _FadeInOnceState extends _OneShotState<FadeInOnce> {
   );
 }
 
-/// opacity 0 -> 1, scale .92 -> 1, translateY 8 -> 0 (logo-in, 700 ms).
+/// Fades in, scales .92 -> 1 and rises 8 px over 700 ms.
 class LogoIn extends StatefulWidget {
   const LogoIn({super.key, required this.child});
 
@@ -218,7 +214,7 @@ class _LogoInState extends _OneShotState<LogoIn> {
   }
 }
 
-/// scale .7 -> 1.15 (at 60 %) -> 1 over 320 ms (pop).
+/// Scales .7 -> 1.15 (at 60 %) -> 1 over 320 ms.
 class Pop extends StatefulWidget {
   const Pop({super.key, required this.child});
 
@@ -253,7 +249,7 @@ class _PopState extends _OneShotState<Pop> {
   }
 }
 
-/// scaleY .08 -> 1 anchored at the bottom (grow, 520 ms).
+/// Grows its height from 8 % to full, anchored at the bottom, over 520 ms.
 class Grow extends StatefulWidget {
   const Grow({super.key, required this.child, this.delay = Duration.zero});
 
@@ -401,22 +397,17 @@ class Pressable extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
-    this.onLongPress,
     this.scale = PressScale.button,
-    this.behavior = HitTestBehavior.opaque,
     this.hoverOffset,
     this.hoverColor,
     this.hoverDecoration,
     this.hoverDuration = AppDur.base,
     this.borderRadius,
-    this.focusRadius,
   });
 
   final Widget child;
   final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
   final double scale;
-  final HitTestBehavior behavior;
 
   /// Translation while the pointer hovers (cards lift Offset(0, -2)).
   final Offset? hoverOffset;
@@ -426,10 +417,8 @@ class Pressable extends StatefulWidget {
   final BoxDecoration? hoverDecoration;
   final Duration hoverDuration;
 
-  /// Corner radius of the child's shape (for hoverColor).
+  /// Corner radius of the child's shape, for the hover fill and focus outline.
   final BorderRadius? borderRadius;
-
-  final BorderRadius? focusRadius;
 
   bool get _hasHover =>
       hoverOffset != null || hoverColor != null || hoverDecoration != null;
@@ -449,7 +438,7 @@ class _PressableState extends State<Pressable> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget.onTap != null || widget.onLongPress != null;
+    final enabled = widget.onTap != null;
     final reduced = Motion.reduced(context);
     final animate = enabled && !reduced;
     final hovering = enabled && _hover;
@@ -485,9 +474,7 @@ class _PressableState extends State<Pressable> {
     }
 
     final radius =
-        widget.focusRadius ??
-        widget.borderRadius ??
-        const BorderRadius.all(Radius.circular(12));
+        widget.borderRadius ?? const BorderRadius.all(Radius.circular(12));
 
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
@@ -512,12 +499,11 @@ class _PressableState extends State<Pressable> {
           ),
         },
         child: GestureDetector(
-          behavior: widget.behavior,
+          behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (_) => _set(true) : null,
           onTapUp: enabled ? (_) => _set(false) : null,
           onTapCancel: enabled ? () => _set(false) : null,
           onTap: widget.onTap,
-          onLongPress: widget.onLongPress,
           child: AnimatedScale(
             scale: animate && _down ? widget.scale : 1,
             duration: AppDur.press,
@@ -571,8 +557,6 @@ class DrawPath extends StatefulWidget {
     this.size,
     this.viewBox,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 1400),
-    this.fillOpacity = 0,
   });
 
   /// SVG path d string in viewBox coordinates.
@@ -586,8 +570,6 @@ class DrawPath extends StatefulWidget {
   /// The SVG viewBox the path was authored in (scaled to size).
   final Size? viewBox;
   final Duration delay;
-  final Duration duration;
-  final double fillOpacity;
 
   @override
   State<DrawPath> createState() => _DrawPathState();
@@ -597,7 +579,7 @@ class _DrawPathState extends _OneShotState<DrawPath> {
   @override
   Duration get delay => widget.delay;
   @override
-  Duration get duration => widget.duration;
+  Duration get duration => const Duration(milliseconds: 1400);
 
   late final Path _path = parseSvgPathData(widget.pathData);
 
@@ -656,17 +638,6 @@ class _DrawPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DrawPainter old) =>
       old.progress != progress || old.color != color || old.path != path;
-}
-
-class CardIn extends StatelessWidget {
-  const CardIn({super.key, required this.index, required this.child});
-
-  final int index;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      Rise.card(delay: Motion.stagger(context, index), child: child);
 }
 
 class ChipIn extends StatefulWidget {

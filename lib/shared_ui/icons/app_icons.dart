@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-/// Every icon path from the prototype (docs/02_design_system.md §7), 24 x 24 viewBox.
+/// SVG path data for every icon, in a 24 x 24 viewBox.
 class AppIcons {
   AppIcons._();
 
@@ -55,7 +55,6 @@ class AppIcons {
       'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z';
   static const target =
       'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z';
-  static const warn = 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z';
   static const bulb =
       'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z';
   static const people =
@@ -78,8 +77,6 @@ class AppIcons {
       'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z';
   static const search =
       'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z';
-  static const person =
-      'M12 6a2 2 0 110 4 2 2 0 010-4m0 9c2.7 0 5.8 1.29 6 2v1H6v-.99c.2-.72 3.3-2.01 6-2.01m0-11C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z';
   static const rocket =
       'M12 2.5s4.5 2.04 4.5 10.5c0 2.49-1.04 5.57-1.6 7H9.1c-.56-1.43-1.6-4.51-1.6-7C7.5 4.54 12 2.5 12 2.5zm2 8.5c0-1.1-.9-2-2-2s-2 .9-2 2 .9 2 2 2 2-.9 2-2zm-6.31 9.52c-.48-1.23-1.52-4.17-1.67-6.87l-1.13.75c-.56.38-.89 1-.89 1.67V22l3.69-1.48zM20 22v-5.93c0-.67-.33-1.29-.89-1.66l-1.13-.75c-.15 2.69-1.2 5.64-1.67 6.87L20 22z';
   static const bell =
@@ -135,7 +132,7 @@ class AppIcons {
   static const tabTrending = 'M3 17l6-6 4 4 8-8M15 7h6v6';
 
   // Misc stroke icons.
-  /// Card share icon (two paths, stroke 1.8).
+  /// Card share icon (stroke 1.8).
   static const cardShare =
       'M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16';
 
@@ -154,7 +151,7 @@ class AppIcons {
   /// Filter-chip / banner close (stroke 2.4).
   static const closeStroke = 'M18 6 6 18M6 6l12 12';
 
-  /// Check (stroke 2.4) used inside the success toast and onboarding note.
+  /// Check (stroke 2.4).
   static const checkStroke = 'M20 6 9 17l-5-5';
 
   /// LinkedIn glyph (filled).
@@ -166,7 +163,7 @@ class AppIcons {
       'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z';
 }
 
-/// The Saudi doorway arches motif drawn at the bottom of every green header (docs/02 §4).
+/// The Saudi doorway arches drawn at the bottom of every green header.
 class ArchPaths {
   ArchPaths._();
 
@@ -184,26 +181,11 @@ final Map<String, Path> _pathCache = {};
 Path svgPath(String data) =>
     _pathCache.putIfAbsent(data, () => parseSvgPathData(data));
 
+/// A decorative icon drawn from an SVG path; screen readers skip it.
 class AppIcon extends StatelessWidget {
-  const AppIcon(
-    this.path, {
-    super.key,
-    this.size = 24,
-    this.color,
-    this.stroke,
-    this.extraPaths = const [],
-    this.semanticLabel,
-  });
-
   /// Filled icon; the path is painted with fill.
-  const AppIcon.filled(
-    this.path, {
-    super.key,
-    this.size = 24,
-    this.color,
-    this.semanticLabel,
-  }) : stroke = null,
-       extraPaths = const [];
+  const AppIcon.filled(this.path, {super.key, this.size = 24, this.color})
+    : stroke = null;
 
   /// Outline icon with the given stroke width (round caps and joins).
   const AppIcon.outline(
@@ -212,8 +194,6 @@ class AppIcon extends StatelessWidget {
     this.size = 24,
     this.color,
     this.stroke = 1.8,
-    this.extraPaths = const [],
-    this.semanticLabel,
   });
 
   final String path;
@@ -223,37 +203,25 @@ class AppIcon extends StatelessWidget {
   /// Stroke width, or null for a filled icon.
   final double? stroke;
 
-  /// More paths drawn with the same paint (e.g.
-  final List<String> extraPaths;
-  final String? semanticLabel;
-
   @override
   Widget build(BuildContext context) {
     final c = color ?? IconTheme.of(context).color ?? Colors.black;
-    final icon = SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _IconPainter(
-          paths: [svgPath(path), for (final p in extraPaths) svgPath(p)],
-          color: c,
-          stroke: stroke,
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _IconPainter(path: svgPath(path), color: c, stroke: stroke),
         ),
       ),
     );
-    if (semanticLabel == null) return ExcludeSemantics(child: icon);
-    return Semantics(label: semanticLabel, image: true, child: icon);
   }
 }
 
 class _IconPainter extends CustomPainter {
-  _IconPainter({
-    required this.paths,
-    required this.color,
-    required this.stroke,
-  });
+  _IconPainter({required this.path, required this.color, required this.stroke});
 
-  final List<Path> paths;
+  final Path path;
   final Color color;
   final double? stroke;
 
@@ -268,12 +236,10 @@ class _IconPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
     }
-    for (final p in paths) {
-      canvas.drawPath(p, paint);
-    }
+    canvas.drawPath(path, paint);
   }
 
   @override
   bool shouldRepaint(_IconPainter old) =>
-      old.color != color || old.stroke != stroke || old.paths != paths;
+      old.color != color || old.stroke != stroke || old.path != path;
 }

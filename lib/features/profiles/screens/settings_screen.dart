@@ -145,7 +145,7 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Caps label above a group (13/600 grey, letter spacing .4).
+/// The label above a group of rows.
 class _GroupLabel extends StatelessWidget {
   const _GroupLabel(this.text, {required this.top});
 
@@ -170,7 +170,7 @@ class _GroupLabel extends StatelessWidget {
   );
 }
 
-/// White card (radius 18, border #EBE7DF, padding 4 0) holding rows.
+/// The card holding a group of rows.
 class _GroupCard extends StatelessWidget {
   const _GroupCard({required this.children});
 
@@ -204,7 +204,7 @@ class _SettingsRow extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  /// Null: not built yet, so the row cannot be tapped.
+  /// Null when the action isn't available yet; the row is then not tappable.
   final VoidCallback? onTap;
   final Widget? trailing;
   final bool chevron;

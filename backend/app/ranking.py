@@ -1,4 +1,4 @@
-"""Amount filters, the ticket bonus and the final top-20 list (design PDF 2.6)."""
+"""Amount filters, the ticket bonus and the final top-20 list."""
 
 from __future__ import annotations
 

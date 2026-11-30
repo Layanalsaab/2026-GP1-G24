@@ -51,9 +51,6 @@ class TicketMatch {
   /// What the open round still needs (funding minus raised), in SAR.
   int get remaining => result.remaining;
   int get percent => result.percent;
-
-  /// Only the sector or only the stage misses.
-  bool get close => result.close;
 }
 
 /// "Logistics, E-commerce +1": at most max items, then "+N".

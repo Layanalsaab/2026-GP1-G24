@@ -161,7 +161,7 @@ void main() {
   });
 
   test(
-    'Current round: no open round falls back to the Step 7 values',
+    'Current round: with no open round, the startup\'s own ask is used',
     () async {
       final vm = await _vm(_startup());
       final r = vm.currentRound!;

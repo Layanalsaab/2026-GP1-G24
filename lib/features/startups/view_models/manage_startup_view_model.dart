@@ -83,9 +83,11 @@ class ManageStartupViewModel extends ChangeNotifier with SafeNotifier {
 
   Invitation? pendingOwnerInvite;
 
-  /// Reads pendingOwnerInvite (the owner, on an active startup).
+  /// The e-mail of an owner invitation that expired without an answer.
   String? expiredOwnerEmail;
 
+  /// For the owner of an active startup, loads [pendingOwnerInvite], or
+  /// cancels an expired one and sets [expiredOwnerEmail].
   Future<void> loadOwnerInvite() async {
     if (startup.isClosed ||
         startup.founderId != AppSession.instance.user?.uid ||
@@ -116,7 +118,7 @@ class ManageStartupViewModel extends ChangeNotifier with SafeNotifier {
       if (stay == null) {
         _forget(startup.id);
       } else {
-        // Still on the team: no longer one of mine, one I joined.
+        // Still on the team: it moves from own startups to joined ones.
         final session = AppSession.instance;
         session.setOwnStartupIds([
           for (final own in session.ownStartupIds)
@@ -226,7 +228,7 @@ class ManageStartupViewModel extends ChangeNotifier with SafeNotifier {
     }
   }
 
-  /// The session stops listing id as one of my startups.
+  /// Removes [id] from the session's own and joined startups.
   void _forget(String id) {
     final session = AppSession.instance;
     session.setOwnStartupIds([

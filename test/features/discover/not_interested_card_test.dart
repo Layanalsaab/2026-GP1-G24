@@ -28,6 +28,9 @@ import 'package:startsa/shared_ui/widgets/cards/home_card.dart';
 
 import '../../support/fakes.dart';
 
+Finder icon(String path) =>
+    find.byWidgetPredicate((w) => w is AppIcon && w.path == path);
+
 class _FakeForYou implements ForYouSource {
   _FakeForYou(this.picks);
 
@@ -180,9 +183,6 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    Finder icon(String path) =>
-        find.byWidgetPredicate((w) => w is AppIcon && w.path == path);
-
     await pumpSlot((_) {});
     expect(find.bySemanticsLabel('Not interested'), findsNWidgets(2));
     expect(icon(AppIcons.thumbDown), findsNWidgets(2));
@@ -193,9 +193,6 @@ void main() {
   });
 
   group('the thumb fills and pops before the card goes', () {
-    Finder icon(String path) =>
-        find.byWidgetPredicate((w) => w is AppIcon && w.path == path);
-
     Future<List<int>> pumpCard(WidgetTester t) async {
       final taps = <int>[];
       await t.pumpWidget(
@@ -355,9 +352,6 @@ void main() {
   });
 
   group('the list closes the gap smoothly', () {
-    Finder icon(String path) =>
-        find.byWidgetPredicate((w) => w is AppIcon && w.path == path);
-
     /// How visible a card is: its fades multiplied (1 = fully shown).
     double shown(WidgetTester t, String name) {
       var o = 1.0;

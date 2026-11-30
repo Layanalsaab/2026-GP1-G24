@@ -6,7 +6,7 @@ import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_metrics.dart';
 import '../../../shared_ui/theme/app_text.dart';
 
-/// One role card of Choose role (docs/05 A6): a 48 px icon box, title, description and a radio.
+/// A selectable role card: icon box, title, description and a radio.
 class RoleCard extends StatefulWidget {
   const RoleCard({
     super.key,
@@ -31,7 +31,6 @@ class RoleCard extends StatefulWidget {
 class _RoleCardState extends State<RoleCard> {
   bool _hover = false;
 
-  /// Hover shadow: 0 2 4 #1F3F2712, 0 12 28 -6 #1F3F2729 (spec 3.2).
   static const _hoverShadow = <BoxShadow>[
     BoxShadow(color: Color(0x121F3F27), offset: Offset(0, 2), blurRadius: 4),
     BoxShadow(

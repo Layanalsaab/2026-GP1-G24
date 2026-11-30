@@ -14,8 +14,6 @@ import '../../../models/startup_enums.dart';
 import '../../../shared_ui/widgets/forms/money_field.dart';
 
 class MoneyRange {
-  MoneyRange();
-
   static const minimum = 1000;
 
   final min = TextEditingController();
@@ -132,7 +130,7 @@ class InvestorOnboardingViewModel extends ChangeNotifier with SafeNotifier {
 
   static const List<String> stageOptions = InvestorCriteria.stageOptions;
 
-  /// The account that just verified its email.
+  /// The investor whose answers these are.
   final AppUser user;
   final UserRepository _users;
 

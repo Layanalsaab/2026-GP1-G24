@@ -8,7 +8,7 @@ class FieldRule {
   final bool met;
 }
 
-/// Pure account-form validators, following docs/06 exactly.
+/// Pure account-form validators.
 class Validators {
   Validators._();
 
@@ -130,7 +130,7 @@ class Validators {
     return isPhone(value) ? null : ValidationStrings.phoneInvalid;
   }
 
-  /// Edit profile.
+  /// Edit profile: the phone is required.
   static String? phoneEdit(String? value) =>
       isPhone(value) ? null : ValidationStrings.phoneEdit;
 

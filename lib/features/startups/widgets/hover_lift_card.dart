@@ -4,7 +4,7 @@ import '../../../shared_ui/motion/motion.dart';
 import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_metrics.dart';
 
-/// Hover shadow of a base card: 0 2 4 #1F3F2712, 0 12 28 -6 #1F3F2729 (spec section 3.2 / 10).
+/// Shadow of a card while the pointer hovers over it.
 const List<BoxShadow> kCardHoverShadow = [
   BoxShadow(color: Color(0x121F3F27), offset: Offset(0, 2), blurRadius: 4),
   BoxShadow(
@@ -24,8 +24,6 @@ class HoverLiftCard extends StatefulWidget {
     this.radius = AppRadius.homeCard,
     this.baseShadow = AppShadow.listCard,
     this.border,
-    this.hoverBorder,
-    this.hoverBorderOn = true,
   });
 
   final Widget child;
@@ -34,14 +32,8 @@ class HoverLiftCard extends StatefulWidget {
   final double radius;
   final List<BoxShadow> baseShadow;
 
-  /// A permanent border (drawn in the layout, e.g.
+  /// A border that stays on whether or not the card is hovered.
   final Border? border;
-
-  /// Colour of the hover border (the theme's hover border when null).
-  final Color? hoverBorder;
-
-  /// False: no hover border at all.
-  final bool hoverBorderOn;
 
   @override
   State<HoverLiftCard> createState() => _HoverLiftCardState();
@@ -82,16 +74,12 @@ class _HoverLiftCardState extends State<HoverLiftCard> {
             border: widget.border,
             boxShadow: hovering ? kCardHoverShadow : widget.baseShadow,
           ),
-          foregroundDecoration: !widget.hoverBorderOn
-              ? null
-              : BoxDecoration(
-                  borderRadius: radius,
-                  border: Border.all(
-                    color: hovering
-                        ? (widget.hoverBorder ?? AppColors.borderHover)
-                        : const Color(0x00D9D4C9),
-                  ),
-                ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: hovering ? AppColors.borderHover : const Color(0x00D9D4C9),
+            ),
+          ),
           child: widget.child,
         ),
       ),

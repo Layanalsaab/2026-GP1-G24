@@ -25,7 +25,6 @@ class FounderToolsStrings {
   static const emptyButton = 'Add startup';
   static const publicPill = 'Public';
   static const privatePill = 'Private';
-  static String raising(String amount) => 'Raising $amount';
   static const loadFailed = 'We couldn’t load your startups.';
   static const retry = 'Retry';
 
@@ -45,7 +44,6 @@ class FounderToolsStrings {
   static const editSectionLabel = 'Edit startup';
   static String added(String name) => '$name was added';
   static const changesSaved = 'Changes saved';
-  static String deleted(String name) => '$name was deleted';
   static const fillRequired = 'Please fix the highlighted fields';
   static const saveMemberFirst = 'Save or cancel the team member first';
   static const saveFailed = 'We couldn’t save your startup. Please try again.';
@@ -201,8 +199,6 @@ class FounderToolsStrings {
   static const visibilityPrivateTitle = 'Private startup';
   static const visibilityPrivateText =
       'Only your team can see this startup. It won’t appear in the Hub or Explore.';
-  static const no = 'No';
-  static const required = 'Required';
 
   static const tabDashboard = 'Dashboard';
   static const tabInterest = 'EOI';
@@ -241,7 +237,7 @@ class FounderToolsStrings {
       'You will no longer be a co-founder of this startup';
   static const leaveMemberText = 'You will no longer be on this startup’s team';
 
-  /// The founder: he names the next founder first.
+  /// The founder names the next founder first.
   static const leaveFounderText = 'Choose the next founder before you leave.';
   static String leaveTitle(String name) => 'Leave $name?';
   static const leaveMessageCoFounder =
@@ -488,7 +484,7 @@ class FounderToolsStrings {
   static const calcNote =
       'This is the valuation your chosen terms imply, not a market valuation of your startup.';
 
-  /// Info sheet copy by key (docs/07 section 5): key -> (title, text).
+  /// Valuation Calculator info sheets by key: key -> (title, text).
   static const calcInfo = <String, (String, String)>{
     'f': (
       'Funding to raise',

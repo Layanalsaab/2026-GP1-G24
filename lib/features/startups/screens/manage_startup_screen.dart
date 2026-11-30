@@ -50,15 +50,14 @@ class ManageStartupScreen extends StatefulWidget {
   /// The user's role in this startup (shown above the name).
   final StartupRole? role;
 
-  /// Opens Manage for startup (forward transition).
+  /// Opens Manage for [startup].
   static void open(
     BuildContext context,
     Startup startup, {
     StartupRole? role,
-    VoidCallback? onLeave,
-  }) => push(context, startup, role: role, onLeave: onLeave);
+  }) => push(context, startup, role: role);
 
-  /// Like open but completes when the screen is closed.
+  /// Like [open], but completes when the screen is closed.
   static Future<void> push(
     BuildContext context,
     Startup startup, {
@@ -159,7 +158,7 @@ class _ManageStartupScreenState extends State<ManageStartupScreen> {
 
   String? get _uid => AppSession.instance.user?.uid;
 
-  /// Edit pill: opens ONLY that section of the form, filled in.
+  /// Edit pill: opens just that section of the form, filled in.
   Future<void> _editSection(int section) async {
     if (!_canEdit) return;
     final saved = await StartupStepsScreen.pushEditSection(
@@ -274,7 +273,6 @@ class _ManageStartupScreenState extends State<ManageStartupScreen> {
     AppNav.resetStack(context, [MainScreen(), const MyStartupsScreen()]);
   }
 
-  /// Leave startup.
   Future<void> _leave() async {
     final s = _vm.startup;
     if (s.isClosed) return;
@@ -527,7 +525,6 @@ class _ManageStartupScreenState extends State<ManageStartupScreen> {
           1 => const InterestTab(),
           _settingsTab => ManageSettingsTab(
             role: _role,
-            startupName: s.name,
             isPublic: s.isPublic,
             onVisibilityChanged: _setPublic,
             isClosed: s.isClosed,
@@ -597,7 +594,6 @@ class _ManageStartupScreenState extends State<ManageStartupScreen> {
                     ),
                   ],
                 ),
-                // Eye (preview), share, then the logo. No settings gear.
                 actions: [
                   GlassIconButton(
                     icon: AppIcons.eye,

@@ -85,7 +85,6 @@ void main() {
     });
 
     tearDown(() {
-      // Back to the real ones for the other tests.
       ShareLink.launcher = realLauncher;
       ShareLink.systemShare = realSystemShare;
     });

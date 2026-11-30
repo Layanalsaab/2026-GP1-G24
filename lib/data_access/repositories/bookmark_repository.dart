@@ -29,24 +29,19 @@ class BookmarkRepository {
 
   bool isBookmarked(String key) => _keys.value.contains(key);
 
-  int get count => _keys.value.length;
-
   /// When key was bookmarked, if known.
   DateTime? savedAt(String key) => _savedAt[key];
 
   /// Counts finished saves, successful or not (a bookmark written or deleted
-  /// in Firestore, or the attempt failing, e.g. offline): For You asks the
-  /// server again only once the server can see the change, and still asks
-  /// when it cannot (then the app's own ranking takes over).
+  /// in Firestore, or the attempt failing, e.g. offline). For You asks the
+  /// server again once the server can see the change, and also after a
+  /// failure (then the app's own ranking takes over).
   ValueListenable<int> get settled => _settled;
   final ValueNotifier<int> _settled = ValueNotifier<int>(0);
 
   /// Every bookmarked key, the most recently saved first.
-  List<String> newestFirst({String? type}) {
-    final list = [
-      for (final k in _keys.value)
-        if (type == null || typeOf(k) == type) k,
-    ];
+  List<String> newestFirst() {
+    final list = [..._keys.value];
     final old = DateTime.fromMillisecondsSinceEpoch(0);
     list.sort((a, b) => (_savedAt[b] ?? old).compareTo(_savedAt[a] ?? old));
     return list;

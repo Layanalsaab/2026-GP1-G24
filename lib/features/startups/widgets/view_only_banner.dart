@@ -5,7 +5,7 @@ import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_text.dart';
 
 class ViewOnlyBanner extends StatelessWidget {
-  /// A notice with its own words (and icon).
+  /// A notice with a title, a message and an icon.
   const ViewOnlyBanner.notice({
     super.key,
     required this.title,

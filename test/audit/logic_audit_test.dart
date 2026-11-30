@@ -165,11 +165,12 @@ void main() {
     });
 
     test('an "Other" text is dropped when Other is no longer picked', () {
-      final c = full.copyWith(
+      const c = InvestorCriteria(
         sectors: ['Fintech'],
+        sectorsOther: 'Beekeeping',
         stages: ['Seed'],
         commerceModels: ['Business-to-Business (B2B)'],
-        ticketBand: 'SAR 100K – 500K',
+        commerceModelsOther: 'Marketplace',
       );
       final f = c.toFields();
       expect(f[UserFields.sectorsOther], isNull);
@@ -177,14 +178,11 @@ void main() {
     });
 
     test('labels on the profile', () {
-      expect(full.stageRange, 'Pre-seed – Seed');
       expect(full.commerceModelsShort, 'B2B, B2C, Marketplace');
-      expect(const InvestorCriteria().stageRange, '');
       expect(
         const InvestorCriteria(commerceModels: ['Other']).commerceModelsShort,
         'Other',
       );
-      expect(const InvestorCriteria(stages: ['Seed']).stageRange, 'Seed');
     });
 
     test('a document with none of the answers gives none', () {

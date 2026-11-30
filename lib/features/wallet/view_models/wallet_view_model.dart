@@ -386,7 +386,7 @@ class WalletViewModel extends ChangeNotifier with SafeNotifier {
     }
   }
 
-  /// A real date ("8 Nov 2026").
+  /// The date as "8 Nov 2026"; today when null.
   String dateOf(DateTime? when) =>
       Formatters.dayMonthYear(when ?? _fixedNow?.call() ?? DateTime.now());
 

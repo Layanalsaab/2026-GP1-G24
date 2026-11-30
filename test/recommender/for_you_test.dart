@@ -624,7 +624,7 @@ void main() {
       expect(withMark.length, lessThanOrEqualTo(plain.length));
     });
 
-    test('no criteria and no bookmarks: the first three, as before', () {
+    test('no criteria and no bookmarks: the first three', () {
       expect(discovery.recommendedStartups(), hasLength(3));
       expect(discovery.recommendedInvestors(), hasLength(3));
     });
@@ -663,10 +663,6 @@ void main() {
       ];
       expect(ids, contains(top([health])));
       expect(ids, contains(top([fintech])));
-    });
-
-    test('founder with no startup and no bookmarks: the first three', () {
-      expect(discovery.recommendedInvestors(), hasLength(3));
     });
 
     test('the list stays put on screen and updates on the next visit', () {

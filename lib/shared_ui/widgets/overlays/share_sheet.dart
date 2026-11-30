@@ -8,7 +8,7 @@ import '../../theme/app_text.dart';
 import 'app_bottom_sheet.dart';
 import 'app_toast.dart';
 
-/// Where a share option goes.
+/// Opens a share link; completes with false when nothing could open it.
 typedef ShareLauncher = Future<bool> Function(Uri uri);
 typedef SystemShare = Future<void> Function(String text, String subject);
 
@@ -81,7 +81,7 @@ class _ShareOptions extends StatelessWidget {
     return null;
   }
 
-  /// "Look, I found Rafeeq Health on Start.sa.
+  /// The share message without the link.
   String get _message {
     final ready = fullText;
     if (ready != null) return ready.replaceFirst(url, '').trim();

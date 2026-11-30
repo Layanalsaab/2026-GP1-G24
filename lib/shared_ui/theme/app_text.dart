@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Typography (docs/02_design_system.md §2).
+/// Text styles. `height` arguments are line heights in logical pixels.
 class AppText {
   AppText._();
 
@@ -25,16 +25,13 @@ class AppText {
   );
 
   /// Source Serif 4 700: the "Start.sa" wordmark only.
-  static TextStyle wordmark({
-    required double size,
-    required double height,
-    Color? color,
-  }) => GoogleFonts.sourceSerif4(
-    fontSize: size,
-    fontWeight: FontWeight.w700,
-    color: color ?? AppColors.greenText,
-    height: height / size,
-  );
+  static TextStyle wordmark({required double size, required double height}) =>
+      GoogleFonts.sourceSerif4(
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        color: AppColors.greenText,
+        height: height / size,
+      );
 
   /// Splash wordmark (44/48).
   static TextStyle get wordmarkSplash => wordmark(size: 44, height: 48);
@@ -85,10 +82,6 @@ class AppText {
     height: 32,
     letterSpacing: -0.2,
   );
-
-  /// Pitch / sub text under the header name.
-  static TextStyle get headerPitch =>
-      sans(size: 14, color: AppColors.onGreenPitch, height: 20);
 
   /// Small muted line on green (sub-line, meta).
   static TextStyle get onGreenMeta =>

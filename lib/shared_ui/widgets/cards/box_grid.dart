@@ -9,21 +9,9 @@ class BoxGrid extends StatelessWidget {
   const BoxGrid({
     super.key,
     required this.items,
-    this.emptyText = 'Not added yet',
-    this.accent = const {},
-    this.page = false,
-    this.fullWidthLast = false,
     this.wrap = const {},
     this.links = const {},
   });
-
-  final bool page;
-
-  /// The last box spans the whole width (Key numbers: Runway).
-  final bool fullWidthLast;
-
-  /// Labels whose value is shown in moss green (the Website).
-  final Set<String> accent;
 
   final Set<String> links;
 
@@ -31,15 +19,11 @@ class BoxGrid extends StatelessWidget {
 
   /// (label, value) pairs.
   final List<(String, String)> items;
-  final String emptyText;
 
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
-    final pairs = fullWidthLast && items.length.isOdd
-        ? items.length - 1
-        : items.length;
-    for (var i = 0; i < pairs; i += 2) {
+    for (var i = 0; i < items.length; i += 2) {
       if (i > 0) rows.add(const SizedBox(height: 8));
       rows.add(
         IntrinsicHeight(
@@ -50,9 +34,6 @@ class BoxGrid extends StatelessWidget {
                 child: _Box(
                   items[i].$1,
                   items[i].$2,
-                  emptyText,
-                  accent.contains(items[i].$1),
-                  page,
                   wrap.contains(items[i].$1),
                   links.contains(items[i].$1),
                 ),
@@ -63,9 +44,6 @@ class BoxGrid extends StatelessWidget {
                     ? _Box(
                         items[i + 1].$1,
                         items[i + 1].$2,
-                        emptyText,
-                        accent.contains(items[i + 1].$1),
-                        page,
                         wrap.contains(items[i + 1].$1),
                         links.contains(items[i + 1].$1),
                       )
@@ -73,20 +51,6 @@ class BoxGrid extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      );
-    }
-    if (fullWidthLast && items.length.isOdd) {
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: 8));
-      rows.add(
-        _Box(
-          items.last.$1,
-          items.last.$2,
-          emptyText,
-          accent.contains(items.last.$1),
-          page,
-          wrap.contains(items.last.$1),
-          links.contains(items.last.$1),
         ),
       );
     }
@@ -98,23 +62,12 @@ class BoxGrid extends StatelessWidget {
 }
 
 class _Box extends StatelessWidget {
-  const _Box(
-    this.label,
-    this.value,
-    this.emptyText,
-    this.accent,
-    this.page,
-    this.wrap,
-    this.link,
-  );
+  const _Box(this.label, this.value, this.wrap, this.link);
 
   final bool link;
   final bool wrap;
-  final bool page;
-  final bool accent;
   final String label;
   final String value;
-  final String emptyText;
 
   @override
   Widget build(BuildContext context) {
@@ -123,30 +76,27 @@ class _Box extends StatelessWidget {
     final box = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: page ? AppColors.cream : AppColors.boxFill,
+        color: AppColors.boxFill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: AppText.sans(size: page ? 13 : 12.5, color: AppColors.grey),
-          ),
+          Text(label, style: AppText.sans(size: 12.5, color: AppColors.grey)),
           const SizedBox(height: 2),
           Text(
-            empty ? emptyText : value.trim(),
+            empty ? 'Not added yet' : value.trim(),
             maxLines: wrap ? null : 2,
             overflow: wrap ? TextOverflow.visible : TextOverflow.ellipsis,
             style:
                 AppText.sans(
-                  size: page ? 17 : 15,
+                  size: 15,
                   height: 20,
-                  weight: page ? FontWeight.w700 : FontWeight.w600,
+                  weight: FontWeight.w600,
                   color: empty
                       ? AppColors.hint
-                      : (accent || opens ? AppColors.mossText : AppColors.ink),
+                      : (opens ? AppColors.mossText : AppColors.ink),
                 ).copyWith(
                   decoration: opens ? TextDecoration.underline : null,
                   decorationColor: AppColors.mossText,

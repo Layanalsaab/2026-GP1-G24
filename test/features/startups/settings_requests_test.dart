@@ -52,7 +52,7 @@ Future<void> _open(
   await t.pumpAndSettle();
 }
 
-/// Leave startup sits at the bottom of the Details tab: bring it into view.
+/// Leave startup sits at the bottom of the Startup Team tab.
 Future<void> _toLeave(WidgetTester t) async {
   await t.ensureVisible(find.text('Leave startup'));
   await t.pumpAndSettle();
@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Delete Rafeeq Health?'), findsOneWidget);
       await t.tap(find.text('Delete startup').last);
       await t.pumpAndSettle();
-      // Only the password step now.
+      // Then the password step.
       expect(
         find.text('Enter your password to delete this startup.'),
         findsOneWidget,
@@ -180,7 +180,7 @@ void main() {
       expect(find.text('There is nothing to change here.'), findsOneWidget);
     });
 
-    testWidgets('Details: Leave startup under the sections', (t) async {
+    testWidgets('Startup Team: Leave startup under the sections', (t) async {
       await _open(t, tab: 'Startup Team');
       await _toLeave(t);
       expect(find.text('Leave startup'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
       );
     });
 
-    testWidgets('Details: co-founder and team member can leave', (t) async {
+    testWidgets('Startup Team: a co-founder can leave', (t) async {
       await _open(t, role: StartupRole.coFounder, tab: 'Startup Team');
       await _toLeave(t);
       expect(
@@ -199,7 +199,7 @@ void main() {
       );
     });
 
-    testWidgets('Details: a team member sees Leave too', (t) async {
+    testWidgets('Startup Team: a team member can leave', (t) async {
       await _open(t, role: StartupRole.member, tab: 'Startup Team');
       await _toLeave(t);
       expect(
@@ -291,7 +291,7 @@ void main() {
       await _toLeave(t);
       await t.tap(find.text('Leave startup'));
       await t.pumpAndSettle();
-      // His role after the handover first.
+      // The role after the handover comes first.
       expect(find.text('Your role after the handover'), findsOneWidget);
       await t.tap(find.text('Stay as a co-founder'));
       await t.pumpAndSettle();
@@ -331,7 +331,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Invite someone new'), findsOneWidget);
-      // His card in the sheet (his team card is behind it).
+      // The card in the sheet; the team card is behind it.
       await t.tap(find.text('Faisal Alkhaldi').last);
       await t.pumpAndSettle();
       expect(find.text('Your role after the handover'), findsOneWidget);
@@ -366,7 +366,7 @@ void main() {
       await _toLeave(t);
       await t.tap(find.text('Leave startup'));
       await t.pumpAndSettle();
-      // His card in the sheet (his team card is behind it).
+      // The card in the sheet; the team card is behind it.
       await t.tap(find.text('Faisal Alkhaldi').last);
       await t.pumpAndSettle();
       await t.tap(find.text('Stay as a team member'));
@@ -397,7 +397,7 @@ void main() {
     });
   });
 
-  group('Interest (Requests moved into the round)', () {
+  group('Interest', () {
     testWidgets('there is no Requests tab in Manage startup', (t) async {
       await _open(t);
       final tabs = find.byType(ScrollableHeaderTabBar);
@@ -446,13 +446,13 @@ void main() {
     expect(find.text('Naql'), findsOneWidget); // the co-founder sample
     await t.tap(find.text('Naql'));
     await t.pumpAndSettle();
-    final details = find.descendant(
+    final teamTab = find.descendant(
       of: find.byType(ScrollableHeaderTabBar),
       matching: find.text('Startup Team'),
     );
-    await t.ensureVisible(details);
+    await t.ensureVisible(teamTab);
     await t.pumpAndSettle();
-    await t.tap(details);
+    await t.tap(teamTab);
     await t.pumpAndSettle();
     await _toLeave(t);
     await t.tap(find.text('Leave startup'));

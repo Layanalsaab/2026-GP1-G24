@@ -82,7 +82,7 @@ class AppSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// My role (co-founder / team member) in each startup I belong to.
+  /// The user's role (co-founder or team member) in a startup they belong to.
   StartupRole? memberRoleOf(String startupId) => _memberRoles[startupId];
 
   void setMemberRoles(Map<String, StartupRole> roles) {

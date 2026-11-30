@@ -32,7 +32,7 @@ enum VerifyResult {
 /// What happened when the user asked for a new verification email.
 enum ResendOutcome { sent, alreadyVerified, failed }
 
-/// Sign-up step 2, "Verify your email" (docs/05 A8, docs/08 section 1).
+/// Sign-up step 2, "Verify your email".
 class VerifyEmailViewModel extends ChangeNotifier with SafeNotifier {
   VerifyEmailViewModel({required this.flow, AuthRepository? authRepository})
     : _auth = authRepository ?? AuthRepository.instance,
@@ -123,7 +123,7 @@ class VerifyEmailViewModel extends ChangeNotifier with SafeNotifier {
 
   bool get emailValid => Validators.isEmail(email.text) && !_wrongEmail;
 
-  /// Signs in and checks the account is verified (docs/08).
+  /// Signs in and checks the account is verified.
   Future<VerifyResult> submit() async {
     if (isLoading) return VerifyResult.failed;
     tried = true;

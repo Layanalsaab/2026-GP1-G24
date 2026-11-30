@@ -15,7 +15,7 @@ double _scaleOf(WidgetTester t) =>
     t.widget<AnimatedScale>(find.byType(AnimatedScale).first).scale;
 
 void main() {
-  test('tokens match the spec', () {
+  test('motion tokens have their set values', () {
     expect(AppCurves.easeOut, const Cubic(0.23, 1, 0.32, 1));
     expect(AppCurves.drawer, const Cubic(0.32, 0.72, 0, 1));
     expect(AppDur.press, const Duration(milliseconds: 140));
@@ -128,17 +128,6 @@ void main() {
   });
 
   group('effects', () {
-    testWidgets('CardIn shows its start state during the delay', (t) async {
-      await t.pumpWidget(
-        _app(const CardIn(index: 3, child: SizedBox(width: 50, height: 50))),
-      );
-      Opacity op() => t.widget<Opacity>(find.byType(Opacity).first);
-      expect(op().opacity, 0, reason: 'index 3 waits 120 ms, hidden');
-      await t.pump(const Duration(milliseconds: 130));
-      await t.pump(const Duration(milliseconds: 400));
-      expect(op().opacity, 1);
-    });
-
     testWidgets('ChipIn fades and scales in over 220 ms', (t) async {
       await t.pumpWidget(
         _app(const ChipIn(child: SizedBox(width: 50, height: 30))),
@@ -160,16 +149,13 @@ void main() {
       expect(scale.scale.value, closeTo(1, 0.001));
     });
 
-    testWidgets('reduced motion: Pop and CardIn become a fade only', (t) async {
+    testWidgets('reduced motion: Pop becomes a fade only', (t) async {
       await t.pumpWidget(
         _app(
           reduce: true,
           const Column(
             key: Key('col'),
-            children: [
-              Pop(child: SizedBox(width: 20, height: 20)),
-              CardIn(index: 5, child: SizedBox(width: 20, height: 20)),
-            ],
+            children: [Pop(child: SizedBox(width: 20, height: 20))],
           ),
         ),
       );
@@ -180,11 +166,6 @@ void main() {
           matching: find.byType(ScaleTransition),
         ),
         findsNothing,
-      );
-      expect(
-        t.widget<Opacity>(find.byType(Opacity).first).opacity,
-        1,
-        reason: 'no stagger delay, fully visible after the 200 ms fade',
       );
     });
   });

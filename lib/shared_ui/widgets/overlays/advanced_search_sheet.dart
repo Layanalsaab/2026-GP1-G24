@@ -16,26 +16,24 @@ class AdvancedSearchGroup {
   const AdvancedSearchGroup({
     required this.title,
     required this.options,
-    this.single = false,
     this.drop = false,
     this.otherHint,
   });
 
   final String title;
   final List<String> options;
-  final bool single;
 
+  /// Picks from a dropdown sheet instead of a row of chips.
   final bool drop;
 
+  /// Placeholder of the "Other" text box; null means no "Other" box.
   final String? otherHint;
 
   bool get hasOther => otherHint != null && options.contains('Other');
 }
 
+/// The selection key that holds a group's typed "Other" text.
 String advancedOtherKey(String title) => '__other:$title';
-
-/// The longest "Other" text.
-const advancedOtherMax = 40;
 
 /// Selected options per group title.
 typedef AdvancedSelection = Map<String, Set<String>>;
@@ -46,7 +44,7 @@ int advancedSelectionCount(
 ) {
   var n = 0;
   for (final g in groups) {
-    if (!g.single) n += (selection[g.title] ?? const <String>{}).length;
+    n += (selection[g.title] ?? const <String>{}).length;
   }
   return n;
 }
@@ -101,9 +99,7 @@ class _AdvancedSearchSheetState extends State<AdvancedSearchSheet> {
   void _toggle(AdvancedSearchGroup g, String o) {
     setState(() {
       final cur = _draft[g.title] ?? <String>{};
-      if (g.single) {
-        _draft[g.title] = {o};
-      } else if (!cur.remove(o)) {
+      if (!cur.remove(o)) {
         cur.add(o);
         _draft[g.title] = cur;
       } else {
@@ -350,15 +346,14 @@ class _Group extends StatelessWidget {
                   style: AppText.sans(size: 15, weight: FontWeight.w700),
                 ),
               ),
-              if (!group.single)
-                Text(
-                  'Choose any',
-                  style: AppText.sans(
-                    size: 12,
-                    color: AppColors.grey,
-                    weight: FontWeight.w500,
-                  ),
+              Text(
+                'Choose any',
+                style: AppText.sans(
+                  size: 12,
+                  color: AppColors.grey,
+                  weight: FontWeight.w500,
                 ),
+              ),
             ],
           ),
           const SizedBox(height: 10),

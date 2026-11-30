@@ -11,8 +11,6 @@ import 'app_overlay_route.dart';
 Future<T?> showAppDialog<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-  bool dismissible = true,
-  String barrierLabel = 'Close',
 }) {
   return showAppOverlay<T>(
     context,
@@ -22,8 +20,7 @@ Future<T?> showAppDialog<T>(
     duration: const Duration(milliseconds: 260),
     entry: AppOverlayEntry.fadeScale,
     curve: const Interval(0, 240 / 260, curve: Motion.easeOut),
-    label: barrierLabel,
-    dismissible: dismissible,
+    label: 'Close',
   );
 }
 
@@ -161,13 +158,12 @@ Future<bool> showSaveConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
 }) => showDiscardDialog(
   context,
   title: title,
   message: message,
   discardLabel: confirmLabel,
-  keepLabel: cancelLabel,
+  keepLabel: 'Cancel',
   danger: false,
 );
 
@@ -222,9 +218,8 @@ Future<bool> showDiscardDialog(
   return result ?? false;
 }
 
-/// A centred result message (icon, title, text and OK), in the same style as
-/// [VerifyEmailDialog]. Use it for results worth stopping on, such as a
-/// changed password or a sent reset link. Completes when the pop-up closes.
+/// A centred result message: icon, title, text and an OK button.
+/// Completes when the pop-up closes.
 Future<void> showInfoDialog(
   BuildContext context, {
   required String icon,
@@ -250,11 +245,7 @@ Future<void> showInfoDialog(
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: AppIcon.filled(
-                  icon,
-                  size: 28,
-                  color: AppColors.gold700,
-                ),
+                child: AppIcon.filled(icon, size: 28, color: AppColors.gold700),
               ),
             ),
           ),

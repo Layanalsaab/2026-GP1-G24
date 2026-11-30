@@ -4,8 +4,6 @@ import 'package:startsa/data_access/repositories/user_repository.dart';
 import 'package:startsa/models/auth_failure.dart';
 
 class _OldRulesFirestore extends FirestoreService {
-  _OldRulesFirestore();
-
   final writes = <String, Map<String, Object?>>{};
   int attempts = 0;
 

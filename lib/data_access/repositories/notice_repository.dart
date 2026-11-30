@@ -5,7 +5,7 @@ import '../../models/startup_notice.dart';
 import '../firebase_services/auth_service.dart';
 import '../firebase_services/firestore_service.dart';
 
-/// The notice inbox (docs: Closing a Startup, Leaving and Deleting an Account): users/{uid}/notices.
+/// The notice inbox: users/{uid}/notices.
 class NoticeRepository {
   NoticeRepository({AuthService? auth, FirestoreService? firestore})
     : _auth = auth ?? AuthService(),
@@ -28,7 +28,7 @@ class NoticeRepository {
     }
   }
 
-  /// Sends notice to every person in to (not to me, not twice).
+  /// Sends notice to every person in to (never to the sender, never twice).
   Future<void> send(Iterable<String> to, StartupNotice notice) async {
     final me = _uid;
     if (me == null) return;
@@ -46,14 +46,12 @@ class NoticeRepository {
     }
   }
 
-  /// My notices, oldest first.
+  /// The signed-in user's notices, oldest first.
   Future<List<StartupNotice>> mine() async {
     final me = _uid;
     if (me == null) return const [];
     final docs = await _firestore.listCollection(_collectionOf(me), limit: 50);
-    final out = [
-      for (final d in docs) ?StartupNotice.fromMap(d.id, d.data),
-    ];
+    final out = [for (final d in docs) ?StartupNotice.fromMap(d.id, d.data)];
     out.sort(
       (a, b) => (a.createdAt ?? DateTime(2000)).compareTo(
         b.createdAt ?? DateTime(2000),
@@ -73,7 +71,7 @@ class NoticeRepository {
     }
   }
 
-  /// Account deletion: my notices go with my account.
+  /// Deletes the signed-in user's notices (account deletion).
   Future<void> clearMine() async {
     try {
       for (final n in await mine()) {

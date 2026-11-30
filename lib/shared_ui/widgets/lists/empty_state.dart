@@ -87,7 +87,8 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Illustrated empty card (prototype .mempty, e.g.
+/// An empty-list card with an illustration, a title, a message and an
+/// optional button.
 class IllustratedEmptyCard extends StatelessWidget {
   const IllustratedEmptyCard({
     super.key,

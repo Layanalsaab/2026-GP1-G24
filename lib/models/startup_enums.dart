@@ -110,7 +110,7 @@ enum CommerceModel {
 
   final String value;
 
-  /// Full text for the dropdown, e.g.
+  /// Full text for the dropdown, e.g. "Business-to-Business (B2B)".
   final String label;
 
   /// Just the abbreviation, for cards and the profile ("B2C"; "Other").
@@ -144,11 +144,10 @@ class StartupLocation {
   factory StartupLocation.custom(String label) =>
       StartupLocation._(_slug(label), label);
 
-  /// Only exists so old documents with city "other" still load.
+  /// Lets documents with city "other" load.
   static const other = StartupLocation._('other', 'Other');
 
   static const riyadh = StartupLocation._('riyadh', 'Riyadh');
-  static const jeddah = StartupLocation._('jeddah', 'Jeddah');
   static const dammam = StartupLocation._('dammam', 'Dammam');
   static const makkah = StartupLocation._('makkah', 'Makkah');
   static const madinah = StartupLocation._('madinah', 'Madinah');

@@ -8,77 +8,7 @@ import '../../theme/app_text.dart';
 import '../lists/press_surface.dart';
 import 'pin_city.dart';
 
-/// Colour of the 34 px icon box of a ProfileCard.
-enum ProfileIconTone { moss, gold, red }
-
-/// Startup-profile card (prototype .card.pcard): white, border #EBE7DF, radius 20, padding 16, gap 10.
-class ProfileCard extends StatelessWidget {
-  const ProfileCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.child,
-    this.tone = ProfileIconTone.moss,
-  });
-
-  final String icon;
-  final String title;
-  final Widget child;
-  final ProfileIconTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final (bg, fg) = switch (tone) {
-      ProfileIconTone.moss => (AppColors.moss100, AppColors.mossText),
-      ProfileIconTone.gold => (AppColors.tagGoldFill, AppColors.tagGoldText),
-      ProfileIconTone.red => (AppColors.errorFill, AppColors.error),
-    };
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.homeCard),
-        border: Border.all(color: AppColors.cardBorder),
-        boxShadow: AppShadow.card,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: AppIcon.filled(icon, size: 18, color: fg),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: AppText.sans(size: 16, weight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-/// Paragraph text used inside profile cards (14.5/22 #3E4A41).
+/// Paragraph text inside profile cards.
 class ProfileText extends StatelessWidget {
   const ProfileText(this.text, {super.key, this.muted = false});
 
@@ -114,7 +44,7 @@ class ProfileSection extends StatelessWidget {
   final bool rise;
   final Duration delay;
 
-  /// How far the content is indented under the (bold) heading.
+  /// How far the content is indented under the heading.
   static const double contentIndent = 12;
 
   @override
@@ -183,29 +113,18 @@ class InfoRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.icon,
-    this.showDivider = false,
-    this.trailing,
   });
-
-  /// At the right end of the row (the Public / Only you pill).
-  final Widget? trailing;
 
   final String label;
   final String value;
 
   /// Filled AppIcons path.
   final String? icon;
-  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        border: showDivider
-            ? Border(top: BorderSide(color: AppColors.rowSeparator))
-            : null,
-      ),
       child: Row(
         children: [
           if (icon != null) ...[
@@ -228,66 +147,13 @@ class InfoRow extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ],
       ),
     );
   }
 }
 
-class KeyValueGrid extends StatelessWidget {
-  const KeyValueGrid({super.key, required this.items});
-
-  /// (label, value) pairs.
-  final List<(String, String)> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final w = (c.maxWidth - 8) / 2;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (label, value) in items)
-              Container(
-                width: w,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.cream,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      style: AppText.sans(size: 12, color: AppColors.grey),
-                    ),
-                    Text(
-                      value,
-                      style: AppText.sans(
-                        size: 16,
-                        weight: FontWeight.w700,
-                        tabular: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// A tappable list row (prototype .srow / .prow): leading avatar, title + subtitle and a chevron.
+/// A tappable list row: leading avatar, title + subtitle and a chevron.
 class ListRow extends StatelessWidget {
   const ListRow({
     super.key,
@@ -297,21 +163,7 @@ class ListRow extends StatelessWidget {
     this.city,
     this.onTap,
     this.showDivider = false,
-    this.trailing,
-    this.showChevron = true,
-  }) : _card = false;
-
-  const ListRow.card({
-    super.key,
-    required this.leading,
-    required this.title,
-    this.subtitle,
-    this.city,
-    this.onTap,
-    this.showDivider = false,
-    this.trailing,
-    this.showChevron = true,
-  }) : _card = true;
+  });
 
   final Widget leading;
   final String title;
@@ -322,21 +174,14 @@ class ListRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showDivider;
 
-  /// Replaces the chevron (e.g.
-  final Widget? trailing;
-  final bool showChevron;
-  final bool _card;
-
   @override
   Widget build(BuildContext context) {
-    final chevron = _card
-        ? AppIcon.filled(AppIcons.chevRight, size: 22, color: AppColors.hint)
-        : AppIcon.outline(
-            AppIcons.rowChevron,
-            size: 18,
-            stroke: 2,
-            color: AppColors.hint,
-          );
+    final chevron = AppIcon.outline(
+      AppIcons.rowChevron,
+      size: 18,
+      stroke: 2,
+      color: AppColors.hint,
+    );
     return Container(
       decoration: BoxDecoration(
         border: showDivider
@@ -351,7 +196,7 @@ class ListRow extends StatelessWidget {
             ? title
             : '$title, $subtitle${(city ?? '').isEmpty ? '' : ', $city'}',
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: _card ? 8 : 6),
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
               leading,
@@ -365,18 +210,15 @@ class ListRow extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.sans(
-                        size: 15,
-                        weight: _card ? FontWeight.w600 : FontWeight.w700,
-                      ),
+                      style: AppText.sans(size: 15, weight: FontWeight.w700),
                     ),
                     if (subtitle != null)
                       Builder(
                         builder: (context) {
                           final style = AppText.sans(
-                            size: _card ? 12.5 : 13,
-                            color: _card ? AppColors.grey : AppColors.metaText,
-                            height: _card ? 17 : 18,
+                            size: 13,
+                            color: AppColors.metaText,
+                            height: 18,
                           );
                           final place = (city ?? '').trim();
                           if (place.isEmpty) {
@@ -407,8 +249,7 @@ class ListRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-              if (trailing == null && showChevron && onTap != null) chevron,
+              if (onTap != null) chevron,
             ],
           ),
         ),

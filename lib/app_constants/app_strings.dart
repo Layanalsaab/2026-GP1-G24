@@ -1,4 +1,4 @@
-/// User-facing text for the authentication flow, in one place.
+/// Shared user-facing text and the list of cities.
 class AppStrings {
   AppStrings._();
 

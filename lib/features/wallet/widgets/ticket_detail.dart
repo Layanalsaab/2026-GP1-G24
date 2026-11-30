@@ -229,7 +229,6 @@ class _TicketCard extends StatelessWidget {
           ],
           if (canChange) ...[
             const SizedBox(height: 16),
-            // The same outline button as Edit round.
             Row(
               children: [
                 Expanded(

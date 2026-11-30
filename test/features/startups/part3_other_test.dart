@@ -97,7 +97,7 @@ void main() {
       expect(result?.otherText, isNull);
     });
 
-    testWidgets('commerce model: "b2b" is picked for you after a pause', (
+    testWidgets('commerce model: "b2b" is picked automatically after a pause', (
       t,
     ) async {
       await t.binding.setSurfaceSize(const Size(412, 900));

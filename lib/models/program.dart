@@ -1,4 +1,4 @@
-/// The kind of support program (Figma "V2 · 16 · Programs").
+/// The kind of support program.
 enum ProgramType {
   accelerator('Accelerator'),
   incubator('Incubator'),
@@ -21,7 +21,6 @@ class Program {
     required this.about,
     required this.focusSectors,
     this.summary,
-    this.focus,
     this.logoText,
     this.websiteUrl,
   });
@@ -31,7 +30,7 @@ class Program {
   final ProgramType type;
   final String city;
 
-  /// Shown as written, e.g.
+  /// Shown as written, e.g. "6 months".
   final String duration;
   final int sinceYear;
   final String about;
@@ -39,9 +38,6 @@ class Program {
 
   /// One short sentence for the list card; falls back to about.
   final String? summary;
-
-  /// The "Focus" line on the list card, e.g.
-  final String? focus;
 
   /// The letters in the logo square when they differ from the first letter.
   final String? logoText;

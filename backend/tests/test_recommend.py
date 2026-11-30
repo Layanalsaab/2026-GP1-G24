@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 
-import numpy as np
 import pytest
 
 from app.data import Snapshot, UserContext
@@ -194,7 +193,6 @@ def test_investor_main_sector_matches_the_app():
     assert investor_main_sector({"preferredSectors": ["Other"], "sectorsOther": "Space tech"}) == "other:spacetech"
     assert investor_main_sector({"preferredSectors": ["Fintech"]}) == "fintech"
     assert investor_main_sector({"preferredSectors": []}) is None and investor_main_sector({}) is None
-
 
 
 def test_written_other_matches_the_same_written_sector():

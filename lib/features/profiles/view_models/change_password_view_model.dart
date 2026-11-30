@@ -8,7 +8,7 @@ import '../../../helpers/safe_notifier.dart';
 import '../../../helpers/validators.dart';
 import '../../../models/auth_failure.dart';
 
-/// Logic for the Change Password screen (PBI 7).
+/// Logic for the Change Password screen.
 class ChangePasswordViewModel extends ChangeNotifier with SafeNotifier {
   ChangePasswordViewModel({AuthRepository? authRepository})
     : _auth = authRepository ?? AuthRepository.instance;

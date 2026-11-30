@@ -14,7 +14,7 @@ import '../widgets/investor_fields.dart';
 import 'investor_interests_screen.dart';
 import 'verify_email_screen.dart';
 
-/// Investor step 3 of 4, "Investment background" (docs/05 A10).
+/// Investor sign-up step 3 of 4, "Investment background".
 class InvestorInvestmentsScreen extends StatefulWidget {
   const InvestorInvestmentsScreen({
     super.key,
@@ -22,6 +22,7 @@ class InvestorInvestmentsScreen extends StatefulWidget {
     this.resume = false,
   });
 
+  /// Jump straight to step 4 when the restored draft already completes step 3.
   final bool resume;
 
   /// The investor who just verified their email.

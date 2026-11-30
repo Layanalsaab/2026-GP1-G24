@@ -5,7 +5,7 @@ import '../../../app_constants/wallet_strings.dart';
 import '../../startups/widgets/founder_ui.dart';
 import '../../startups/widgets/manage_card.dart';
 
-/// Wallet -> Requests (front end only).
+/// The Requests tab of the wallet (UI only: empty state, no data).
 class WalletRequestsTab extends StatelessWidget {
   const WalletRequestsTab({super.key});
 

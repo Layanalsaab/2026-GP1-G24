@@ -23,9 +23,6 @@ class ListScreenHeader extends StatelessWidget {
   /// The filter + sort pills; null hides them (empty list).
   final Widget? pills;
 
-  /// Content height without the status bar: 6 + 44 + 4 + 42 + 12 + 28 + 18.
-  static const double height = 154;
-
   @override
   Widget build(BuildContext context) {
     return ArchHeaderShell(

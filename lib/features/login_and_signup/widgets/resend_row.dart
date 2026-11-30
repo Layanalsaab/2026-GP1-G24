@@ -6,7 +6,8 @@ import '../../../shared_ui/motion/motion.dart';
 import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_text.dart';
 
-/// "Didn’t get the email?
+/// The "Didn’t get the email? Resend email" row, with a countdown while the
+/// resend cooldown runs.
 class ResendRow extends StatelessWidget {
   const ResendRow({
     super.key,
@@ -22,7 +23,7 @@ class ResendRow extends StatelessWidget {
   final bool busy;
   final VoidCallback onResend;
 
-  /// The 1 px line above the row (the Verify card).
+  /// Draws a 1 px line above the row.
   final bool divider;
 
   static String _clock(int s) =>

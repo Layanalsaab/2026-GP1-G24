@@ -7,13 +7,13 @@ import '../../../models/team_member.dart';
 import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_text.dart';
 
-/// The role tag next to a startup name: height 20, radius 999, 11 px semibold, padding 0 8.
+/// The role tag next to a startup name.
 class RoleTag extends StatelessWidget {
   const RoleTag(this.role, {super.key, this.label})
     : invited = false,
       warn = false;
 
-  /// "Invited": transparent, 1 px dashed #B9BDB8 border, grey text.
+  /// The dashed "Invited" tag.
   const RoleTag.invited({super.key, this.label, this.warn = false})
     : role = null,
       invited = true;
@@ -33,7 +33,7 @@ class RoleTag extends StatelessWidget {
     required StartupRole fallback,
   }) => RoleTag(StartupRole.titleOf(startup, uid) ?? fallback);
 
-  /// The words of forStartup (the eyebrow above the name in Manage).
+  /// The text [forStartup] would show.
   static String labelFor(
     Startup startup,
     String? uid, {
@@ -113,7 +113,7 @@ class PrivateTag extends StatelessWidget {
       const GreyTag(FounderToolsStrings.privatePill);
 }
 
-/// A muted-grey capsule with the size and type of RoleTag: "Private", "Closed".
+/// A grey tag the size of [RoleTag], such as "Private" or "Closed".
 class GreyTag extends StatelessWidget {
   const GreyTag(this.label, {super.key});
 

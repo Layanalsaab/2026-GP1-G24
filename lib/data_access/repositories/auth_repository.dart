@@ -246,19 +246,17 @@ class AuthRepository {
   }) async {
     final account = _auth.currentAccount;
     if (account == null) throw const AuthException(AuthFailure.unknown);
-    // Confirm the user's password.
     if (password != null) {
       await _auth.reauthenticate(account.email, password);
     } else if (!_auth.signedInRecently) {
       throw const AuthException(AuthFailure.requiresRecentLogin);
     }
-    // Delete the investor's tickets.
     await TicketRepository.instance.removeAllFor(account.uid);
-    // Close or delete the founder's startups.
     await StartupRepository.instance.settleMineBeforeDeletion(fates);
     final invitations = InvitationRepository.instance;
     try {
-      // Declining first tells whoever invited me to take a startup over.
+      // Declining first notifies whoever invited this account to take a
+      // startup over.
       for (final i in await invitations.pendingForMe()) {
         await invitations.decline(i);
       }
@@ -266,7 +264,6 @@ class AuthRepository {
     await invitations.deleteAllForMe();
     // Nobody can find or open a person who no longer exists.
     await TeamLookup.instance.remove(uid: account.uid, email: account.email);
-    // Delete bookmarks.
     try {
       await BookmarkRepository.instance.deleteAll(account.uid);
     } catch (_) {
@@ -280,7 +277,6 @@ class AuthRepository {
       NotInterestedRepository.instance.clear();
     }
     await ForYouCache.instance.remove(account.uid);
-    // Delete the profile, then the account, then sign out.
     await NoticeRepository.instance.clearMine();
     await _users.deleteProfile(account.uid);
     await _auth.deleteCurrentAccount();

@@ -17,7 +17,7 @@ const PROJECT_ID = 'startsa-ea49e';
 // The public Web API key of the Firebase project (lib/firebase_options.dart).
 const WEB_API_KEY = 'AIzaSyBwlOChGLt1IWyioAmX7heK7-bx_lWsi0Q';
 const SENDER_NAME = 'Start.sa';
-// The logo of the Verify email / Reset password e-mails.
+// The same logo as the Verify email / Reset password e-mails.
 const LOGO_URL = 'https://res.cloudinary.com/lcdtlm3u/image/upload/f_png,q_auto/WhatsApp_Image_2026-08-31_at_9.09.53_PM';
 const INVITE_LINK_BASE = 'https://startsa-ea49e.web.app/invite';
 
@@ -76,7 +76,6 @@ function readInvitation_(id, idToken) {
     startupName: str('startupName'),
     emailLower: str('emailLower'),
     role: str('role'),
-    roleText: str('roleText'),
     invitedBy: str('invitedBy'),
     invitedByName: str('invitedByName'),
     status: str('status'),
@@ -93,8 +92,7 @@ function sendInvitation_(id, inv) {
   const who = inv.invitedByName || 'A founder';
   const startup = inv.startupName || 'a startup';
   const role = inv.role === 'coFounder' ? 'Co-founder' : 'Team member';
-  // Invited to take the startup over as its owner: they accept or decline in
-  // the app (nothing is automatic).
+  // An owner invitation (taking the startup over) is accepted or declined in the app.
   const owner = inv.role === 'owner';
   const link = INVITE_LINK_BASE + '?i=' + encodeURIComponent(id);
   const subject = owner
@@ -115,9 +113,8 @@ function sendInvitation_(id, inv) {
     next + '\n\n' +
     "If you weren't expecting this, you can ignore this email.";
 
-  // The same design as the "Verify your email" and "Reset your password"
-  // e-mails (Firebase Authentication templates): green header with the logo,
-  // white body, green button, grey footer.
+  // Matches the Firebase Authentication "Verify your email" and "Reset your
+  // password" templates.
   const html =
     '<table width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f0;padding:24px 0;font-family:Arial,Helvetica,sans-serif;"><tr><td align="center">' +
     '<table width="480" cellpadding="0" cellspacing="0" style="border-radius:14px;overflow:hidden;border:1px solid #e6e8e7;">' +

@@ -154,7 +154,7 @@ class _ManageRoundsTabState extends State<ManageRoundsTab> {
   }
 }
 
-/// "Close round" (white, 1 px border) or "Add round" (green, plus icon): height 40, radius 999.
+/// A round pill button: white with a border, or green when [filled].
 class PillButton extends StatelessWidget {
   const PillButton({
     super.key,
@@ -210,11 +210,11 @@ class PillButton extends StatelessWidget {
   }
 }
 
-/// Column widths: 1.2fr · 0.8fr · 0.85fr · 1fr, gap 10.
+/// Flex weights of the table's four columns.
 const _flex = [120, 80, 85, 100];
 const _gap = 10.0;
 
-/// The rounds table (read only): used by Manage -> Rounds and by the startup page's Funding tab.
+/// The read-only rounds table of Manage -> Rounds and the startup page's Funding tab.
 class RoundsTable extends StatelessWidget {
   const RoundsTable({
     super.key,
@@ -538,7 +538,6 @@ class StatusDot extends StatelessWidget {
   }
 }
 
-/// A 6 px progress bar, at most 64 px wide, grey track and green fill.
 class _RaisedBar extends StatelessWidget {
   const _RaisedBar({required this.percent});
 

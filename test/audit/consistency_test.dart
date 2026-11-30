@@ -11,9 +11,8 @@ import 'package:startsa/models/investor_criteria.dart';
 import 'package:startsa/models/startup_enums.dart';
 
 Set<String> _ruleValues(String rules, String field) {
-  final m = RegExp(
-    'd\\.$field\\.matches\\(\'\\^\\(([^)]*)\\)\\\$\'\\)',
-  ).firstMatch(rules);
+  final m = RegExp('d\\.$field\\.matches\\(\'\\^\\(([^)]*)\\)\\\$\'\\)')
+      .firstMatch(rules);
   expect(m, isNotNull, reason: 'no matches() for $field in firestore.rules');
   return m!.group(1)!.split('|').toSet();
 }
@@ -42,7 +41,9 @@ void main() {
   });
 
   test('cities: the startup form, sign-up and Edit profile agree', () {
-    expect([for (final c in StartupLocation.values) c.label], AppStrings.allCities);
+    expect([
+      for (final c in StartupLocation.values) c.label,
+    ], AppStrings.allCities);
     expect(AppStrings.allCities.toSet().length, AppStrings.allCities.length);
     for (final c in StartupLocation.values) {
       expect(StartupLocation.values.where((x) => x.value == c.value).length, 1);
@@ -50,12 +51,14 @@ void main() {
   });
 
   test('the Hub filters list the same values the forms store', () {
-    List<String> options(HomeContext ctx, String title) => HomeFilters.groups(
-      ctx,
-    ).firstWhere((g) => g.title == title).options;
-    final bands = [
-      for (final o in InvestorCriteria.ticketOptions)
-        if (o != 'Other') o,
+    List<String> options(HomeContext ctx, String title) =>
+        HomeFilters.groups(ctx).firstWhere((g) => g.title == title).options;
+    const bands = [
+      'Under SAR 100K',
+      'SAR 100K – 500K',
+      'SAR 500K – 1M',
+      'SAR 1M – 5M',
+      'Over SAR 5M',
     ];
     // Investors.
     expect(options(HomeContext.investors, 'Sectors'), sectors);
@@ -125,21 +128,20 @@ void main() {
     });
 
     test('looking for', () {
-      final m = RegExp(
-        r"d\.lookingFor\.hasOnly\(\[([^\]]*)\]",
-      ).firstMatch(rules)!;
-      final allowed = RegExp(
-        r"'([a-z_]+)'",
-      ).allMatches(m.group(1)!).map((x) => x.group(1)!).toSet();
+      final m = RegExp(r"d\.lookingFor\.hasOnly\(\[([^\]]*)\]")
+          .firstMatch(rules)!;
+      final allowed = RegExp(r"'([a-z_]+)'")
+          .allMatches(m.group(1)!)
+          .map((x) => x.group(1)!)
+          .toSet();
       for (final l in LookingFor.values) {
         expect(allowed, contains(l.value), reason: 'looking for ${l.value}');
       }
     });
 
     test('funding round stages', () {
-      final m = RegExp(
-        r"d\.stage\.matches\('\^\((pre_seed[^)]*)\)\$'\)",
-      ).firstMatch(rules)!;
+      final m = RegExp(r"d\.stage\.matches\('\^\((pre_seed[^)]*)\)\$'\)")
+          .firstMatch(rules)!;
       final allowed = m.group(1)!.split('|').toSet();
       for (final s in StartupStage.values) {
         expect(allowed, contains(s.value));

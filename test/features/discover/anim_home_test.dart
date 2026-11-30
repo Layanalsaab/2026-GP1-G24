@@ -39,7 +39,7 @@ double _cardOpacity(WidgetTester t, [int index = 0]) => t
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  group('cards replay their stagger when the list changes (4.5)', () {
+  group('cards replay their stagger when the list changes', () {
     Widget app(List<HomeItem> items, {String scope = ''}) => MaterialApp(
       theme: AppTheme.light,
       home: Scaffold(

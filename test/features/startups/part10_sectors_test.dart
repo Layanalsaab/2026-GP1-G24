@@ -111,27 +111,24 @@ void main() {
       expect(saved!.sector, Sector.healthtech);
       expect(saved.sectorOther, isNull);
       expect(saved.otherSectors, ['Beekeeping']);
-      // And it opens again with the boxes ticked.
+      // Reopening ticks the same boxes.
       final again = edit(saved);
       expect(again.sectorPicks, ['HealthTech', 'Other']);
       expect(again.sectorOther.text, 'Beekeeping');
     });
 
-    test(
-      'a startup saved before (no otherSectors) saves and opens as before',
-      () {
-        final s = _startup();
-        expect(s.otherSectors, isEmpty);
-        expect(
-          Startup.fromMap(
-            'x',
-            {...s.toMap()}..remove('otherSectors'),
-          )!.otherSectors,
-          isEmpty,
-        );
-        expect(s.sectorLabels, ['HealthTech']);
-      },
-    );
+    test('a startup without otherSectors reads with only its main sector', () {
+      final s = _startup();
+      expect(s.otherSectors, isEmpty);
+      expect(
+        Startup.fromMap(
+          'x',
+          {...s.toMap()}..remove('otherSectors'),
+        )!.otherSectors,
+        isEmpty,
+      );
+      expect(s.sectorLabels, ['HealthTech']);
+    });
 
     test('the messages', () {
       final vm = StartupStepsViewModel();
@@ -323,7 +320,7 @@ void main() {
       },
     );
 
-    test('a startup with no other sectors scores exactly as before', () {
+    test('an empty otherSectors list scores the same as none', () {
       final i = investor(['Fintech', 'AI']);
       expect(
         weightedScore(scoreParts(i, startup({}))),

@@ -348,7 +348,7 @@ class _Result:
     score: float
     close: bool
     ticket_id: str | None = None
-    fit: float | None = None  # tie-breakers (PDF 1.7)
+    fit: float | None = None  # tie-breakers
     picks: int = 0
 
     def out(self) -> dict:
@@ -440,7 +440,7 @@ def matches_for_startup(startup: dict, investors: list[dict], tickets: list[dict
             continue
         score = weighted_score(score_parts(i, s))
         via_profile.append(_Result(i.id, i.name, score, not exact, picks=i.picks))
-    # Exact (tickets, then profiles), then close in the same order: close after every exact (PDF 1.4).
+    # Exact (tickets, then profiles), then close in the same order: every close match comes after every exact one.
     by_ticket, by_profile = _ordered(via_ticket), _ordered(via_profile)
     tiers = [r for close in (False, True) for group in (by_ticket, by_profile) for r in group if r.close == close]
     return [r.out() for r in tiers[:limit]]

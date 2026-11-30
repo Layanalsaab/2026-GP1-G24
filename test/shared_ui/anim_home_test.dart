@@ -83,7 +83,7 @@ Iterable<double> _scales(WidgetTester t, Finder within) => t
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  group('HomeCard (4.5)', () {
+  group('HomeCard', () {
     Widget card({
       VoidCallback? onTap,
       VoidCallback? onShare,
@@ -236,7 +236,7 @@ void main() {
     });
   });
 
-  group('SegmentedSwitch (4.4)', () {
+  group('SegmentedSwitch', () {
     testWidgets('hover turns the unselected label moss600, not the selected', (
       t,
     ) async {
@@ -289,7 +289,7 @@ void main() {
     });
   });
 
-  testWidgets('result chips use ChipIn (4.8)', (t) async {
+  testWidgets('result chips use ChipIn', (t) async {
     await t.pumpWidget(
       _app(
         ResultsRow(
@@ -306,7 +306,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   });
 
-  group('Header (4.1/4.2)', () {
+  group('Header', () {
     testWidgets('notification dot appears after 250 ms over 400 ms', (t) async {
       await t.pumpWidget(
         _app(
@@ -377,7 +377,7 @@ void main() {
     });
   });
 
-  testWidgets('tune button: press .94, active fill #EEF4EF (4.3)', (t) async {
+  testWidgets('tune button: press .94, active fill #EEF4EF', (t) async {
     final c = TextEditingController();
     addTearDown(c.dispose);
     Widget bar(int n) => _app(
@@ -412,7 +412,7 @@ void main() {
     expect(fill(), AppColors.mossChip);
   });
 
-  group('Side drawer (4.13)', () {
+  group('Side drawer', () {
     Widget drawer(List<AppDrawerItem> items) => _app(
       AppSideDrawer(
         name: 'Shahad',
@@ -472,7 +472,7 @@ void main() {
     });
   });
 
-  group('Dropdowns (4.10)', () {
+  group('Dropdowns', () {
     testWidgets('range: caret turns, selected bold moss600, option hover', (
       t,
     ) async {
@@ -552,7 +552,7 @@ void main() {
     });
   });
 
-  testWidgets('picker option hover #F2F7F3, selected moss100 + check Pop (7)', (
+  testWidgets('picker option hover #F2F7F3, selected moss100 + check Pop', (
     t,
   ) async {
     await t.pumpWidget(

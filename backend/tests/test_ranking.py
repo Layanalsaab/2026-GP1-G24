@@ -136,7 +136,7 @@ def test_without_a_target_the_order_is_by_score():
 
 def test_calibration_ties_go_to_the_earliest_candidate():
     # Equal scores and a uniform target over k sectors: the order given wins every tie, never rounding
-    # noise in the sums (which broke it for 4, 6, 8, 9 and 10 sectors).
+    # noise in the sums.
     for k in (3, 4, 6, 8, 9, 10, 12):
         ids = [f"c{i:02d}" for i in range(2 * k)]
         scores = np.array([[0.7] * (2 * k)])

@@ -40,7 +40,7 @@ class ManageCard extends StatelessWidget {
   }
 }
 
-/// The title of a Dashboard card ("Activity", "Associated Investors"): 19 px on a 26 px line, bold.
+/// The title of a Dashboard card, such as "Activity" or "Associated Investors".
 class ManageCardTitle extends StatelessWidget {
   const ManageCardTitle(this.text, {super.key});
 
@@ -79,7 +79,7 @@ class ManageTabHeader extends StatelessWidget {
   );
 }
 
-/// A grey 14/20 line used inside a ManageCard for empty states.
+/// The grey empty-state line inside a [ManageCard].
 class ManageEmptyText extends StatelessWidget {
   const ManageEmptyText(this.text, {super.key});
 

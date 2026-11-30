@@ -35,10 +35,6 @@ void main() {
 
   test('a 256 x 256 JPEG at 70 % is far under 100 KB', () async {
     final bytes = img.encodeJpg(_photo(256), quality: 70);
-    // ignore: avoid_print
-    print(
-      '256x256, quality 70: ${(bytes.length / 1024).toStringAsFixed(1)} KB',
-    );
     expect(bytes.length, lessThan(ImageFit.maxBytes));
     final file = write('a.jpg', bytes);
     expect(await ImageFit.bytesUnder(file), hasLength(bytes.length));
@@ -46,15 +42,9 @@ void main() {
 
   test('a picture over 100 KB is compressed again until it fits', () async {
     final big = img.encodeJpg(_photo(700, noise: 90), quality: 95);
-    // ignore: avoid_print
-    print('700x700, quality 95: ${(big.length / 1024).toStringAsFixed(1)} KB');
     expect(big.length, greaterThan(ImageFit.maxBytes));
     final file = write('b.jpg', big);
     final out = await ImageFit.bytesUnder(file);
-    // ignore: avoid_print
-    print(
-      'after compressing again: ${(out.length / 1024).toStringAsFixed(1)} KB',
-    );
     expect(out.length, lessThanOrEqualTo(ImageFit.maxBytes));
     // The file itself was replaced with the smaller version.
     expect(file.lengthSync(), out.length);
@@ -71,10 +61,8 @@ void main() {
     () async {
       final file = write('d.jpg', img.encodeJpg(_photo(256), quality: 70));
       final text = await ImageFit.base64Of(file);
-      // ignore: avoid_print
-      print('base64 length: ${text.length} characters');
       expect(text.length, lessThan(150000));
-      // And it comes back as the same picture.
+      // It still decodes as a picture.
       expect(PictureData.bytes(text), isNotNull);
     },
   );

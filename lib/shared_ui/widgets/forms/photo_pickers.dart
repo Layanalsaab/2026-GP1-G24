@@ -5,138 +5,6 @@ import '../../motion/motion.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 
-class PhotoPickerPlaceholder extends StatelessWidget {
-  const PhotoPickerPlaceholder({
-    super.key,
-    required this.onTap,
-    this.hasPhoto = false,
-    this.initials = '',
-    this.label = 'Add profile photo',
-    this.image,
-  });
-
-  final VoidCallback? onTap;
-  final bool hasPhoto;
-  final String initials;
-  final String label;
-
-  /// Optional picked image shown instead of the initials.
-  final ImageProvider? image;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-      child: Center(
-        child: Semantics(
-          button: true,
-          label: label,
-          excludeSemantics: true,
-          child: Pressable(
-            onTap: onTap,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 92,
-                  height: 92,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: 92,
-                        height: 92,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.moss100,
-                        ),
-                        child: hasPhoto
-                            ? Pop(
-                                child: Container(
-                                  width: 92,
-                                  height: 92,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: LinearGradient(
-                                      begin: Alignment(-0.57, -0.82),
-                                      end: Alignment(0.57, 0.82),
-                                      colors: [
-                                        AppColors.moss400,
-                                        AppColors.moss600,
-                                      ],
-                                    ),
-                                    image: image == null
-                                        ? null
-                                        : DecorationImage(
-                                            image: image!,
-                                            fit: BoxFit.cover,
-                                          ),
-                                  ),
-                                  child: image != null
-                                      ? null
-                                      : Text(
-                                          initials,
-                                          style: AppText.sans(
-                                            size: 30,
-                                            weight: FontWeight.w600,
-                                            color: AppColors.onDark,
-                                          ),
-                                        ),
-                                ),
-                              )
-                            : AppIcon.filled(
-                                AppIcons.person,
-                                size: 40,
-                                color: AppColors.mossText,
-                              ),
-                      ),
-                      Positioned(
-                        right: -2,
-                        bottom: 2,
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.moss600,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.cream,
-                                spreadRadius: 3,
-                              ),
-                            ],
-                          ),
-                          child: AppIcon.filled(
-                            AppIcons.camera,
-                            size: 16,
-                            color: AppColors.onDark,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  label,
-                  style: AppText.sans(
-                    size: 14,
-                    weight: FontWeight.w600,
-                    color: AppColors.mossText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class LogoPickerRow extends StatelessWidget {
   const LogoPickerRow({
     super.key,
@@ -301,22 +169,16 @@ class ProfilePhotoRow extends StatelessWidget {
   }
 }
 
-/// Dashed rounded-rectangle outline (also used by the "Add team member" button).
+/// Dashed rounded-rectangle outline, with an optional fill.
 class DashedBorderPainter extends CustomPainter {
-  DashedBorderPainter({
-    required this.color,
-    this.radius = 12,
-    this.strokeWidth = 1.5,
-    this.dash = 6,
-    this.gap = 4,
-    this.fill,
-  });
+  DashedBorderPainter({required this.color, this.radius = 12, this.fill});
+
+  static const double strokeWidth = 1.5;
+  static const double dash = 6;
+  static const double gap = 4;
 
   final Color color;
   final double radius;
-  final double strokeWidth;
-  final double dash;
-  final double gap;
   final Color? fill;
 
   @override

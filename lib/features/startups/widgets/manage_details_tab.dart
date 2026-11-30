@@ -7,41 +7,15 @@ import '../../startup_profile/screens/team_member_profile_screen.dart';
 import '../../../helpers/formatters.dart';
 import '../../../models/startup.dart';
 import '../../../models/team_member.dart';
-import '../../../models/list_entries.dart';
 import '../../../shared_ui/widgets/cards/box_grid.dart';
 import 'founder_ui.dart';
-import 'manage_card.dart';
 import 'role_tag.dart';
 import 'startup_ask.dart';
 import '../../../helpers/startup_finance.dart';
 
-class ManageDetailsTab extends StatelessWidget {
-  const ManageDetailsTab({
-    super.key,
-    required this.startup,
-    required this.openIndex,
-    required this.onToggle,
-    required this.canEdit,
-    required this.onEdit,
-    this.myRole = StartupRole.founder,
-    this.footer,
-  });
-
-  final Startup startup;
-
-  /// The user's role (tags their own row in Startup Team).
-  final StartupRole myRole;
-
-  /// Shown under the sections (Leave startup).
-  final Widget? footer;
-
-  /// The open section (0-based, same as the form's steps), or null.
-  final int? openIndex;
-  final ValueChanged<int> onToggle;
-
-  /// False hides the Edit pill (view only).
-  final bool canEdit;
-  final ValueChanged<int> onEdit;
+/// The read-only sections of a startup, in the order of the form's steps.
+class ManageDetailsTab {
+  ManageDetailsTab._();
 
   static const _notAdded = 'Not added yet';
 
@@ -51,40 +25,6 @@ class ManageDetailsTab extends StatelessWidget {
   /// An amount where 0 is a real answer (revenue, burn rate, valuation).
   static String _amount(int? v) => v == null ? '' : Formatters.sarShort(v);
 
-  /// The one-line summary of section i.
-  String _summary(int i) {
-    final s = startup;
-    switch (i) {
-      case 0:
-        return '${s.sectorLabel} · ${s.stageLabel} · ${s.location.label}';
-      case 1:
-        return s.problem.trim().isEmpty ? _notAdded : s.problem.trim();
-      case 2:
-        return _money(s.marketSize).isEmpty
-            ? _notAdded
-            : 'Target market size ${_money(s.marketSize)}';
-      case 3:
-        final parts = [
-          if (_amount(s.revenueThisYear).isNotEmpty)
-            'Revenue ${_amount(s.revenueThisYear)}',
-          if (_amount(s.valuation).isNotEmpty)
-            'Valuation ${_amount(s.valuation)}',
-        ];
-        return parts.isEmpty ? _notAdded : parts.join(' · ');
-      case 4:
-        final n = s.team.length;
-        return n == 0 ? _notAdded : (n == 1 ? '1 member' : '$n members');
-      default:
-        final parts = [
-          if (s.seeksFunding && _money(s.fundingRequirement).isNotEmpty)
-            'Funding ${_money(s.fundingRequirement)}',
-          if (StartupAsk.partnership(s)) 'Partnership',
-          if (StartupAsk.supportSelected(s)) 'Support',
-        ];
-        return parts.isEmpty ? _notAdded : parts.join(' · ');
-    }
-  }
-
   static const titles = [
     'Startup Overview',
     'Startup Description',
@@ -93,56 +33,9 @@ class ManageDetailsTab extends StatelessWidget {
     'Startup Team',
     'Startup Ask',
   ];
-  static const _icons = [
-    AppIcons.info,
-    AppIcons.bulb,
-    AppIcons.search,
-    AppIcons.wallet,
-    AppIcons.people,
-    AppIcons.target,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final sections = ManageCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < titles.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: AppColors.dividerSoft),
-            _SectionRow(
-              icon: _icons[i],
-              gold: i.isOdd,
-              title: titles[i],
-              summary: _summary(i),
-              open: openIndex == i,
-              canEdit: canEdit,
-              onToggle: () => onToggle(i),
-              onEdit: () => onEdit(i),
-              body: _body(i),
-            ),
-          ],
-        ],
-      ),
-    );
-    if (footer == null) return sections;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [sections, const SizedBox(height: 16), footer!],
-    );
-  }
-
-  Widget _body(int i) => sectionBody(startup, i, role: myRole);
 
   /// The read-only content of section i (0-based, the form's steps).
-  static Widget sectionBody(
-    Startup s,
-    int i, {
-    StartupRole role = StartupRole.member,
-
-    bool mine = true,
-  }) {
+  static Widget sectionBody(Startup s, int i, {bool mine = true}) {
     switch (i) {
       case 0:
         return _Overview(s);
@@ -153,189 +46,14 @@ class ManageDetailsTab extends StatelessWidget {
       case 3:
         return _Finance(s);
       case 4:
-        return _Team(s, role);
+        return _Team(s);
       default:
         return _Ask(s);
     }
   }
 }
 
-class _SectionRow extends StatelessWidget {
-  const _SectionRow({
-    required this.icon,
-    required this.gold,
-    required this.title,
-    required this.summary,
-    required this.open,
-    required this.canEdit,
-    required this.onToggle,
-    required this.onEdit,
-    required this.body,
-  });
-
-  final String icon;
-  final bool gold;
-  final String title;
-  final String summary;
-  final bool open;
-  final bool canEdit;
-  final VoidCallback onToggle;
-  final VoidCallback onEdit;
-  final Widget body;
-
-  @override
-  Widget build(BuildContext context) {
-    final dur = Motion.dur(context, const Duration(milliseconds: 220));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          button: true,
-          expanded: open,
-          label: '$title, $summary',
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onToggle,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: gold ? AppColors.tagGoldFill : AppColors.moss100,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: AppIcon.filled(
-                        icon,
-                        size: 20,
-                        color: gold
-                            ? AppColors.tagGoldText
-                            : AppColors.mossText,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: AppText.sans(
-                            size: 17,
-                            weight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          summary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.sans(
-                            size: 14,
-                            height: 20,
-                            color: AppColors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (canEdit && open)
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: 1),
-                      duration: Motion.dur(
-                        context,
-                        const Duration(milliseconds: 200),
-                      ),
-                      builder: (context, t, child) =>
-                          Opacity(opacity: t, child: child),
-                      child: _EditPill(onTap: onEdit),
-                    ),
-                  const SizedBox(width: 8),
-                  AnimatedRotation(
-                    turns: open ? 0.5 : 0,
-                    duration: dur,
-                    curve: Curves.ease,
-                    child: AppIcon.filled(
-                      AppIcons.chevDown,
-                      size: 24,
-                      color: AppColors.grey,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        AnimatedSize(
-          duration: dur,
-          curve: Curves.ease,
-          alignment: Alignment.topCenter,
-          child: open
-              ? Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-                  child: body,
-                )
-              : const SizedBox(width: double.infinity),
-        ),
-      ],
-    );
-  }
-}
-
-/// Pencil icon + "Edit": height 34, radius 999, 1 px border, white, moss 14 px semibold.
-class _EditPill extends StatelessWidget {
-  const _EditPill({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Edit',
-      excludeSemantics: true,
-      child: Pressable(
-        scale: PressScale.chip,
-        borderRadius: BorderRadius.circular(999),
-        onTap: onTap,
-        child: Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppIcon.outline(
-                AppIcons.pencil,
-                size: 14,
-                color: AppColors.mossText,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Edit',
-                style: AppText.sans(
-                  size: 14,
-                  weight: FontWeight.w600,
-                  color: AppColors.mossText,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A small grey label with a gold bar (the look of the investor's interests).
+/// A small grey label with a gold bar.
 class _GoldLabel extends StatelessWidget {
   const _GoldLabel(this.label);
 
@@ -362,7 +80,7 @@ class _GoldLabel extends StatelessWidget {
   }
 }
 
-/// The answer under a _GoldLabel: a little to the right, under the label's text (past its gold bar).
+/// The answer under a [_GoldLabel], indented past its gold bar.
 class _Answer extends StatelessWidget {
   const _Answer(this.text);
 
@@ -386,7 +104,7 @@ class _Answer extends StatelessWidget {
   }
 }
 
-/// A question / label above its answer: the gold-bar label, the answer indented under it.
+/// A gold-bar label with its answer under it.
 class _QA extends StatelessWidget {
   const _QA(this.label, this.answer);
 
@@ -631,10 +349,9 @@ class _Ask extends StatelessWidget {
 }
 
 class _Team extends StatelessWidget {
-  const _Team(this.s, this.myRole);
+  const _Team(this.s);
 
   final Startup s;
-  final StartupRole myRole;
 
   @override
   Widget build(BuildContext context) {
@@ -655,7 +372,6 @@ class _Team extends StatelessWidget {
             isMe: s.team[i].uid != null
                 ? s.team[i].uid == user?.uid
                 : me != null && s.team[i].name.trim().toLowerCase() == me,
-            myRole: myRole,
             startupName: s.name,
             startupId: s.id,
             ownerId: s.founderId,
@@ -670,7 +386,6 @@ class _MemberCard extends StatelessWidget {
   const _MemberCard({
     required this.member,
     required this.isMe,
-    required this.myRole,
     this.startupName = '',
     this.startupId,
     this.ownerId,
@@ -678,11 +393,10 @@ class _MemberCard extends StatelessWidget {
 
   final TeamMember member;
   final bool isMe;
-  final StartupRole myRole;
   final String startupName;
   final String? startupId;
 
-  /// The startup's owner (tagged "Co-founder · Owner" once handed over).
+  /// The startup's owner, who gets the Founder tag.
   final String? ownerId;
 
   bool get _opensProfile =>

@@ -14,19 +14,19 @@ import '../widgets/startup_step_body.dart';
 import '../widgets/view_only_banner.dart';
 import 'my_startups_screen.dart';
 
-/// Which flow the 4-step startup form is in.
+/// Which flow the startup form is in.
 enum StartupStepsMode {
-  /// Founder sign-up: "STEP 3 OF 7" ..
+  /// Founder sign-up: the steps count on from the two sign-up steps.
   onboarding,
 
-  /// My Startups -> Add: "STEP N OF 4"; Create goes back to My Startups.
+  /// My Startups -> Add: Create goes back to My Startups.
   add,
 
-  /// Manage -> Edit startup: "EDIT STARTUP · STEP N OF 4"; Save goes back.
+  /// Manage -> Edit startup: Save goes back.
   edit,
 }
 
-/// The Add / Edit startup form and the founder onboarding steps (docs/05 D2, A9).
+/// The Add / Edit startup form and the founder onboarding steps.
 class StartupStepsScreen extends StatefulWidget {
   const StartupStepsScreen({
     super.key,
@@ -36,6 +36,7 @@ class StartupStepsScreen extends StatefulWidget {
     this.lostStartup = false,
   }) : assert(mode != StartupStepsMode.edit || startup != null);
 
+  /// Shows the "lost startup" notice on the first onboarding step.
   final bool lostStartup;
 
   final StartupStepsMode mode;
@@ -292,7 +293,6 @@ class _StartupStepsScreenState extends State<StartupStepsScreen> {
                     key: ValueKey(step),
                     vm: _vm,
                     step: step,
-                    section: widget.onlySection,
                   ),
                 ),
               ),

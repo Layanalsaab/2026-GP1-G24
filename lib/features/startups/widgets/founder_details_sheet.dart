@@ -8,7 +8,7 @@ import '../../../helpers/validators.dart';
 import '../../../models/team_member.dart';
 import 'founder_ui.dart';
 
-/// Asks the new founder of a handed-over startup for his role and
+/// Asks the new founder of a handed-over startup for their role and
 /// contribution. It can't be skipped.
 Future<void> showFounderDetailsSheet(
   BuildContext context, {
@@ -38,7 +38,7 @@ class _FounderDetailsSheetState extends State<_FounderDetailsSheet> {
   late final _roleFocus = _focus(_role);
   late final _contributionFocus = _focus(_contribution);
 
-  /// The fields that were left, so their errors show (as in the team step).
+  /// The fields the user has left, so their errors show.
   final _left = <TextEditingController>{};
   bool _tried = false;
   bool _busy = false;

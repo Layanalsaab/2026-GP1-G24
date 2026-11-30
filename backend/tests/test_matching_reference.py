@@ -59,18 +59,18 @@ def test_reference_matches_criterion_satisfaction():
         preferredCommerceModels=["Business-to-Business (B2B)", "Business-to-Consumer (B2C)"],
     )
     (a,) = matches_for_startup(_startup(), [wide], [])
-    assert (a["percent"], a["close"]) == (100, False)  # worked example A
+    assert (a["percent"], a["close"]) == (100, False)
     (b,) = matches_for_startup(_startup(stage="series_b", commerceModel="b2c"), [wide], [])
-    assert (b["percent"], b["close"]) == (67, True)  # worked example B
+    assert (b["percent"], b["close"]) == (67, True)
     (c,) = matches_for_ticket(_ticket(), {"b2b"}, [_startup(fundingRequirement=1_000_000)])
-    assert c["percent"] == 94  # worked example C
+    assert c["percent"] == 94
 
 
 def test_reference_tie_breakers():
     def ids(results):
         return [r["id"] for r in results]
 
-    # How many investments an investor made does not change the order (the team chose not to rank by it).
+    # investmentsCount does not change the order.
     profile = [_investor(id="z", fullName="Zz", investmentsCount="10+"),
                _investor(id="a", fullName="Aa", investmentsCount="0"),
                _investor(id="m", fullName="Mm")]

@@ -52,27 +52,6 @@ class ValuationCalculatorScreen extends StatefulWidget {
     );
   }
 
-  /// Pushes the calculator (forward transition).
-  static void open(
-    BuildContext context, {
-    required Startup startup,
-    int? funding,
-    double? equityPercent,
-    FundingRound? round,
-  }) {
-    AppNav.push(
-      context,
-      ValuationCalculatorScreen(
-        startup: startup,
-        funding: funding,
-        equityPercent: equityPercent,
-        round: round,
-        valuation: startup.valuation,
-      ),
-      greenHeader: true,
-    );
-  }
-
   @override
   State<ValuationCalculatorScreen> createState() =>
       _ValuationCalculatorScreenState();
@@ -406,7 +385,7 @@ class _ResultCardState extends State<_ResultCard> {
                 child: _Two(
                   label: _label(FounderToolsStrings.valueOfShare, 'val'),
                   value: vm.shareText,
-                  // this one needs your ownership too
+                  // Also needs the founder's current ownership.
                   opacity: vm.isValid ? 1.0 : 0.4,
                 ),
               ),

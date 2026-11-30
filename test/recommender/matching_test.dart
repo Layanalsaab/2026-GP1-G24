@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:startsa/recommender/content_ranker.dart';
 import 'package:startsa/recommender/knowledge_filter.dart';
 
-/// The matching rules, checked two ways: 1.
 void main() {
   MatchStartup startup([Map<String, dynamic> over = const {}]) =>
       MatchStartup.fromMap(over['id'] as String? ?? 's1', {
@@ -78,17 +77,13 @@ void main() {
 
     test('remaining is the amount minus what is raised', () {
       expect(
-        startup({
-          'fundingRequirement': 900000,
-          'raisedInRound': 400000,
-        }).remaining,
+        startup({'fundingRequirement': 900000, 'raisedInRound': 400000})
+            .remaining,
         500000,
       );
       expect(
-        startup({
-          'lookingFor': <String>[],
-          'fundingRequirement': 900000,
-        }).remaining,
+        startup({'lookingFor': <String>[], 'fundingRequirement': 900000})
+            .remaining,
         0,
       );
       expect(startup({'status': 'closed'}).isListed, isFalse);
@@ -116,7 +111,10 @@ void main() {
         'fundingRequirement': 1000000,
         'raisedInRound': 950000,
       }); // 50K left
-      expect(matchesForTicket(ticket({'amountMin': 100000}), b2b, [s]), isEmpty);
+      expect(
+        matchesForTicket(ticket({'amountMin': 100000}), b2b, [s]),
+        isEmpty,
+      );
       final r = matchesForTicket(
         ticket({'amountMin': 10000, 'amountMax': 20000}),
         b2b,
@@ -282,36 +280,44 @@ void main() {
       final r = matchesForStartup(
         startup(),
         [investor()],
-        tickets: [ticket({'status': 'used'})],
+        tickets: [
+          ticket({'status': 'used'}),
+        ],
       );
       expect(r.single.ticketId, isNull);
     });
 
-    test('profile rows; round size uses the round, the ticket what is left',
-        () {
-      final s = startup({
-        'fundingRequirement': 2000000,
-        'raisedInRound': 1800000,
-      }); // 200K left
-      final r = matchesForStartup(s, [
-        investor({'roundSizeMin': 1000000, 'roundSizeMax': 5000000}),
-      ]).single;
-      expect(rows(r), [
-        '+ Sector · Fintech',
-        '+ Stage · Seed',
-        '+ Commerce model · B2B',
-        '+ Ticket size · SAR 100K – 500K (SAR 200K left in your round)',
-        '+ Round size · SAR 1M–SAR 5M (your round is SAR 2M)',
-      ]);
-      expect(
-        matchesForStartup(s, [investor({'roundSizeMin': 3000000})]),
-        isEmpty,
-      );
-      expect(
-        matchesForStartup(s, [investor({'ticketSize': 'SAR 500K – 1M'})]),
-        isEmpty,
-      );
-    });
+    test(
+      'profile rows; round size uses the round, the ticket what is left',
+      () {
+        final s = startup({
+          'fundingRequirement': 2000000,
+          'raisedInRound': 1800000,
+        }); // 200K left
+        final r = matchesForStartup(s, [
+          investor({'roundSizeMin': 1000000, 'roundSizeMax': 5000000}),
+        ]).single;
+        expect(rows(r), [
+          '+ Sector · Fintech',
+          '+ Stage · Seed',
+          '+ Commerce model · B2B',
+          '+ Ticket size · SAR 100K – 500K (SAR 200K left in your round)',
+          '+ Round size · SAR 1M–SAR 5M (your round is SAR 2M)',
+        ]);
+        expect(
+          matchesForStartup(s, [
+            investor({'roundSizeMin': 3000000}),
+          ]),
+          isEmpty,
+        );
+        expect(
+          matchesForStartup(s, [
+            investor({'ticketSize': 'SAR 500K – 1M'}),
+          ]),
+          isEmpty,
+        );
+      },
+    );
 
     test('no lead tie-break: equal scores go by name', () {
       final pool = [
@@ -325,7 +331,7 @@ void main() {
     });
   });
 
-  group('criterion satisfaction (PDF 1.9)', () {
+  group('criterion satisfaction', () {
     const sectors = ['Fintech', 'AI', 'SaaS', 'EdTech', 'Media'];
     const stages = ['Seed', 'Pre-seed', 'Series A', 'Series B', 'Series C'];
     const models = [
@@ -355,20 +361,20 @@ void main() {
       'preferredCommerceModels': [models[0], models[1]],
     });
 
-    test('worked example A: an exact match scores 100', () {
+    test('an exact match scores 100', () {
       final m = matchesForStartup(startup(), [wide()]).single;
       expect(m.close, isFalse);
       expect(m.percent, 100);
     });
 
-    test('worked example B: stage misses, close match at 67', () {
+    test('a missed stage is a close match at 67', () {
       final s = startup({'stage': 'series_b', 'commerceModel': 'b2c'});
       final m = matchesForStartup(s, [wide()]).single;
       expect(m.close, isTrue);
       expect(m.percent, 67);
     });
 
-    test('worked example C: one pick each, ticket covers half, 94', () {
+    test('one pick each and a ticket covering half scores 94', () {
       final s = startup({'fundingRequirement': 1000000});
       expect(matchesForTicket(ticket(), b2b, [s]).single.percent, 94);
     });
@@ -420,13 +426,17 @@ void main() {
         'commerceModel': 'b2c',
         'fundingRequirement': 400000,
       });
-      final t = matchesForTicket(ticket(), {'b2c'}, [closeStartup, exactStartup]);
+      final t = matchesForTicket(
+        ticket(),
+        {'b2c'},
+        [closeStartup, exactStartup],
+      );
       expect(ids(t), ['x', 'y']);
       expect([for (final m in t) m.percent], [70, 71]);
     });
   });
 
-  group('tie-breakers (PDF 1.7)', () {
+  group('tie-breakers', () {
     // Every investor here fits the default startup fully (100%).
     MatchTicket covering(String id, String investorId) => ticket({
       'id': id,
@@ -435,7 +445,7 @@ void main() {
     });
 
     test('how many investments an investor made does not change the order', () {
-      // The team chose not to rank by activity: equal investors go by name.
+      // Activity is not ranked, so equal investors go by name.
       final profiles = matchesForStartup(startup(), [
         investor({'id': 'z', 'fullName': 'Zz', 'investmentsCount': '10+'}),
         investor({'id': 'a', 'fullName': 'Aa', 'investmentsCount': '0'}),
@@ -475,7 +485,7 @@ void main() {
       expect(ids(r), ['i1', 'i2']);
     });
 
-    test('a close ticket match comes after every exact match (PDF 1.4)', () {
+    test('a close ticket match comes after every exact match', () {
       final r = matchesForStartup(
         startup(),
         [
@@ -485,7 +495,11 @@ void main() {
         ],
         tickets: [
           covering('e-T1', 'e'),
-          ticket({'id': 'c-T1', 'investorId': 'c', 'stages': ['Series A']}),
+          ticket({
+            'id': 'c-T1',
+            'investorId': 'c',
+            'stages': ['Series A'],
+          }),
         ],
       );
       expect(ids(r), ['e', 'p', 'c']);
@@ -512,11 +526,9 @@ void main() {
   });
 
   group('same results as the Python reference (real data)', () {
-    final fixture =
-        jsonDecode(
-              File('test/recommender/matching_fixture.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final fixture = jsonDecode(
+      File('test/recommender/matching_fixture.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final startups = [
       for (final s in fixture['startups'] as List)
         MatchStartup.fromMap(s['id'] as String, s as Map<String, dynamic>),

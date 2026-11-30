@@ -41,15 +41,12 @@ class AskRow extends StatelessWidget {
     required this.title,
     required this.selected,
     required this.detail,
-    this.showStatus = true,
   });
 
   final String icon;
   final String title;
   final bool selected;
   final String detail;
-
-  final bool showStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -96,15 +93,14 @@ class AskRow extends StatelessWidget {
               ],
             ),
           ),
-          if (showStatus)
-            Text(
-              selected ? 'Selected' : 'Not selected',
-              style: AppText.sans(
-                size: 13,
-                weight: FontWeight.w600,
-                color: selected ? AppColors.mossText : AppColors.hint,
-              ),
+          Text(
+            selected ? 'Selected' : 'Not selected',
+            style: AppText.sans(
+              size: 13,
+              weight: FontWeight.w600,
+              color: selected ? AppColors.mossText : AppColors.hint,
             ),
+          ),
         ],
       ),
     );

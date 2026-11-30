@@ -7,7 +7,6 @@ import '../../../helpers/app_session.dart';
 import '../../../helpers/share_link.dart';
 import '../../../models/home_item.dart';
 import '../../../navigation/open_item.dart';
-import '../../../shared_ui/icons/app_icons.dart';
 import '../../../shared_ui/motion/motion.dart';
 import '../../../shared_ui/theme/app_colors.dart';
 import '../../../shared_ui/theme/app_text.dart';
@@ -18,19 +17,11 @@ import '../../startups/widgets/role_tag.dart';
 import '../view_models/home_view_model.dart';
 
 class HomeSlot {
-  const HomeSlot(
-    this.child, {
-    this.top = 0,
-    this.bottom = 0,
-    this.bleed = false,
-  });
+  const HomeSlot(this.child, {this.top = 0, this.bottom = 0});
 
   final Widget child;
   final double top;
   final double bottom;
-
-  /// Full width (ignores the 16 px side padding), e.g.
-  final bool bleed;
 }
 
 class HomeColumn extends StatelessWidget {
@@ -50,12 +41,10 @@ class HomeColumn extends StatelessWidget {
         if (space > 0) children.add(SizedBox(height: space));
       }
       children.add(
-        s.bleed
-            ? s.child
-            : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: s.child,
-              ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: s.child,
+        ),
       );
     }
     return Padding(
@@ -97,7 +86,7 @@ class HomeItemCard extends StatelessWidget {
 
   final VoidCallback? onTap;
 
-  /// False on My Startups: you can't bookmark your own startup.
+  /// False on My Startups: a founder can't bookmark their own startup.
   final bool bookmarkable;
 
   /// For You only: shows the ✕ "Not interested" on the card.
@@ -167,9 +156,9 @@ List<Widget> homeCardsOf(
     ),
 ];
 
-/// The cards as one slot (the prototype's .hcards, gap 16). Any change to the
-/// cards plays their entrance again, except with [smoothHides] (For You): a
-/// card that leaves shrinks away and one put back grows in (see PagedCards).
+/// The cards as one slot. Any change to the cards plays their entrance
+/// again, except with [smoothHides] (For You): a card that leaves shrinks
+/// away and one put back grows in (see PagedCards).
 HomeSlot cardsSlot(
   List<HomeItem> items, {
   bool showMatch = false,
@@ -547,55 +536,6 @@ class _MovingCard extends StatelessWidget {
           child: FadeTransition(
             opacity: fade,
             child: Padding(padding: padding, child: child),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The "‹ For You" link of the "See all" view (prototype .xback).
-class BackLink extends StatelessWidget {
-  const BackLink({super.key, required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        onTap: onTap,
-        child: Pressable(
-          scale: 0.97,
-          onTap: onTap,
-          child: Container(
-            height: 34,
-            padding: const EdgeInsets.only(left: 4, right: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppIcon.outline(
-                  AppIcons.profileBack,
-                  size: 20,
-                  stroke: 2,
-                  color: AppColors.mossText,
-                ),
-                const SizedBox(width: 2),
-                Text(
-                  label,
-                  style: AppText.sans(
-                    size: 14.5,
-                    weight: FontWeight.w600,
-                    color: AppColors.mossText,
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

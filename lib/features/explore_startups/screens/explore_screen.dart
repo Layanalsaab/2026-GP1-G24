@@ -37,19 +37,14 @@ class ExploreScreen extends StatelessWidget {
         top: 2,
       );
 
-  /// The section heading (.shd2: margin 4 2 -2, or 4 2 0 with a dropdown).
-  HomeSlot _heading(Widget header, {double bottom = -2}) =>
-      HomeSlot(header, top: 4, bottom: bottom);
+  HomeSlot _heading(Widget header) => HomeSlot(header, top: 4);
 
   List<HomeSlot> _results(HomeViewModel vm) {
     final res = vm.exploreResults;
     return [
       HomeSlot(homeResultsRow(vm, HomeStrings.results), bottom: -2),
       _switch('results', vm.resultsSwitch, vm.setResultsSwitch),
-      _heading(
-        SectionHeader(title: HomeStrings.matchCount(res.length)),
-        bottom: 0,
-      ),
+      _heading(SectionHeader(title: HomeStrings.matchCount(res.length))),
       if (res.isNotEmpty) cardsSlot(res, scope: vm.paneKey),
       if (res.isEmpty) HomeSlot(homeEmptyState(vm)),
     ];
@@ -71,7 +66,6 @@ class ExploreScreen extends StatelessWidget {
             onSelected: vm.setLatestRange,
           ),
         ),
-        bottom: 0,
       ),
       if (items.isEmpty)
         HomeSlot(
@@ -94,7 +88,6 @@ class ExploreScreen extends StatelessWidget {
   List<HomeSlot> _forYou(BuildContext context, HomeViewModel vm) => [
     _heading(
       _InfoHeading(title: vm.recommendedTitle, info: vm.recommendedInfo),
-      bottom: 0,
     ),
     cardsSlot(
       vm.recommended,
@@ -161,12 +154,12 @@ class ExploreScreen extends StatelessWidget {
 }
 
 class _InfoHeading extends StatefulWidget {
-  const _InfoHeading({required this.title, this.info});
+  const _InfoHeading({required this.title, required this.info});
 
   final String title;
 
-  /// The tip behind the (i) button; null shows no button.
-  final String? info;
+  /// The tip behind the (i) button.
+  final String info;
 
   @override
   State<_InfoHeading> createState() => _InfoHeadingState();
@@ -190,21 +183,16 @@ class _InfoHeadingState extends State<_InfoHeading> {
                   child: Text(widget.title, style: AppText.sectionTitle),
                 ),
               ),
-              if (widget.info != null) ...[
-                const SizedBox(width: 2),
-                InfoButton(
-                  open: _open,
-                  semanticLabel: 'About this list',
-                  onTap: () => setState(() => _open = !_open),
-                ),
-              ],
+              const SizedBox(width: 2),
+              InfoButton(
+                open: _open,
+                semanticLabel: 'About this list',
+                onTap: () => setState(() => _open = !_open),
+              ),
             ],
           ),
         ),
-        if (_open && widget.info != null) ...[
-          const SizedBox(height: 6),
-          InfoTip(widget.info!),
-        ],
+        if (_open) ...[const SizedBox(height: 6), InfoTip(widget.info)],
       ],
     );
   }

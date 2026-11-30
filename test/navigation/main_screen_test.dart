@@ -6,10 +6,10 @@ import 'package:startsa/data_access/repositories/startup_repository.dart';
 import 'package:startsa/helpers/app_session.dart';
 import 'package:startsa/models/app_user.dart';
 import 'package:startsa/navigation/main_screen.dart';
+import 'package:startsa/shared_ui/icons/app_icons.dart';
 import 'package:startsa/shared_ui/theme/app_theme.dart';
 import 'package:startsa/shared_ui/widgets/headers/home_header.dart';
 import 'package:startsa/shared_ui/widgets/nav/app_side_drawer.dart';
-import 'package:startsa/shared_ui/icons/app_icons.dart';
 
 import '../support/fakes.dart';
 
@@ -160,7 +160,7 @@ void main() {
   });
 
   testWidgets(
-    'A feature that is not built yet is not tappable and shows no message',
+    'a drawer item with no action is not tappable and shows no message',
     (tester) async {
       AppSession.instance.signIn(founder);
       await pumpMain(tester);

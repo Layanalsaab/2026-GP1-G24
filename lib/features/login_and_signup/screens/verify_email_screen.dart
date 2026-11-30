@@ -28,7 +28,7 @@ import 'forgot_password_screen.dart';
 import 'investor_investments_screen.dart';
 import 'signup_screen.dart';
 
-/// Sign-up step 2, "Verify your email" (docs/05 A8).
+/// Sign-up step 2, "Verify your email".
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({
     super.key,
@@ -154,7 +154,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
 
   Future<void> _onVerified(AppUser user) async {
     AppSession.instance.signIn(user);
-    // Teams can find this account by e-mail from now on.
+    // Lets teams find this account by e-mail.
     unawaited(TeamLookup.instance.publish(user, emailVerified: true));
     if (user.role == AccountRole.founder) {
       final joined = await InvitationClaimer.acceptAll(user);

@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:startsa/recommender/for_you.dart';
 
-/// The backend (backend/app) must rank exactly like this file's For You code.
-/// The fixture is written by: cd backend && .venv/bin/python -m tests.make_parity_fixture
 Features _features(Object? raw) {
   final groups = (raw as Map).cast<String, dynamic>();
   return Features({

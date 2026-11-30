@@ -50,7 +50,8 @@ class TeamLookup {
     }
   }
 
-  /// Publishes (or refreshes) my entry, so teams can find me by e-mail.
+  /// Publishes (or refreshes) the user's entry, so teams can find them by
+  /// e-mail.
   Future<void> publish(AppUser user, {required bool emailVerified}) async {
     if (!emailVerified || user.email.trim().isEmpty) return;
     try {

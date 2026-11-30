@@ -153,7 +153,7 @@ void main() {
         vm.memberContribution.text = 'Operations';
         vm.setMemberCoFounder(false);
         await vm.saveMember();
-        // Their account name replaces the typed one straight away.
+        // The account name replaces the typed one.
         expect(vm.team.last.name, 'Sara Alswailem');
         await vm.save();
         expect(invites.store.values.single.newUser, isFalse);
@@ -265,21 +265,17 @@ void main() {
       expect(saved!.memberRoles['m1'], 'coFounder');
     });
 
-    test(
-      'registered founder: an invitation, no dialog; investor refused',
-      () async {
-        final vm = formWithTeam();
-        addTearDown(vm.dispose);
-        vm.openMemberEditor();
-        vm.memberName.text = 'Nada Test';
-        vm.memberEmail.text = 'unknown.person@gmail.com';
-        vm.memberRole.text = 'r';
-        vm.memberContribution.text = 'c';
-        vm.setMemberCoFounder(false);
-        // Nobody registered with this e-mail: the dialog comes first.
-        expect(await vm.saveMember(), MemberSave.needsInvite);
-      },
-    );
+    test('an unregistered e-mail asks for the invite dialog first', () async {
+      final vm = formWithTeam();
+      addTearDown(vm.dispose);
+      vm.openMemberEditor();
+      vm.memberName.text = 'Nada Test';
+      vm.memberEmail.text = 'unknown.person@gmail.com';
+      vm.memberRole.text = 'r';
+      vm.memberContribution.text = 'c';
+      vm.setMemberCoFounder(false);
+      expect(await vm.saveMember(), MemberSave.needsInvite);
+    });
   });
 
   group('The invited person', () {

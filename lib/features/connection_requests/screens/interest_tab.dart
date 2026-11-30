@@ -4,7 +4,7 @@ import '../../../app_constants/founder_tools_strings.dart';
 import '../../startups/widgets/founder_ui.dart';
 import '../../startups/widgets/manage_card.dart';
 
-/// Manage startup -> EOI (front end only).
+/// The expressions of interest tab of Manage startup (UI only: empty state, no data).
 class InterestTab extends StatelessWidget {
   const InterestTab({super.key});
 

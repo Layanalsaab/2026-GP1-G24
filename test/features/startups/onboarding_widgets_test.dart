@@ -129,7 +129,7 @@ void main() {
       find.textContaining('How much are you raising?', findRichText: true),
       findsOneWidget,
     );
-    // No per-stage range hint under the amount any more.
+    // No per-stage range hint under the amount.
     expect(find.textContaining('SAR 150,000'), findsNothing);
     expect(find.textContaining(' range'), findsNothing);
     expect(
